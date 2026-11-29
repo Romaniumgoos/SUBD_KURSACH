@@ -1,0 +1,7 @@
+# Открывает порт PostgreSQL на компьютере (localhost:5433) для SSIS и psqlODBC.
+# Скопируйте этот файл в папку 08_MVP_MedMonitor (рядом с docker-compose.yml)
+# и выполните там: docker compose up -d   (файл override подхватывается сам)
+services:
+  db:
+    ports:
+      - "5433:5432"

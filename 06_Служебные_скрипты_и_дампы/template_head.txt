@@ -1,0 +1,62 @@
+Sections count: 4
+Section 1: start_type=NEW_PAGE (2), diff_first=True
+Section 2: start_type=NEW_PAGE (2), diff_first=True
+Section 3: start_type=NEW_PAGE (2), diff_first=False
+Section 4: start_type=NEW_PAGE (2), diff_first=False
+
+Paragraphs 0 to 55:
+P00 [Title]: Министерство образования Республики Беларусь
+P01 [Subtitle]: 
+P02 [Subtitle]: Учреждение образования
+P03 [Normal]: БелорусскиЙ государственный университет
+P04 [Normal]: информатики и радиоэлектроники
+P05 [Normal]: 
+P06 [Normal]: Факультет	информационных технологий и управления
+P07 [Normal]: 
+P08 [Normal]: Кафедра	информационных технологий автоматизированных систем
+P09 [Normal]: 
+P10 [Normal]: 
+P11 [Normal]: 
+P12 [Normal]: 
+P13 [Normal]: 
+P14 [Normal]: 
+P15 [Normal]: 
+P16 [Normal]: Пояснительная записка
+P17 [Normal]: к курсовой работе
+P18 [Normal]: по дисциплине «Системы управления базами данных»
+P19 [Normal]: на тему
+P20 [Normal]: 
+P21 [Body Text]: Программный модуль …
+P22 [Body Text]: 
+P23 [Body Text]: 
+P24 [Body Text]: 
+P25 [Body Text]: 
+P26 [Body Text]: 
+P27 [Body Text]: 
+P28 [Body Text]: 
+P29 [Body Text]: 
+P30 [Body Text Indent]: 
+P31 [Body Text Indent]: 
+P32 [Body Text Indent]: 
+P33 [Body Text Indent]: 
+P34 [Body Text]: 
+P35 [Body Text]: 
+P36 [Body Text]: Минск 2026
+P37 [Body Text]: 
+P38 [Body Text]: 
+P39 [Body Text]: 
+P40 [Body Text]: 
+P41 [Body Text]: 
+P42 [Body Text]: 
+P43 [Body Text]: 
+P44 [Body Text]: 
+P45 [Normal]: 
+P46 [Normal]: 
+P47 [Normal]: 
+P48 [Heading 1]: ВВЕДЕНИЕ
+P49 [Normal]: 
+P50 [Normal]: Текст… (Связь с проекта с дисциплиной СУБД,  на 1 стр.) 
+P51 [Heading 1]: 1 ОБЗОР ИССЛЕДУЕМОЙ ОБЛАСТИ
+P52 [Normal]: 
+P53 [Heading 2]: 1.1 Описание предметной области
+P54 [Normal]: 

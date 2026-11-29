@@ -1,0 +1,62 @@
+ query_no |   ms   | buffers |              plan               
+----------+--------+---------+---------------------------------
+ E1       | 10.619 |     844 | Index Scan [ix_iot_wrong_order]
+(1 row)
+
+ query_no |  ms   | buffers |              plan              
+----------+-------+---------+--------------------------------
+ E2       | 0.103 |       5 | Index Only Scan [ix_iot_cover]
+(1 row)
+
+          индекс          | размер 
+--------------------------+--------
+ ix_iot_logs_patient_time | 91 MB
+ ix_iot_cover (с INCLUDE) | 116 MB
+(2 rows)
+
+ query_no |   ms   | buffers |                    plan                    
+----------+--------+---------+--------------------------------------------
+ E3       | 44.413 |    1733 | Aggregate → Index Scan [ix_iot_time_btree]
+(1 row)
+
+          индекс          | размер 
+--------------------------+--------
+ B-tree ix_iot_time_btree | 21 MB
+ BRIN brin_iot_logs_time  | 24 kB
+ вся таблица iot_logs     | 198 MB
+(3 rows)
+
+ корреляция (1 = идеально для BRIN) 
+------------------------------------
+                          0.9963989
+(1 row)
+
+ уровень  | строк  |  %   
+----------+--------+------
+ LOW      | 210364 | 70.1
+ MEDIUM   |  59946 | 20.0
+ HIGH     |  20881 |  7.0
+ CRITICAL |   8865 |  3.0
+(4 rows)
+
+ query_no |   ms   | buffers |                        plan                        
+----------+--------+---------+----------------------------------------------------
+ E4a      | 56.692 |    4917 | Aggregate → Gather → Aggregate → Seq Scan (alerts)
+(1 row)
+
+ query_no |   ms   | buffers |                                    plan                                     
+----------+--------+---------+-----------------------------------------------------------------------------
+ E4b      | 20.143 |    4133 | Aggregate → Bitmap Heap Scan (alerts) → Bitmap Index Scan [ix_alerts_level]
+(1 row)
+
+  №  |                              опыт                              | время, мс | страниц |                                    план                                     
+-----+----------------------------------------------------------------+-----------+---------+-----------------------------------------------------------------------------
+ E1  | Q1 с индексом (recorded_at, patient_id) – неправильный порядок |    10.619 |     844 | Index Scan [ix_iot_wrong_order]
+ E2  | Q1 с покрывающим индексом INCLUDE (pulse_bpm, spo2_percent)    |     0.103 |       5 | Index Only Scan [ix_iot_cover]
+ E3  | Q7 с B-tree (recorded_at) вместо BRIN                          |    44.413 |    1733 | Aggregate → Index Scan [ix_iot_time_btree]
+ E4a | alerts WHERE level = LOW (70 % строк)                          |    56.692 |    4917 | Aggregate → Gather → Aggregate → Seq Scan (alerts)
+ E4b | alerts WHERE level = CRITICAL (3 % строк)                      |    20.143 |    4133 | Aggregate → Bitmap Heap Scan (alerts) → Bitmap Index Scan [ix_alerts_level]
+ E5a | INSERT 300 тыс. строк без индексов                             |   746.400 |       0 | Insert
+ E5b | INSERT 300 тыс. строк с 3 индексами                            |  6560.400 |       0 | Insert + обновление 3 индексов
+(7 rows)
+

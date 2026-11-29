@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mxfile host="app.diagrams.net" agent="Mozilla/5.0" version="21.0.0" type="device">
+  <diagram id="generated-diagram" name="Page-1">
+    <mxGraphModel dx="2000" dy="2000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="Candidate" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeWidth=2;" value="Candidate" vertex="1">
+          <mxGeometry height="50" width="150" x="100" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="Candidate_ID" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f5f5;" value="ID" vertex="1">
+          <mxGeometry height="30" width="80" x="135" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_Candidate_ID" edge="1" parent="1" source="Candidate" target="Candidate_ID" style="endArrow=none;strokeColor=#334155;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Candidate_Name" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f5f5;" value="Name" vertex="1">
+          <mxGeometry height="30" width="80" x="135" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_Candidate_Name" edge="1" parent="1" source="Candidate" target="Candidate_Name" style="endArrow=none;strokeColor=#334155;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Candidate_Email" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f5f5;" value="Email" vertex="1">
+          <mxGeometry height="30" width="80" x="135" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_Candidate_Email" edge="1" parent="1" source="Candidate" target="Candidate_Email" style="endArrow=none;strokeColor=#334155;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Candidate_Status" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f5f5;" value="Status" vertex="1">
+          <mxGeometry height="30" width="80" x="135" y="350" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_Candidate_Status" edge="1" parent="1" source="Candidate" target="Candidate_Status" style="endArrow=none;strokeColor=#334155;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Position" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeWidth=2;" value="Position" vertex="1">
+          <mxGeometry height="50" width="150" x="350" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="Position_ID" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f5f5;" value="ID" vertex="1">
+          <mxGeometry height="30" width="80" x="385" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_Position_ID" edge="1" parent="1" source="Position" target="Position_ID" style="endArrow=none;strokeColor=#334155;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Position_Title" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f5f5;" value="Title" vertex="1">
+          <mxGeometry height="30" width="80" x="385" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_Position_Title" edge="1" parent="1" source="Position" target="Position_Title" style="endArrow=none;strokeColor=#334155;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Position_Salary" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f5f5;" value="Salary" vertex="1">
+          <mxGeometry height="30" width="80" x="385" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_Position_Salary" edge="1" parent="1" source="Position" target="Position_Salary" style="endArrow=none;strokeColor=#334155;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Position_DepartmentID" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f5f5;" value="DepartmentID" vertex="1">
+          <mxGeometry height="30" width="80" x="385" y="350" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_Position_DepartmentID" edge="1" parent="1" source="Position" target="Position_DepartmentID" style="endArrow=none;strokeColor=#334155;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Department" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeWidth=2;" value="Department" vertex="1">
+          <mxGeometry height="50" width="150" x="600" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="Department_ID" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f5f5;" value="ID" vertex="1">
+          <mxGeometry height="30" width="80" x="635" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_Department_ID" edge="1" parent="1" source="Department" target="Department_ID" style="endArrow=none;strokeColor=#334155;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Department_Name" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f5f5;" value="Name" vertex="1">
+          <mxGeometry height="30" width="80" x="635" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_Department_Name" edge="1" parent="1" source="Department" target="Department_Name" style="endArrow=none;strokeColor=#334155;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Department_Location" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f5f5;" value="Location" vertex="1">
+          <mxGeometry height="30" width="80" x="635" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_Department_Location" edge="1" parent="1" source="Department" target="Department_Location" style="endArrow=none;strokeColor=#334155;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Manager" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeWidth=2;" value="Manager" vertex="1">
+          <mxGeometry height="50" width="150" x="850" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="Manager_ID" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f5f5;" value="ID" vertex="1">
+          <mxGeometry height="30" width="80" x="885" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_Manager_ID" edge="1" parent="1" source="Manager" target="Manager_ID" style="endArrow=none;strokeColor=#334155;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Manager_Name" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f5f5;" value="Name" vertex="1">
+          <mxGeometry height="30" width="80" x="885" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_Manager_Name" edge="1" parent="1" source="Manager" target="Manager_Name" style="endArrow=none;strokeColor=#334155;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Manager_Role" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f5f5;" value="Role" vertex="1">
+          <mxGeometry height="30" width="80" x="885" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_Manager_Role" edge="1" parent="1" source="Manager" target="Manager_Role" style="endArrow=none;strokeColor=#334155;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,164 @@
+﻿<!DOCTYPE html>
+<html><head>
+  <meta charset="utf-8">
+  <style>
+    body {
+      margin: 0;
+      padding: 30px;
+      background: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .mxgraph {
+      background: #ffffff;
+    }
+  </style>
+<style type="text/css"></style><style type="text/css">.mxEdgeFlow { animation: mxEdgeFlow 0.5s linear infinite; }@keyframes mxEdgeFlow { to { stroke-dashoffset: -16; } }</style><style type="text/css">.geDarkMode img {
+    filter: invert(1);
+}
+div.mxTooltip {
+    box-shadow: 3px 3px 12px light-dark(#c0c0c0, transparent);
+    background: light-dark(#ffffcc, #121212);
+    border-style: solid;
+    border-width: 1px;
+    border-color: light-dark(#000000, #565656);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", system-ui, ui-sans-serif, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+    font-size: 8pt;
+    position: absolute;
+    cursor: default;
+    padding: 4px;
+    color: light-dark(#000000, #c0c0c0);
+}
+td.mxPopupMenuIcon div {
+    width: 16px;
+    height: 16px;
+}
+div.mxPopupMenu {
+    box-shadow: 2px 2px 3px light-dark(#d5d5d5, transparent);
+    background: white;
+    position: absolute;
+    border: 3px solid #e7e7e7;
+    padding: 3px;
+}
+table.mxPopupMenu {
+    border-collapse: collapse;
+    margin: 0px;
+}
+td.mxPopupMenuItem {
+    padding: 7px 30px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", system-ui, ui-sans-serif, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+    font-size: 10pt;
+}
+td.mxPopupMenuIcon {
+    background-color: light-dark(#ffffff, #121212);
+    padding: 0px;
+}
+tr.mxPopupMenuItemHover {
+    background-color: #eeeeee;
+    color: black;
+}
+table.mxPopupMenu hr {
+    color: #cccccc;
+    background-color: #cccccc;
+    border: none;
+    height: 1px;
+}
+table.mxPopupMenu tr {
+    font-size: 4pt;
+}
+.geDialog, .geDialog table {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", system-ui, ui-sans-serif, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+    font-size: 10pt;
+    border: none;
+    margin: 0px;
+}
+.geDialog {
+    position: fixed;
+    background: light-dark(#ffffff, #121212);
+	 color: light-dark(#3f3f3f, #c0c0c0);
+    box-shadow: 0px 0px 2px 2px light-dark(#d5d5d5, transparent);
+    border: 1px solid light-dark(#dadada, #565656);
+    overflow: hidden;
+    padding: 30px;
+    left: 50%;
+    top: 50%;
+    max-height: 100%;
+    max-width: 100%;
+	 box-sizing: border-box;
+    transform: translate(-50%, -50%);
+	 z-index: 1001;
+}
+.geBackground {
+    background-color: light-dark(#ffffff, #121212);
+	 position: fixed;
+    left: 0px;
+    top: 0px;
+    right: 0px;
+    bottom: 0px;
+    opacity: 0.9;
+	 z-index: 1000;
+}
+.geDialogTitle {
+    box-sizing: border-box;
+    white-space: nowrap;
+    background: light-dark(#f1f3f4, #121212);
+    border-bottom: 1px solid rgb(192, 192, 192);
+    font-size: 15px;
+    font-weight: bold;
+    text-align: center;
+    color: rgb(35, 86, 149);
+}
+.geDialogFooter {
+    background: light-dark(#f1f3f4, #121212);
+    white-space: nowrap;
+    text-align: right;
+    box-sizing: border-box;
+    border-top: 1px solid #e5e5e5;
+    color: darkGray;
+}
+.geHelpIcon {
+    width: 16px;
+    margin: 0 4px;
+    vertical-align: text-bottom;
+}
+.geBtn, .mxWindow .geBtn {
+    background-color: light-dark(#eeeeee, #1b1d1e);
+    border: 1px solid light-dark(#d8d8d8, #333333);
+    color: light-dark(#3f3f3f, #c0c0c0);
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: 4px;
+    height: 30px;
+    margin: 0 0 0 8px;
+    min-width: 72px;
+    outline: 0;
+    padding: 0 8px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+}
+.geBtn:hover:not(.gePrimaryBtn), .geBtn:focus {
+    border: 1px solid light-dark(#c6c6c6, #333333);
+    background: light-dark(#dadada, #333333);
+}
+.geBtn:disabled {
+    opacity: .5;
+}
+.gePrimaryBtn {
+    background: linear-gradient(light-dark(#4d90fe, #003555) 0px, light-dark(#4787ed, #003555) 100%);
+    border: 1px solid light-dark(#3079ed, transparent);
+    color: light-dark(#ffffff, #c0c0c0);
+}
+.gePrimaryBtn:hover:not([disabled]) {
+    background: linear-gradient(light-dark(#4d90fe, #004a77) 0px, light-dark(#357ae8, #004a77) 100%);
+    border: 1px solid light-dark(#2f5bb7, transparent);
+}
+.geBtn:disabled {
+    opacity: .5;
+}</style></head>
+<body>
+  <div class="mxgraph" data-mxgraph="{&quot;highlight&quot;: &quot;none&quot;, &quot;nav&quot;: false, &quot;resize&quot;: true, &quot;toolbar&quot;: null, &quot;edit&quot;: null, &quot;xml&quot;: &quot;&lt;mxfile host=\&quot;app.diagrams.net\&quot; agent=\&quot;Mozilla/5.0\&quot; version=\&quot;21.0.0\&quot; type=\&quot;device\&quot;&gt;\n  &lt;diagram id=\&quot;LIfru3BX8G1W96nIzWy3\&quot; name=\&quot;\u0421\u0442\u0440\u0430\u043d\u0438\u0446\u0430-2\&quot;&gt;\n    &lt;mxGraphModel dx=\&quot;1172\&quot; dy=\&quot;798\&quot; grid=\&quot;1\&quot; gridSize=\&quot;10\&quot; guides=\&quot;1\&quot; tooltips=\&quot;1\&quot; connect=\&quot;1\&quot; arrows=\&quot;1\&quot; fold=\&quot;1\&quot; page=\&quot;1\&quot; pageScale=\&quot;1\&quot; pageWidth=\&quot;827\&quot; pageHeight=\&quot;1169\&quot; math=\&quot;0\&quot; shadow=\&quot;0\&quot;&gt;\n      &lt;root&gt;\n        &lt;mxCell id=\&quot;0\&quot; /&gt;\n        &lt;mxCell id=\&quot;1\&quot; parent=\&quot;0\&quot; /&gt;\n        &lt;mxCell id=\&quot;X_Xf4JlizGfKhddYwN_y-2\&quot; parent=\&quot;1\&quot; style=\&quot;shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#1e293b;strokeWidth=2;fontSize=12;fontStyle=1;\&quot; value=\&quot;\u041b\u0430\u0431\u043e\u0440\u0430\u043d\u0442&lt;br&gt;(Actor)\&quot; vertex=\&quot;1\&quot;&gt;\n          &lt;mxGeometry height=\&quot;65\&quot; width=\&quot;50\&quot; x=\&quot;215.20001220703125\&quot; y=\&quot;387.4000244140625\&quot; as=\&quot;geometry\&quot; /&gt;\n        &lt;/mxCell&gt;\n        &lt;mxCell id=\&quot;X_Xf4JlizGfKhddYwN_y-3\&quot; parent=\&quot;1\&quot; style=\&quot;shape=umlBoundary;whiteSpace=wrap;html=1;verticalLabelPosition=bottom;verticalAlign=top;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=2;fontSize=12;fontStyle=1;\&quot; value=\&quot;\u0424\u043e\u0440\u043c\u0430 \u0432\u0432\u043e\u0434\u0430&lt;br&gt;(Boundary)\&quot; vertex=\&quot;1\&quot;&gt;\n          &lt;mxGeometry height=\&quot;60\&quot; width=\&quot;60\&quot; x=\&quot;420.20001220703125\&quot; y=\&quot;392.4000244140625\&quot; as=\&quot;geometry\&quot; /&gt;\n        &lt;/mxCell&gt;\n        &lt;mxCell id=\&quot;X_Xf4JlizGfKhddYwN_y-4\&quot; parent=\&quot;1\&quot; style=\&quot;shape=umlControl;whiteSpace=wrap;html=1;verticalLabelPosition=bottom;verticalAlign=top;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=2;fontSize=12;fontStyle=1;\&quot; value=\&quot;\u041a\u043e\u043d\u0442\u0440\u043e\u043b\u043b\u0435\u0440&lt;br&gt;(Control)\&quot; vertex=\&quot;1\&quot;&gt;\n          &lt;mxGeometry height=\&quot;60\&quot; width=\&quot;60\&quot; x=\&quot;870.2000122070312\&quot; y=\&quot;392.4000244140625\&quot; as=\&quot;geometry\&quot; /&gt;\n        &lt;/mxCell&gt;\n        &lt;mxCell id=\&quot;X_Xf4JlizGfKhddYwN_y-5\&quot; parent=\&quot;1\&quot; style=\&quot;shape=umlEntity;whiteSpace=wrap;html=1;verticalLabelPosition=bottom;verticalAlign=top;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=2;fontSize=12;fontStyle=1;\&quot; value=\&quot;\u0421\u043f\u0440\u0430\u0432\u043e\u0447\u043d\u0438\u043a&lt;br&gt;(Entity)\&quot; vertex=\&quot;1\&quot;&gt;\n          &lt;mxGeometry height=\&quot;60\&quot; width=\&quot;60\&quot; x=\&quot;1080.2000122070312\&quot; y=\&quot;392.4000244140625\&quot; as=\&quot;geometry\&quot; /&gt;\n        &lt;/mxCell&gt;\n        &lt;mxCell id=\&quot;X_Xf4JlizGfKhddYwN_y-6\&quot; parent=\&quot;1\&quot; style=\&quot;shape=umlEntity;whiteSpace=wrap;html=1;verticalLabelPosition=bottom;verticalAlign=top;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=2;fontSize=12;fontStyle=1;\&quot; value=\&quot;\u0420\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442&lt;br&gt;(Entity)\&quot; vertex=\&quot;1\&quot;&gt;\n          &lt;mxGeometry height=\&quot;60\&quot; width=\&quot;60\&quot; x=\&quot;1260.2000122070312\&quot; y=\&quot;392.4000244140625\&quot; as=\&quot;geometry\&quot; /&gt;\n        &lt;/mxCell&gt;\n        &lt;mxCell id=\&quot;X_Xf4JlizGfKhddYwN_y-7\&quot; edge=\&quot;1\&quot; parent=\&quot;1\&quot; style=\&quot;endArrow=none;dashed=1;html=1;rounded=0;strokeWidth=1.5;strokeColor=#64748b;\&quot;&gt;\n          &lt;mxGeometry relative=\&quot;1\&quot; as=\&quot;geometry\&quot;&gt;\n            &lt;mxPoint x=\&quot;240.20001220703125\&quot; y=\&quot;482.4000244140625\&quot; as=\&quot;sourcePoint\&quot; /&gt;\n            &lt;mxPoint x=\&quot;240.20001220703125\&quot; y=\&quot;1002.4000244140625\&quot; as=\&quot;targetPoint\&quot; /&gt;\n          &lt;/mxGeometry&gt;\n        &lt;/mxCell&gt;\n        &lt;mxCell id=\&quot;X_Xf4JlizGfKhddYwN_y-8\&quot; edge=\&quot;1\&quot; parent=\&quot;1\&quot; style=\&quot;endArrow=none;dashed=1;html=1;rounded=0;strokeWidth=1.5;strokeColor=#64748b;\&quot;&gt;\n          &lt;mxGeometry relative=\&quot;1\&quot; as=\&quot;geometry\&quot;&gt;\n            &lt;mxPoint x=\&quot;450.20001220703125\&quot; y=\&quot;482.4000244140625\&quot; as=\&quot;sourcePoint\&quot; /&gt;\n            &lt;mxPoint x=\&quot;450.20001220703125\&quot; y=\&quot;1002.4000244140625\&quot; as=\&quot;targetPoint\&quot; /&gt;\n          &lt;/mxGeometry&gt;\n        &lt;/mxCell&gt;\n        &lt;mxCell id=\&quot;X_Xf4JlizGfKhddYwN_y-9\&quot; edge=\&quot;1\&quot; parent=\&quot;1\&quot; style=\&quot;endArrow=none;dashed=1;html=1;rounded=0;strokeWidth=1.5;strokeColor=#64748b;\&quot;&gt;\n          &lt;mxGeometry relative=\&quot;1\&quot; as=\&quot;geometry\&quot;&gt;\n            &lt;mxPoint x=\&quot;670.2000122070312\&quot; y=\&quot;577.4000244140625\&quot; as=\&quot;sourcePoint\&quot; /&gt;\n            &lt;mxPoint x=\&quot;670.2000122070312\&quot; y=\&quot;932.4000244140625\&quot; as=\&quot;targetPoint\&quot; /&gt;\n          &lt;/mxGeometry&gt;\n        &lt;/mxCell&gt;\n        &lt;mxCell id=\&quot;X_Xf4JlizGfKhddYwN_y-10\&quot; edge=\&quot;1\&quot; parent=\&quot;1\&quot; style=\&quot;endArrow=none;dashed=1;html=1;rounded=0;strokeWidth=1.5;strokeColor=#64748b;\&quot;&gt;\n          &lt;mxGeometry relative=\&quot;1\&quot; as=\&quot;geometry\&quot;&gt;\n            &lt;mxPoint x=\&quot;900.2000122070312\&quot; y=\&quot;482.4000244140625\&quot; as=\&quot;sourcePoint\&quot; /&gt;\n            &lt;mxPoint x=\&quot;900.2000122070312\&quot; y=\&quot;1002.4000244140625\&quot; as=\&quot;targetPoint\&quot; /&gt;\n          &lt;/mxGeometry&gt;\n        &lt;/mxCell&gt;\n        &lt;mxCell id=\&quot;X_Xf4JlizGfKhddYwN_y-11\&quot; edge=\&quot;1\&quot; parent=\&quot;1\&quot; style=\&quot;endArrow=none;dashed=1;html=1;rounded=0;strokeWidth=1.5;strokeColor=#64748b;\&quot;&gt;\n          &lt;mxGeometry relative=\&quot;1\&quot; as=\&quot;geometry\&quot;&gt;\n            &lt;mxPoint x=\&quot;1110.2000122070312\&quot; y=\&quot;482.4000244140625\&quot; as=\&quot;sourcePoint\&quot; /&gt;\n            &lt;mxPoint x=\&quot;1110.2000122070312\&quot; y=\&quot;1002.4000244140625\&quot; as=\&quot;targetPoint\&quot; /&gt;\n          &lt;/mxGeometry&gt;\n        &lt;/mxCell&gt;\n        &lt;mxCell id=\&quot;X_Xf4JlizGfKhddYwN_y-12\&quot; edge=\&quot;1\&quot; parent=\&quot;1\&quot; style=\&quot;endArrow=none;dashed=1;html=1;rounded=0;strokeWidth=1.5;strokeColor=#64748b;\&quot;&gt;\n          &lt;mxGeometry relative=\&quot;1\&quot; as=\&quot;geometry\&quot;&gt;\n            &lt;mxPoint x=\&quot;1290.2000122070312\&quot; y=\&quot;482.4000244140625\&quot; as=\&quot;sourcePoint\&quot; /&gt;\n            &lt;mxPoint x=\&quot;1290.2000122070312\&quot; y=\&quot;1002.4000244140625\&quot; as=\&quot;targetPoint\&quot; /&gt;\n          &lt;/mxGeometry&gt;\n        &lt;/mxCell&gt;\n        &lt;mxCell id=\&quot;X_Xf4JlizGfKhddYwN_y-13\&quot; parent=\&quot;1\&quot; style=\&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=2;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;\&quot; value=\&quot;\u0411\u043b\u0430\u043d\u043a\u0420\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442\u0430&lt;br&gt;(Object / DTO)\&quot; vertex=\&quot;1\&quot;&gt;\n          &lt;mxGeometry height=\&quot;45\&quot; width=\&quot;150\&quot; x=\&quot;595.2000122070312\&quot; y=\&quot;532.4000244140625\&quot; as=\&quot;geometry\&quot; /&gt;\n        &lt;/mxCell&gt;\n        &lt;mxCell id=\&quot;X_Xf4JlizGfKhddYwN_y-14\&quot; parent=\&quot;1\&quot; style=\&quot;shape=cross;whiteSpace=wrap;html=1;rotation=45;strokeColor=#b91c1c;strokeWidth=2.5;fillColor=#b91c1c;\&quot; vertex=\&quot;1\&quot;&gt;\n          &lt;mxGeometry height=\&quot;16\&quot; width=\&quot;16\&quot; x=\&quot;662.2000122070312\&quot; y=\&quot;924.4000244140625\&quot; as=\&quot;geometry\&quot; /&gt;\n        &lt;/mxCell&gt;\n        &lt;mxCell id=\&quot;X_Xf4JlizGfKhddYwN_y-15\&quot; parent=\&quot;1\&quot; style=\&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;strokeWidth=1.5;\&quot; vertex=\&quot;1\&quot;&gt;\n          &lt;mxGeometry height=\&quot;470\&quot; width=\&quot;14\&quot; x=\&quot;233.20001220703125\&quot; y=\&quot;502.4000244140625\&quot; as=\&quot;geometry\&quot; /&gt;\n        &lt;/mxCell&gt;\n        &lt;mxCell id=\&quot;X_Xf4JlizGfKhddYwN_y-16\&quot; parent=\&quot;1\&quot; style=\&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#e0f2fe;strokeColor=#0284c7;strokeWidth=1.5;\&quot; vertex=\&quot;1\&quot;&gt;\n          &lt;mxGeometry height=\&quot;460\&quot; width=\&quot;14\&quot; x=\&quot;443.20001220703125\&quot; y=\&quot;502.4000244140625\&quot; as=\&quot;geometry\&quot; /&gt;\n        &lt;/mxCell&gt;\n        &lt;mxCell id=\&quot;X_Xf4JlizGfKhddYwN_y-17\&quot; parent=\&quot;1\&quot; style=\&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#9333ea;strokeWidth=1.5;\&quot; vertex=\&quot;1\&quot;&gt;\n          &lt;mxGeometry height=\&quot;310\&quot; width=\&quot;14\&quot; x=\&quot;663.2000122070312\&quot; y=\&quot;602.4000244140625\&quot; as=\&quot;geometry\&quot; /&gt;\n        &lt;/mxCell&gt;\n        &lt;mxCell id=\&quot;X_Xf4JlizGfKhddYwN_y-18\&quot; parent=\&quot;1\&quot; style=\&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;strokeWidth=1.5;\&quot; vertex=\&quot;1\&quot;&gt;\n          &lt;mxGeometry height=\&quot;260\&quot; width=\&quot;14\&quot; x=\&quot;893.2000122070312\&quot; y=\&quot;632.4000244140625\&quot; as=\&quot;geometry\&quot; /&gt;\n        &lt;/mxCell&gt;\n        &lt;mxCell id=\&quot;X_Xf4JlizGfKhddYwN_y-19\&quot; parent=\&quot;1\&quot; style=\&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#bbf7d0;strokeColor=#15803d;strokeWidth=1.5;\&quot; vertex=\&quot;1\&quot;&gt;\n          &lt;mxGeometry height=\&quot;45\&quot; width=\&quot;8\&quot; x=\&quot;902.2000122070312\&quot; y=\&quot;762.4000244140625\&quot; as=\&quot;geometry\&quot; /&gt;\n        &lt;/mxCell&gt;\n        &lt;mxCell id=\&quot;X_Xf4JlizGfKhddYwN_y-20\&quot; parent=\&quot;1\&quot; style=\&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#ffedd5;strokeColor=#ea580c;strokeWidth=1.5;\&quot; vertex=\&quot;1\&quot;&gt;\n          &lt;mxGeometry height=\&quot;50\&quot; width=\&quot;14\&quot; x=\&quot;1103.2000122070312\&quot; y=\&quot;672.4000244140625\&quot; as=\&quot;geometry\&quot; /&gt;\n        &lt;/mxCell&gt;\n        &lt;mxCell id=\&quot;X_Xf4JlizGfKhddYwN_y-21\&quot; parent=\&quot;1\&quot; style=\&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#ffedd5;strokeColor=#ea580c;strokeWidth=1.5;\&quot; vertex=\&quot;1\&quot;&gt;\n          &lt;mxGeometry height=\&quot;45\&quot; width=\&quot;14\&quot; x=\&quot;1283.2000122070312\&quot; y=\&quot;832.4000244140625\&quot; as=\&quot;geometry\&quot; /&gt;\n        &lt;/mxCell&gt;\n        &lt;mxCell id=\&quot;X_Xf4JlizGfKhddYwN_y-22\&quot; edge=\&quot;1\&quot; parent=\&quot;1\&quot; style=\&quot;verticalAlign=bottom;endArrow=block;html=1;rounded=0;strokeWidth=1.5;strokeColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;\&quot; value=\&quot;1: \u043e\u0442\u043a\u0440\u044b\u0442\u044c\u0424\u043e\u0440\u043c\u0443\u0412\u0432\u043e\u0434\u0430() / \u043f\u0435\u0440\u0435\u0434\u0430\u0442\u044c\u0414\u0430\u043d\u043d\u044b\u0435()\&quot;&gt;\n          &lt;mxGeometry relative=\&quot;1\&quot; as=\&quot;geometry\&quot;&gt;\n            &lt;mxPoint x=\&quot;240.20001220703125\&quot; y=\&quot;502.4000244140625\&quot; as=\&quot;sourcePoint\&quot; /&gt;\n            &lt;mxPoint x=\&quot;450.20001220703125\&quot; y=\&quot;502.4000244140625\&quot; as=\&quot;targetPoint\&quot; /&gt;\n          &lt;/mxGeometry&gt;\n        &lt;/mxCell&gt;\n        &lt;mxCell id=\&quot;X_Xf4JlizGfKhddYwN_y-23\&quot; edge=\&quot;1\&quot; parent=\&quot;1\&quot; style=\&quot;verticalAlign=bottom;endArrow=open;dashed=1;html=1;rounded=0;strokeWidth=1.5;strokeColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;\&quot; value=\&quot;2: new(\u043f\u0430\u0446\u0438\u0435\u043d\u0442_id, \u0442\u0435\u0441\u0442_\u043a\u043e\u0434, \u0437\u043d\u0430\u0447\u0435\u043d\u0438\u0435)\&quot;&gt;\n          &lt;mxGeometry relative=\&quot;1\&quot; as=\&quot;geometry\&quot;&gt;\n            &lt;mxPoint x=\&quot;450.20001220703125\&quot; y=\&quot;552.4000244140625\&quot; as=\&quot;sourcePoint\&quot; /&gt;\n            &lt;mxPoint x=\&quot;595.2000122070312\&quot; y=\&quot;552.4000244140625\&quot; as=\&quot;targetPoint\&quot; /&gt;\n          &lt;/mxGeometry&gt;\n        &lt;/mxCell&gt;\n        &lt;mxCell id=\&quot;X_Xf4JlizGfKhddYwN_y-24\&quot; edge=\&quot;1\&quot; parent=\&quot;1\&quot; style=\&quot;verticalAlign=bottom;endArrow=block;html=1;rounded=0;strokeWidth=1.5;strokeColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;\&quot; value=\&quot;3: \u043f\u0435\u0440\u0435\u0434\u0430\u0442\u044c\u041d\u0430\u041f\u0440\u043e\u0432\u0435\u0440\u043a\u0443(\u0434\u0430\u043d\u043d\u044b\u0435)\&quot;&gt;\n          &lt;mxGeometry relative=\&quot;1\&quot; as=\&quot;geometry\&quot;&gt;\n            &lt;mxPoint x=\&quot;670.2000122070312\&quot; y=\&quot;632.4000244140625\&quot; as=\&quot;sourcePoint\&quot; /&gt;\n            &lt;mxPoint x=\&quot;900.2000122070312\&quot; y=\&quot;632.4000244140625\&quot; as=\&quot;targetPoint\&quot; /&gt;\n          &lt;/mxGeometry&gt;\n        &lt;/mxCell&gt;\n        &lt;mxCell id=\&quot;X_Xf4JlizGfKhddYwN_y-25\&quot; edge=\&quot;1\&quot; parent=\&quot;1\&quot; style=\&quot;verticalAlign=bottom;endArrow=block;html=1;rounded=0;strokeWidth=1.5;strokeColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;\&quot; value=\&quot;4: \u0437\u0430\u043f\u0440\u043e\u0441\u0438\u0442\u044c\u0420\u0435\u0444\u0435\u0440\u0435\u043d\u0441(\u043a\u043e\u0434_\u0430\u043d\u0430\u043b\u0438\u0437\u0430)\&quot;&gt;\n          &lt;mxGeometry relative=\&quot;1\&quot; as=\&quot;geometry\&quot;&gt;\n            &lt;mxPoint x=\&quot;900.2000122070312\&quot; y=\&quot;672.4000244140625\&quot; as=\&quot;sourcePoint\&quot; /&gt;\n            &lt;mxPoint x=\&quot;1110.2000122070312\&quot; y=\&quot;672.4000244140625\&quot; as=\&quot;targetPoint\&quot; /&gt;\n          &lt;/mxGeometry&gt;\n        &lt;/mxCell&gt;\n        &lt;mxCell id=\&quot;X_Xf4JlizGfKhddYwN_y-26\&quot; edge=\&quot;1\&quot; parent=\&quot;1\&quot; style=\&quot;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;html=1;rounded=0;strokeWidth=1.5;strokeColor=#475569;fontSize=11;labelBackgroundColor=#ffffff;\&quot; value=\&quot;5: \u043d\u043e\u0440\u043c\u0430\u0442\u0438\u0432\u043d\u044b\u0435\u041f\u043e\u043a\u0430\u0437\u0430\u0442\u0435\u043b\u0438\&quot;&gt;\n          &lt;mxGeometry relative=\&quot;1\&quot; as=\&quot;geometry\&quot;&gt;\n            &lt;mxPoint x=\&quot;1110.2000122070312\&quot; y=\&quot;712.4000244140625\&quot; as=\&quot;sourcePoint\&quot; /&gt;\n            &lt;mxPoint x=\&quot;900.2000122070312\&quot; y=\&quot;712.4000244140625\&quot; as=\&quot;targetPoint\&quot; /&gt;\n          &lt;/mxGeometry&gt;\n        &lt;/mxCell&gt;\n        &lt;mxCell id=\&quot;X_Xf4JlizGfKhddYwN_y-27\&quot; edge=\&quot;1\&quot; parent=\&quot;1\&quot; style=\&quot;verticalAlign=bottom;endArrow=block;html=1;rounded=0;strokeWidth=1.5;strokeColor=#0f172a;fontSize=11;edgeStyle=orthogonalEdgeStyle;curved=1;labelBackgroundColor=#ffffff;\&quot; value=\&quot;6: \u0432\u0430\u043b\u0438\u0434\u0430\u0446\u0438\u044f\u041f\u043e\u043a\u0430\u0437\u0430\u0442\u0435\u043b\u0435\u0439()\&quot;&gt;\n          &lt;mxGeometry relative=\&quot;1\&quot; as=\&quot;geometry\&quot;&gt;\n            &lt;Array as=\&quot;points\&quot;&gt;\n              &lt;mxPoint x=\&quot;928.2000122070312\&quot; y=\&quot;752.4000244140625\&quot; /&gt;\n              &lt;mxPoint x=\&quot;928.2000122070312\&quot; y=\&quot;787.4000244140625\&quot; /&gt;\n            &lt;/Array&gt;\n            &lt;mxPoint x=\&quot;900.2000122070312\&quot; y=\&quot;752.4000244140625\&quot; as=\&quot;sourcePoint\&quot; /&gt;\n            &lt;mxPoint x=\&quot;900.2000122070312\&quot; y=\&quot;787.4000244140625\&quot; as=\&quot;targetPoint\&quot; /&gt;\n          &lt;/mxGeometry&gt;\n        &lt;/mxCell&gt;\n        &lt;mxCell id=\&quot;X_Xf4JlizGfKhddYwN_y-28\&quot; edge=\&quot;1\&quot; parent=\&quot;1\&quot; style=\&quot;verticalAlign=bottom;endArrow=block;html=1;rounded=0;strokeWidth=1.5;strokeColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;\&quot; value=\&quot;7: \u0441\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c\u0420\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442(\u0432\u0430\u043b\u0438\u0434\u043d\u044b\u0439_\u043e\u0431\u044a\u0435\u043a\u0442)\&quot;&gt;\n          &lt;mxGeometry relative=\&quot;1\&quot; as=\&quot;geometry\&quot;&gt;\n            &lt;mxPoint x=\&quot;900.2000122070312\&quot; y=\&quot;832.4000244140625\&quot; as=\&quot;sourcePoint\&quot; /&gt;\n            &lt;mxPoint x=\&quot;1290.2000122070312\&quot; y=\&quot;832.4000244140625\&quot; as=\&quot;targetPoint\&quot; /&gt;\n          &lt;/mxGeometry&gt;\n        &lt;/mxCell&gt;\n        &lt;mxCell id=\&quot;X_Xf4JlizGfKhddYwN_y-29\&quot; edge=\&quot;1\&quot; parent=\&quot;1\&quot; style=\&quot;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;html=1;rounded=0;strokeWidth=1.5;strokeColor=#475569;fontSize=11;labelBackgroundColor=#ffffff;\&quot; value=\&quot;8: \u0441\u0442\u0430\u0442\u0443\u0441\u0423\u0441\u043f\u0435\u0448\u043d\u043e(id_\u0437\u0430\u043f\u0438\u0441\u0438)\&quot;&gt;\n          &lt;mxGeometry relative=\&quot;1\&quot; as=\&quot;geometry\&quot;&gt;\n            &lt;mxPoint x=\&quot;1290.2000122070312\&quot; y=\&quot;867.4000244140625\&quot; as=\&quot;sourcePoint\&quot; /&gt;\n            &lt;mxPoint x=\&quot;900.2000122070312\&quot; y=\&quot;867.4000244140625\&quot; as=\&quot;targetPoint\&quot; /&gt;\n          &lt;/mxGeometry&gt;\n        &lt;/mxCell&gt;\n        &lt;mxCell id=\&quot;X_Xf4JlizGfKhddYwN_y-30\&quot; edge=\&quot;1\&quot; parent=\&quot;1\&quot; style=\&quot;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;html=1;rounded=0;strokeWidth=1.5;strokeColor=#475569;fontSize=11;labelBackgroundColor=#ffffff;\&quot; value=\&quot;9: \u043e\u0442\u0447\u0435\u0442\u041e\u0420\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0438\&quot;&gt;\n          &lt;mxGeometry relative=\&quot;1\&quot; as=\&quot;geometry\&quot;&gt;\n            &lt;mxPoint x=\&quot;900.2000122070312\&quot; y=\&quot;897.4000244140625\&quot; as=\&quot;sourcePoint\&quot; /&gt;\n            &lt;mxPoint x=\&quot;670.2000122070312\&quot; y=\&quot;897.4000244140625\&quot; as=\&quot;targetPoint\&quot; /&gt;\n          &lt;/mxGeometry&gt;\n        &lt;/mxCell&gt;\n        &lt;mxCell id=\&quot;X_Xf4JlizGfKhddYwN_y-31\&quot; edge=\&quot;1\&quot; parent=\&quot;1\&quot; style=\&quot;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;html=1;rounded=0;strokeWidth=1.5;strokeColor=#475569;fontSize=11;labelBackgroundColor=#ffffff;\&quot; value=\&quot;10: \u0441\u0444\u043e\u0440\u043c\u0438\u0440\u043e\u0432\u0430\u043d\u043d\u043e\u0435\u041e\u0442\u043e\u0431\u0440\u0430\u0436\u0435\u043d\u0438\u0435()\&quot;&gt;\n          &lt;mxGeometry relative=\&quot;1\&quot; as=\&quot;geometry\&quot;&gt;\n            &lt;mxPoint x=\&quot;670.2000122070312\&quot; y=\&quot;922.4000244140625\&quot; as=\&quot;sourcePoint\&quot; /&gt;\n            &lt;mxPoint x=\&quot;450.20001220703125\&quot; y=\&quot;922.4000244140625\&quot; as=\&quot;targetPoint\&quot; /&gt;\n          &lt;/mxGeometry&gt;\n        &lt;/mxCell&gt;\n        &lt;mxCell id=\&quot;X_Xf4JlizGfKhddYwN_y-32\&quot; edge=\&quot;1\&quot; parent=\&quot;1\&quot; style=\&quot;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;html=1;rounded=0;strokeWidth=1.5;strokeColor=#475569;fontSize=11;labelBackgroundColor=#ffffff;\&quot; value=\&quot;11: \u043f\u043e\u043a\u0430\u0437\u0430\u0442\u044c\u0423\u0432\u0435\u0434\u043e\u043c\u043b\u0435\u043d\u0438\u0435\u041e\u0431\u0423\u0441\u043f\u0435\u0445\u0435()\&quot;&gt;\n          &lt;mxGeometry relative=\&quot;1\&quot; as=\&quot;geometry\&quot;&gt;\n            &lt;mxPoint x=\&quot;450.20001220703125\&quot; y=\&quot;957.4000244140625\&quot; as=\&quot;sourcePoint\&quot; /&gt;\n            &lt;mxPoint x=\&quot;240.20001220703125\&quot; y=\&quot;957.4000244140625\&quot; as=\&quot;targetPoint\&quot; /&gt;\n          &lt;/mxGeometry&gt;\n        &lt;/mxCell&gt;\n      &lt;/root&gt;\n    &lt;/mxGraphModel&gt;\n  &lt;/diagram&gt;\n&lt;/mxfile&gt;&quot;}"></div>
+  <script src="viewer-static.min.js"></script>
+
+</body></html>

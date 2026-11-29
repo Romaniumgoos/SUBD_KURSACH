@@ -1,0 +1,49 @@
+             name             |       kind       
+------------------------------+------------------
+ sp_build_monthly_report      | процедура
+ sp_search_members            | процедура
+ add_insight                  | функция
+ alert_level_for              | функция
+ assistant_tick               | функция
+ care_tick                    | функция
+ check_password               | функция
+ create_history_table         | функция
+ escalate_alerts              | функция
+ family_summary               | функция
+ fn_adherence                 | функция
+ fn_days_left                 | функция
+ fn_discount_percent          | функция
+ fn_measurements_count        | функция
+ fn_member_age                | функция
+ fn_order_to_pay              | функция
+ fn_order_total               | функция
+ fn_spent                     | функция
+ fn_taken_doses               | функция
+ get_threshold                | функция
+ latest_vitals                | функция
+ mark_intake                  | функция
+ member_name                  | функция
+ notify_alert                 | функция
+ plan_intakes                 | функция
+ purge_expired_tokens         | функция
+ register_failed_login        | функция
+ report_adherence             | функция
+ report_pharmacy              | функция
+ report_pharmacy_excel        | функция
+ report_vitals_monthly        | функция
+ search_alerts                | функция
+ search_members               | функция
+ search_orders                | функция
+ search_products              | функция
+ trg_alert_initial_escalation | функция триггера
+ trg_alert_notify             | функция триггера
+ trg_history                  | функция триггера
+ trg_intake_stock             | функция триггера
+ trg_iot_check_vitals         | функция триггера
+ trg_order_recalc_total       | функция триггера
+ trg_order_received           | функция триггера
+ trg_prescription_plan        | функция триггера
+ trg_vital_check              | функция триггера
+ trg_vital_validate           | функция триггера
+(45 rows)
+

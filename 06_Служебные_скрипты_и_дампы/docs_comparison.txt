@@ -1,0 +1,645 @@
+
+======================================================================
+ANALYSIS OF: 01_Пояснительная_записка/Записка Рогаль СУБД.docx
+======================================================================
+Sections count: 3
+--- Section 1 ---
+  Page size: 210.0 x 297.0 mm
+  Margins: Left=30.0mm, Right=15.0mm, Top=20.0mm, Bottom=20.0mm
+  Header dist=10.0mm, Footer dist=10.0mm
+  Different first page: True
+  Header paragraphs: []
+  Footer paragraphs: []
+--- Section 2 ---
+  Page size: 210.0 x 297.0 mm
+  Margins: Left=30.0mm, Right=15.0mm, Top=20.0mm, Bottom=20.0mm
+  Header dist=10.0mm, Footer dist=10.0mm
+  Different first page: True
+  Header paragraphs: []
+  Footer paragraphs: []
+--- Section 3 ---
+  Page size: 210.0 x 297.0 mm
+  Margins: Left=30.0mm, Right=15.0mm, Top=20.0mm, Bottom=20.0mm
+  Header dist=10.0mm, Footer dist=10.0mm
+  Different first page: False
+  Header paragraphs: []
+  Footer paragraphs: []
+
+Total paragraphs: 266
+Total tables: 4
+
+P000 [Title | align=None | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Министерство образования Республики Беларусь"
+P002 [Subtitle | align=None | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Учреждение образования"
+P003 [Normal | align=CENTER (1) | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "БелорусскиЙ государственный университет"
+P004 [Normal | align=CENTER (1) | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "информатики и радиоэлектроники"
+P006 [Normal | align=None | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Факультет	информационных технологий и управления"
+P008 [Normal | align=None | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Кафедра	информационных технологий автоматизированных систем"
+P016 [Normal | align=CENTER (1) | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Пояснительная записка"
+P017 [Normal | align=CENTER (1) | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "к курсовой работе"
+P018 [Normal | align=CENTER (1) | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "по дисциплине «Системы управления базами данных»"
+P019 [Normal | align=CENTER (1) | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "на тему"
+P021 [Body Text | align=CENTER (1) | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=[] | sizes=[] | bold=[True]]:
+     "АИС УПРАВЛЕНИЯ ПРОЦЕССОМ МОНИТОРИНГА ЗДОРОВЬЯ ПАЦИЕНТОВ"
+P034 [Body Text | align=CENTER (1) | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=[] | sizes=[] | bold=[]]:
+     "Минск 2026"
+P047 [Normal | align=CENTER (1) | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=14.0pt | lsp=None | fonts=['Times New Roman'] | sizes=[14.0] | bold=[True]]:
+     "ВВЕДЕНИЕ"
+P048 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "В современной системе здравоохранения амбулаторно-поликлиническое звено представляет собой фундамент первичной медико-са"
+P049 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Дисциплина «Системы управления базами данных» (СУБД) выступает ключевым теоретическим и прикладным базисом для разработк"
+P050 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Актуальность настоящей курсовой работы продиктована стремительным внедрением портативных биометрических датчиков и смарт"
+P051 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Объектом исследования выступает процесс информационного взаимодействия и амбулаторного контроля витальных показателей па"
+P052 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Предметом исследования является проектирование и программная реализация автоматизированной информационной системы управл"
+P053 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Целью курсовой работы является проектирование и разработка архитектуры АИС, обеспечивающей централизованный учет пациент"
+P054 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Для достижения поставленной цели необходимо решить следующие научно-практические задачи:"
+P055 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– выполнить детальный анализ предметной области амбулаторно-поликлинического мониторинга и современных систем-аналогов;"
+P056 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– сформулировать полный комплекс функциональных, нефункциональных и системных требований к разрабатываемой АИС;"
+P057 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– разработать концептуальную модель данных в нотации Питера Чена, устранив циклические топологические зависимости между "
+P058 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– спроектировать нормализованную реляционную структуру базы данных (3NF/BCNF) с гарантией ссылочной целостности;"
+P059 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– разработать компонентную архитектуру веб-сервиса, диаграмму вариантов использования, диаграмму последовательности и по"
+P060 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– обосновать выбор технологического стека реализации и выполнить верификацию проектных решений."
+P061 [Normal | align=LEFT (0) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=14.0pt | lsp=None | fonts=['Times New Roman'] | sizes=[14.0] | bold=[True]]:
+     "1 ОБЗОР ИССЛЕДУЕМОЙ ОБЛАСТИ"
+P062 [Normal | align=LEFT (0) | 1st_ind=12.5mm | L_ind=0.0mm | bef=14.0pt | aft=14.0pt | lsp=None | fonts=['Times New Roman'] | sizes=[14.0] | bold=[True]]:
+     "1.1 Описание предметной области"
+P063 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Амбулаторно-поликлиническая служба представляет собой наиболее массовое и социально значимое звено системы здравоохранен"
+P064 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Основным материальным носителем всей истории болезни гражданина на протяжении десятилетий являлась бумажная «Медицинская"
+P065 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "В рамках традиционной неавтоматизированной технологии регламент взаимодействия пациента и поликлинического учреждения ха"
+P066 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "1) Подсистема регистратуры и учета движения пациентов:"
+P067 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– при первичном визите либо возникновении острой симптоматики пациент был вынужден лично явиться в регистратуру поликлин"
+P068 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– регистратор вручную производил поиск бумажной амбулаторной карты в колоссальном картохранилище, насчитывающем десятки "
+P069 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– после нахождения карты регистратор вручную выписывал бумажный статистический талон на прием с указанием даты, времени "
+P070 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– доставка карт в кабинеты врачей осуществлялась младшим медицинским персоналом (курьерами-регистраторами) 2–3 раза в де"
+P071 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "2) Подсистема врачебного приема и консультаций:"
+P072 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– во время очного приема участковый терапевт лично от руки заполнял дневниковую запись в амбулаторной карте, фиксируя ан"
+P073 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– рукописный характер ведения записей традиционно порождал проблему неразборчивости почерка, что в клинической практике "
+P074 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– при необходимости направления пациента на клинико-диагностические исследования врач от руки заполнял отдельные типогра"
+P075 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "3) Подсистема клинико-диагностической лаборатории:"
+P076 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– утром назначенного дня пациент являлся в процедурный кабинет поликлиники, отстаивая живую очередь на забор венозной ил"
+P077 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– штативы с пробирками и пачки направлений физически доставлялись в клинико-диагностическую лабораторию, где лаборанты в"
+P078 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– проведение анализов осуществлялось с использованием полуавтоматических приборов либо классических мануальных методик ("
+P079 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– полученные числовые показатели лаборант от руки переписывал с экрана фотометра или из рабочего блокнота в типографский"
+P080 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– заполненные бланки результатов сортировались по участкам, раскладывались по ячейкам и на следующие сутки передавались "
+P081 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "4) Подсистема мониторинга витальных показателей при диспансеризации:"
+P082 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– для обширной группы диспансерных пациентов с хроническими неинфекционными заболеваниями сердечно-сосудистой системы (а"
+P083 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– на приеме врач измерял артериальное давление и пульс механическим тонометром по методу Короткова; данный замер фиксиро"
+P084 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– в межприемный период пациенту рекомендовалось вести бумажный «Дневник самоконтроля артериального давления и пульса», к"
+P085 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– традиционная технология полностью исключала возможность ночного мониторирования витальных параметров, в то время как п"
+P086 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Детальный системный анализ традиционной неавтоматизированной амбулаторной практики позволяет выделить фундаментальные уз"
+P087 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– критическое запаздывание диагностической информации: временной разрыв в 1–3 суток между взятием биологического материа"
+P088 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– высокая вероятность ошибок человеческого фактора: ручная расшифровка рукописного текста, механические описки лаборанто"
+P089 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– разобщенность и фрагментарность клинических данных: отсутствие единого информационного пространства приводит к тому, ч"
+P090 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– невозможность предиктивного (упреждающего) анализа: амбулаторная служба вынуждена действовать постфактум, реагируя на "
+P091 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– колоссальные непроизводительные временные затраты медицинского персонала: до 50–60% времени приема участковый врач тра"
+P092 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Кардинальное преодоление указанных системных недостатков достижимо исключительно на путях комплексной автоматизации лече"
+P093 [Normal | align=LEFT (0) | 1st_ind=12.5mm | L_ind=0.0mm | bef=14.0pt | aft=14.0pt | lsp=None | fonts=['Times New Roman'] | sizes=[14.0] | bold=[True]]:
+     "1.2 Анализ систем-аналогов"
+P094 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "В целях формирования научно обоснованных требований к функционалу, информационной структуре и программной архитектуре ра"
+P095 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "В отличие от простых потребительских фитнес-трекеров и счетчиков калорий, медицинский мониторинг здоровья требует решени"
+P096 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "1.2.1 Платформа «Apple Healthcare» (экосистема Apple HealthKit и Health Records) представляет собой одно из наиболее тех"
+P097 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Главная страница официального веб-сайта платформы Apple Healthcare представлена на рисунке 1.1."
+P099 [Normal | align=CENTER (1) | 1st_ind=0.0mm | L_ind=0.0mm | bef=4.0pt | aft=14.0pt | lsp=None | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Рисунок 1.1 – Главная страница официального веб-сайта платформы Apple Healthcare"
+P100 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Функциональные достоинства платформы Apple Healthcare:"
+P101 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– высочайшая клиническая точность и международная медицинская сертификация (включая сертификаты FDA) алгоритмов обнаруже"
+P102 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– глубокая аппаратная оптимизация энергопотребления носимых часов при круглосуточном мониторинге витальных параметров;"
+P103 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– поддержка международного стандарта интероперабельности HL7 FHIR, позволяющего передавать профили здоровья в сертифицир"
+P104 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Критические недостатки и ограничения Apple Healthcare для отечественного здравоохранения:"
+P105 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– жесткая проприетарная привязка исключительно к экосистеме Apple (iOS и watchOS), что исключает возможность подключения"
+P106 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– чрезвычайно высокая стоимость оконечного оборудования для населения, препятствующая массовому внедрению в государствен"
+P107 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– отсутствие встроенного контура автоматизации клинико-диагностической лаборатории поликлиники и невозможность локальног"
+P108 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "1.2.2 Международная медицинская платформа «Teladoc Health» (включая технологический комплекс Livongo) является признанны"
+P109 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Главная страница официального веб-сайта сервиса удаленного мониторинга Teladoc Health представлена на рисунке 1.2."
+P111 [Normal | align=CENTER (1) | 1st_ind=0.0mm | L_ind=0.0mm | bef=4.0pt | aft=14.0pt | lsp=None | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Рисунок 1.2 – Главная страница официального веб-сайта сервиса удаленного мониторинга Teladoc Health"
+P112 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Функциональные достоинства сервиса Teladoc Health:"
+P113 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– доказанное снижение частоты экстренных госпитализаций диспансерной группы хронических больных за счет ранней сигнализа"
+P114 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– развитый рабочий дашборд врача, предоставляющий наглядные агрегированные графики трендов давления, сатурации и глюкозы"
+P115 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– автоматическая двусторонняя маршрутизация алертов и встроенная подсистема телемедицинских видеоконсультаций."
+P116 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Недостатки Teladoc Health в условиях поликлинического звена Республики Беларусь:"
+P117 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– полная зависимость от зарубежной облачной инфраструктуры, что прямо противоречит требованиям национального законодател"
+P118 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– высокая абонентская стоимость сервисного обслуживания и ориентированность на коммерческую страховую модель медицины СШ"
+P119 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– отсутствие функционала поликлинической регистратуры, управления диспансерными участками и пакетной валидации лаборатор"
+P120 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "1.2.3 Медицинская информационная система (МИС) «Инфоклиника» представляет собой зрелый программный комплекс, широко эксп"
+P121 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Главная страница официального веб-сайта медицинской информационной системы «Инфоклиника» представлена на рисунке 1.3."
+P123 [Normal | align=CENTER (1) | 1st_ind=0.0mm | L_ind=0.0mm | bef=4.0pt | aft=14.0pt | lsp=None | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Рисунок 1.3 – Главная страница официального веб-сайта медицинской информационной системы «Инфоклиника»"
+P124 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Функциональные достоинства МИС «Инфоклиника»:"
+P125 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– полное соответствие государственным стандартам ведения медицинской документации и поддержка классификаторов МКБ-10;"
+P126 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– мощный модуль интеграции с лабораторным оборудованием, обеспечивающий автоматический прием результатов анализов в карт"
+P127 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– разграничение прав доступа на базе ролевой модели (регистратор, врач, лаборант, главный врач, пациент)."
+P128 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Ограничения и недостатки МИС «Инфоклиника»:"
+P129 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– ориентация на работу со стационарными автоматизированными рабочими местами (АРМ) внутри поликлиники при отсутствии вст"
+P130 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– пассивный характер сбора данных: система накапливает информацию лишь в моменты очных визитов пациентов либо сдачи анал"
+P131 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– высокая сложность интерфейса и значительная ресурсоемкость толстого клиента."
+P132 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Сравнительный анализ функциональных, эксплуатационных и архитектурных характеристик рассмотренных систем-аналогов привед"
+P133 [Normal | align=LEFT (0) | 1st_ind=0.0mm | L_ind=0.0mm | bef=14.0pt | aft=0pt | lsp=None | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Таблица 1.1 – Сравнительный анализ рассмотренных систем-аналогов"
+P135 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Проведенный сравнительный анализ показывает, что ни одна из рассмотренных платформ не сочетает в себе полноценный амбула"
+P136 [Normal | align=LEFT (0) | 1st_ind=12.5mm | L_ind=0.0mm | bef=14.0pt | aft=14.0pt | lsp=None | fonts=['Times New Roman'] | sizes=[14.0] | bold=[True]]:
+     "1.3 Постановка задачи"
+P137 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "На основе системного анализа предметной области, выявленных критических узких мест неавтоматизированного амбулаторного о"
+P138 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "1) Требования к функциональным возможностям системы:"
+P139 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– реализация многоуровневой ролевой модели разграничения доступа на основе принципа наименьших привилегий для четырех ка"
+P140 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– централизованное ведение электронных амбулаторных карт пациентов: фиксация паспортных сведений, полиса обязательного м"
+P141 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– автоматизация консультативно-поликлинического приема: планирование электронного расписания врачей, запись на прием, фо"
+P142 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– автоматизация клинико-диагностической лаборатории: пакетная электронная регистрация биоматериалов, ввод числовых и тек"
+P143 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– прием, первичная фильтрация и персистентное сохранение непрерывных потоковых измерений с носимых смарт-часов пациентов"
+P144 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– интеллектуальный модуль обнаружения патологий: процедурный анализ входящей телеметрии в реальном времени, автоматическ"
+P145 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– формирование отчетной документации: построение динамических временных графиков трендов витальных показателей за выбран"
+P146 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "2) Требования к нефункциональным характеристикам:"
+P147 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– высокая отказоустойчивость и круглосуточная доступность серверного ядра в режиме 24/7/365 с коэффициентом эксплуатацио"
+P148 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– гарантия строгой ссылочной целостности и транзакционной надежности по стандарту ACID при одновременной работе сотен па"
+P149 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– высокое быстродействие: время отклика серверных конечных точек API при выполнении стандартных операций выборки и запис"
+P150 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– обеспечение конфиденциальности и криптографической защиты персональных медицинских данных в соответствии с требованиям"
+P151 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "3) Требования к программно-аппаратной платформе:"
+P152 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– архитектура: трехуровневая клиент-серверная веб-архитектура с четким разделением уровня представления, слоя бизнес-лог"
+P153 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– СУБД: промышленная свободно распространяемая реляционная система управления базами данных PostgreSQL версии 15 или выш"
+P154 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– серверная платформа: высокопроизводительный модульный веб-сервер на базе Java (Spring Boot 3) либо Python (FastAPI);"
+P155 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– клиентские интерфейсы: адаптивное веб-приложение для настольных ПК медицинского персонала (React/TypeScript) и мобильн"
+P156 [Normal | align=LEFT (0) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=14.0pt | lsp=None | fonts=['Times New Roman'] | sizes=[14.0] | bold=[True]]:
+     "2 ПРОЕКТИРОВАНИЕ СТРУКТУРЫ АИС УПРАВЛЕНИЯ ПРОЦЕССОМ МОНИТОРИНГА ЗДОРОВЬЯ ПАЦИЕНТОВ"
+P157 [Normal | align=LEFT (0) | 1st_ind=12.5mm | L_ind=0.0mm | bef=14.0pt | aft=14.0pt | lsp=None | fonts=['Times New Roman'] | sizes=[14.0] | bold=[True]]:
+     "2.1 Проектирование базы данных"
+P158 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Проектирование базы данных является фундаментальным этапом создания автоматизированной информационной системы, определяю"
+P159 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Концептуальное моделирование выполнено с использованием классической нотации Питера Чена (Peter Chen ERD), являющейся ст"
+P160 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– «ПОЛЬЗОВАТЕЛЬ» (User) – базовый субъект системы, хранящий учетные данные для авторизации (id_пользователя, логин, паро"
+P161 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– «ПАЦИЕНТ» (Patient) – профиль гражданина, прикрепленного к поликлиническому учреждению (id_пациента, id_пользователя, "
+P162 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– «ВРАЧ» (Doctor) – профиль сертифицированного медицинского специалиста (id_врача, id_пользователя, табельный номер, фам"
+P163 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– «СОТРУДНИК ЛАБОРАТОРИИ» (LabTechnician) – персонал клинико-диагностической лаборатории (id_лаборанта, id_пользователя,"
+P164 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– «ПРИЕМ / КОНСУЛЬТАЦИЯ» (Appointment) – факт амбулаторного обращения пациента к врачу (id_приема, id_пациента, id_врача"
+P165 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– «СПРАВОЧНИК АНАЛИЗОВ» (LabTestCatalog) – нормативный перечень лабораторных тестов (id_теста, системный код анализа, по"
+P166 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– «РЕЗУЛЬТАТ АНАЛИЗА» (LabResult) – верифицированные показатели выполненного лабораторного теста (id_результата, id_паци"
+P167 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– «ТЕЛЕМЕТРИЯ IoT» (TelemetryLog) – временной ряд измерений с носимых смарт-часов (id_лога, id_пациента, серийный номер "
+P168 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– «МЕДИЦИНСКИЕ НОРМЫ» (MedicalNorm) – нормативные терапевтические диапазоны витальных и лабораторных показателей (id_нор"
+P169 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– «ОПОВЕЩЕНИЯ» (HealthAlert) – системные сообщения о выявленных угрозах здоровью (id_оповещения, id_пациента, id_лога, у"
+P170 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "При разработке концептуальной диаграммы особое внимание уделено топологическому анализу графа связей и исключению циклич"
+P171 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "В разработанной концептуальной схеме топология связей является строго ацикличной (древовидной):"
+P172 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– сущности профилей «Пациент», «Врач» и «Сотрудник лаборатории» связаны с базовой сущностью «Пользователь» отношениями с"
+P173 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– взаимодействие между «Пациентом» и «Врачом» организуется исключительно через промежуточную слабую сущность «Прием / Ко"
+P174 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– поток измерений «Телеметрия IoT» связан с сущностью «Пациент» направленной связью 1:N, фиксируя принадлежность временн"
+P175 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– сущность «Оповещения» генерируется строго на основе сущности «Телеметрия IoT» (связь 1:N), фиксируя причинно-следствен"
+P176 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– сущность «Медицинские нормы» вынесена в независимый нормативно-справочный классификатор и не имеет жестких внешних клю"
+P177 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Концептуальная диаграмма сущностей и связей базы данных в нотации Питера Чена, сформированная на основе утвержденного фа"
+P179 [Normal | align=CENTER (1) | 1st_ind=0.0mm | L_ind=0.0mm | bef=4.0pt | aft=14.0pt | lsp=None | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Рисунок 2.1 – Концептуальная диаграмма сущностей и связей базы данных в нотации Питера Чена"
+P180 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Следующим этапом проектирования явилась трансформация концептуальной модели в нормализованную реляционную схему данных. "
+P181 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "1) Приведение к Первой нормальной форме (1NF):"
+P182 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– требование 1NF гласит, что отношение находится в 1NF тогда и только тогда, когда все используемые атрибуты являются пр"
+P183 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– в исходных таблицах составные атрибуты были декомпозированы: ФИО пациента и врача разделены на отдельные поля first_na"
+P184 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "2) Приведение ко Второй нормальной форме (2NF):"
+P185 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– отношение находится в 2NF тогда и только тогда, когда оно находится в 1NF, и каждый неключевой атрибут функционально п"
+P186 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– в таблицах со сложными ключами (например, фиксация приема врача и назначений) было выполнено разделение сущностей: спр"
+P187 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "3) Приведение к Третьей нормальной форме (3NF):"
+P188 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– отношение находится в 3NF тогда и только тогда, когда оно находится в 2NF, и ни один неключевой атрибут не находится в"
+P189 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– из таблицы результатов анализов устранены наименование анализа и нормативные границы (они транзитивно зависели от иден"
+P190 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "4) Анализ требований Нормальной формы Бойса–Кодда (BCNF):"
+P191 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– отношение находится в BCNF тогда и только тогда, когда в каждой нетривиальной функциональной зависимости X -> Y детерм"
+P192 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– поскольку все неключевые атрибуты в спроектированных отношениях строго зависят исключительно от первичных суррогатных "
+P193 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "В физической структуре базы данных все первичные ключи реализованы на основе суррогатных целочисленных идентификаторов B"
+P194 [Normal | align=LEFT (0) | 1st_ind=12.5mm | L_ind=0.0mm | bef=14.0pt | aft=14.0pt | lsp=None | fonts=['Times New Roman'] | sizes=[14.0] | bold=[True]]:
+     "2.2 Проектирование приложения"
+P195 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Проектирование архитектуры программного комплекса АИС управления процессом мониторинга здоровья базируется на концепциях"
+P196 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "В рамках программного комплекса выделены четыре фундаментальных функциональных уровня:"
+P197 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– уровень представления (Presentation Layer): включает два независимых клиентских модуля: а) веб-приложение Single Page "
+P198 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– уровень веб-контроллеров и API (Controller / API Gateway Layer): серверные обработчики входящих HTTP-запросов, реализу"
+P199 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– уровень доменной бизнес-логики (Service / Domain Layer): центральный вычислительный узел системы, инкапсулирующий серв"
+P200 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– уровень персистентности и доступа к данным (Data Access / Repository Layer): репозитории взаимодействия с реляционной "
+P201 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Поведенческая модель функционального взаимодействия внешних пользователей с программным комплексом формализована в виде "
+P203 [Normal | align=CENTER (1) | 1st_ind=0.0mm | L_ind=0.0mm | bef=4.0pt | aft=14.0pt | lsp=None | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Рисунок 2.2 – Диаграмма вариантов использования АИС управления процессом мониторинга здоровья пациентов"
+P204 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "На диаграмме прецедентов специфицированы пять категорий взаимодействующих актеров:"
+P205 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– «Пользователь (Базовый)» – родительский актер, абстрагирующий общесистемные прецеденты: вход в систему по логину и пар"
+P206 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– «Администратор системы» – обладает наивысшим уровнем привилегий: выполняет регистрацию новых учетных записей медицинск"
+P207 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– «Врач-терапевт / Узкий специалист» – центральный медицинский актер: формирует электронное расписание консультаций, вед"
+P208 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– «Сотрудник лаборатории (Лаборант)» – осуществляет регистрацию поступивших проб биологического материала, выбирает паци"
+P209 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– «Пациент» – конечный потребитель медицинских услуг: просматривает историю визитов к врачам, изучает готовые протоколы "
+P210 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Для детального моделирования динамического взаимодействия программных объектов при выполнении рутинных клинических задач"
+P212 [Normal | align=CENTER (1) | 1st_ind=0.0mm | L_ind=0.0mm | bef=4.0pt | aft=14.0pt | lsp=None | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Рисунок 2.3 – Диаграмма последовательности операций лабораторной верификации в нотации BCE"
+P213 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Диаграмма последовательности на рисунке 2.3 детально иллюстрирует 11 шагов жизненного цикла обработки лабораторных анали"
+P214 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– Шаг 1: Сотрудник лаборатории открывает экранную форму ввода результатов анализа на АРМ лаборанта (Граничный объект Bou"
+P215 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– Шаг 2: Лаборант вносит числовые показатели выполненного теста и нажимает кнопку «Верифицировать и сохранить»;"
+P216 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– Шаг 3: Граничный интерфейс упаковывает введенные значения в объект передачи данных LabResultDTO;"
+P217 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– Шаг 4: Передача LabResultDTO на обработку в управляющий контроллер (Control: LabVerificationController);"
+P218 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– Шаг 5: Контроллер выполняет синхронный запрос эталонных терапевтических нормативов из сущности справочника (Entity: La"
+P219 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– Шаг 6: Возврат допустимых диапазонов нормы из справочника в контроллер;"
+P220 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– Шаг 7: Внутренний вызов метода валидации validateRange(value, norm) в контроллере для обнаружения критических патологи"
+P221 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– Шаг 8: Передача валидированного экземпляра сущности в объект персистентности (Entity: LabResult);"
+P222 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– Шаг 9: Вызов команды save() репозитория и фиксация транзакции (COMMIT) в реляционной СУБД PostgreSQL;"
+P223 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– Шаг 10: Формирование подтверждения об успешной фиксации данных от контроллера к экранной форме;"
+P224 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "– Шаг 11: Отображение визуального сообщения об успешном сохранении и публикации анализа на мониторе лаборанта."
+P225 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.0 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Таким образом, представленный комплекс утвержденных проектных диаграмм из файлов ER_диаграмма_Чена.drawio, Диаграмма_вар"
+P226 [Normal | align=None | 1st_ind=-2.5mm | L_ind=15.0mm | bef=0pt | aft=14.0pt | lsp=None | fonts=['Times New Roman'] | sizes=[14.0] | bold=[True]]:
+     "3 РАЗРАБОТКА АИС УПРАВЛЕНИЯ ПРОЦЕССОМ МОНИТОРИНГА ЗДОРОВЬЯ ПАЦИЕНТОВ"
+P227 [Normal | align=None | 1st_ind=12.5mm | L_ind=0.0mm | bef=14.0pt | aft=14.0pt | lsp=None | fonts=['Times New Roman'] | sizes=[14.0] | bold=[True]]:
+     "3.1 Выбор и обоснование средств реализации"
+P228 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Описание конкурентных решений (СУБД, ЯП) выбор и обоснование (~5стр.)"
+P229 [Normal | align=None | 1st_ind=12.5mm | L_ind=0.0mm | bef=14.0pt | aft=14.0pt | lsp=None | fonts=['Times New Roman'] | sizes=[14.0] | bold=[True]]:
+     "3.2 Реализация базы данных"
+P230 [Normal | align=None | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Описание схемы (таблицы поля типы данных диапазон допустимых значений). (~3стр.)"
+P231 [Normal | align=None | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Наличие графического материала:	физическая схема БД"
+P232 [Normal | align=None | 1st_ind=12.5mm | L_ind=0.0mm | bef=14.0pt | aft=14.0pt | lsp=None | fonts=['Times New Roman'] | sizes=[14.0] | bold=[True]]:
+     "3.3 Применение интеллектуальных инструментов в инженерном проектировании"
+P233 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Промпт-инжиниринг, проверка фактов и источников, анализ уязвимостей, оформление запросов, верификация кода (~5стр.)"
+P234 [Normal | align=None | 1st_ind=12.5mm | L_ind=0.0mm | bef=14.0pt | aft=14.0pt | lsp=None | fonts=['Times New Roman'] | sizes=[14.0] | bold=[True]]:
+     "3.4 Программная реализация приложения"
+P235 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Программный код основных функций приложений (как реализованы операции с БД) не более 15 строк на функцию с пояснением (~"
+P236 [Normal | align=None | 1st_ind=-2.5mm | L_ind=15.0mm | bef=0pt | aft=14.0pt | lsp=None | fonts=['Times New Roman'] | sizes=[14.0] | bold=[True]]:
+     "4 РУКОВОДСТВО ПОЛЬЗОВАТЕЛЯ И КОНТРОЛЬНЫЕ ПРИМЕРЫ"
+P237 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Описание действий пользователя и администратора с пояснениями и картинками. (~7стр.)"
+P238 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "…"
+P239 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "При загрузке приложения пользователю будет предложено определить свой статус. Если пользователь уже имеет учетную запись"
+P240 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Страница выбора статуса показан на рисунке 4.1"
+P244 [Normal | align=CENTER (1) | 1st_ind=0.0mm | L_ind=0.0mm | bef=4.0pt | aft=14.0pt | lsp=None | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Рисунок 4.1 – Страница выбора статуса пользователя"
+P245 [Normal | align=CENTER (1) | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=14.0pt | lsp=None | fonts=['Times New Roman'] | sizes=[14.0] | bold=[True]]:
+     "ЗАКЛЮЧЕНИЕ"
+P246 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "В результате выполнения …"
+P247 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Курсовая работа выполнена и оформлена в соответствии с действующими стандартом предприятия и государственными стандартам"
+P248 [Normal | align=CENTER (1) | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=14.0pt | lsp=None | fonts=['Times New Roman'] | sizes=[14.0] | bold=[True]]:
+     "СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ"
+P249 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "[13] СТП 01–2024. Стандарт предприятия. Дипломные проекты (работы). Общие требования. – Минск: БГУИР, 2024. – 178 с."
+P251 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "10 источников + без wiki"
+P253 [Heading 1 | align=CENTER (1) | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=None | fonts=['Times New Roman'] | sizes=[14.0] | bold=[True]]:
+     "ПРИЛОЖЕНИЕ А
+(обязательное)
+Листинг основных функций программного модуля"
+P255 [Normal | align=None | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "@Transactional"
+P256 [Normal | align=None | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "@Override"
+P257 [Normal | align=None | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "public UserDto createUser (UserDto userDto) {"
+P258 [Normal | align=None | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "existUserByEmail(userDto.getEmail(), userDto.getId());"
+P259 [Normal | align=None | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "existUserByPhone(userDto.getPhone(), userDto.getId());"
+P260 [Normal | align=None | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "User user = userMapping.toEntity(userDto);"
+P261 [Normal | align=None | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "return userMapping.toDto(userRepository.save(user));"
+P262 [Normal | align=None | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "}"
+P264 [Normal | align=None | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Полный код основных функций приложения, без описания (~2-10стр.)"
+
+======================================================================
+ANALYSIS OF: 01_Пояснительная_записка/Записка.docx
+======================================================================
+Sections count: 4
+--- Section 1 ---
+  Page size: 210.0 x 297.0 mm
+  Margins: Left=30.0mm, Right=15.0mm, Top=20.0mm, Bottom=20.0mm
+  Header dist=12.7mm, Footer dist=12.7mm
+  Different first page: True
+  Header paragraphs: []
+  Footer paragraphs: []
+--- Section 2 ---
+  Page size: 210.0 x 297.0 mm
+  Margins: Left=30.0mm, Right=15.0mm, Top=20.0mm, Bottom=20.0mm
+  Header dist=12.7mm, Footer dist=12.7mm
+  Different first page: True
+  Header paragraphs: []
+  Footer paragraphs: []
+--- Section 3 ---
+  Page size: 210.0 x 297.0 mm
+  Margins: Left=30.0mm, Right=15.0mm, Top=20.0mm, Bottom=20.0mm
+  Header dist=10.0mm, Footer dist=10.0mm
+  Different first page: False
+  Header paragraphs: []
+  Footer paragraphs: []
+--- Section 4 ---
+  Page size: 210.0 x 297.0 mm
+  Margins: Left=30.0mm, Right=15.0mm, Top=20.0mm, Bottom=20.0mm
+  Header dist=10.0mm, Footer dist=10.0mm
+  Different first page: False
+  Header paragraphs: []
+  Footer paragraphs: []
+
+Total paragraphs: 169
+Total tables: 4
+
+P000 [Title | align=None | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Министерство образования Республики Беларусь"
+P002 [Subtitle | align=None | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Учреждение образования"
+P003 [Normal | align=CENTER (1) | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "БелорусскиЙ государственный университет"
+P004 [Normal | align=CENTER (1) | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "информатики и радиоэлектроники"
+P006 [Normal | align=None | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Факультет	информационных технологий и управления"
+P008 [Normal | align=None | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Кафедра	информационных технологий автоматизированных систем"
+P016 [Normal | align=CENTER (1) | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Пояснительная записка"
+P017 [Normal | align=CENTER (1) | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "к курсовой работе"
+P018 [Normal | align=CENTER (1) | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "по дисциплине «Системы управления базами данных»"
+P019 [Normal | align=CENTER (1) | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "на тему"
+P021 [Body Text | align=CENTER (1) | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=[] | sizes=[] | bold=[True]]:
+     "Программный модуль …"
+P036 [Body Text | align=CENTER (1) | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=[] | sizes=[] | bold=[]]:
+     "Минск 2026"
+P048 [Heading 1 | align=CENTER (1) | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[] | bold=[True]]:
+     "ВВЕДЕНИЕ"
+P050 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Текст… (Связь с проекта с дисциплиной СУБД,  на 1 стр.)"
+P051 [Heading 1 | align=None | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[] | bold=[True]]:
+     "1 ОБЗОР ИССЛЕДУЕМОЙ ОБЛАСТИ"
+P053 [Heading 2 | align=None | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=[] | sizes=[] | bold=[]]:
+     "1.1 Описание предметной области"
+P055 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "История, Описание технологий без использования автоматизации. (~4стр.)"
+P058 [Heading 2 | align=None | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=[] | sizes=[] | bold=[]]:
+     "1.2 Анализ систем-аналогов"
+P060 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "2-3 приложения аналогичных по функционалу, сравнение достоинств и недостатков, скриншоты приложений  (~ 5 стр.)"
+P062 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[True]]:
+     "1.2.1 Мобильное приложение «Lifesum» – это счетчик калорий, обладающий большим количеством функций. [1]"
+P063 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "При входе пользователь должен авторизоваться, если у него есть аккаунт, или ответить на вопросы, чтобы зарегистрироватьс"
+P067 [Normal | align=CENTER (1) | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Рисунок 1.1 – Расчет количества калорий"
+P068 [List Paragraph | align=JUSTIFY (3) | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=None | fonts=[] | sizes=[] | bold=[]]:
+     "Сравнение всех рассмотренных аналогов представлено в таблице 1.1."
+P070 [List Paragraph | align=JUSTIFY (3) | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=None | fonts=[] | sizes=[] | bold=[]]:
+     "Таблица 1.1 – Сравнительный анализ рассмотренных систем-аналогов"
+P072 [Heading 2 | align=None | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=[] | sizes=[] | bold=[]]:
+     "1.3 Постановка задачи"
+P074 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Требования к разрабатываемой программе: функционал, аппаратная, программная платформа (~1стр.)"
+P077 [Heading 1 | align=None | 1st_ind=-5.0mm | L_ind=17.5mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[] | bold=[True]]:
+     "2 ПРОЕКТИРОВАНИЕ СТРУКТУРЫ название темы"
+P079 [Heading 2 | align=None | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=[] | sizes=[] | bold=[]]:
+     "2.1 Проектирование базы данных"
+P081 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Описание сущностей атрибутов доменов нормализация. (~5стр.)"
+P082 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Наличие графического материала: логическая схема, ER диаграмма в нотации Питера Чена"
+P084 [Heading 2 | align=None | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=[] | sizes=[] | bold=[]]:
+     "2.2 Проектирование приложения"
+P086 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Описание диаграмм, описание архитектуры приложения. (~6стр.)"
+P087 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Наличие графического материала: диаграмма классов, диаграмма вариантов использования, схема алгоритма"
+P092 [Heading 1 | align=None | 1st_ind=-4.0mm | L_ind=16.5mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[] | bold=[True]]:
+     "3 РАЗРАБОТКА «название темы»"
+P094 [Heading 2 | align=None | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=[] | sizes=[] | bold=[]]:
+     "3.1 Выбор и обоснование средств реализации"
+P096 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Описание конкурентных решений (СУБД, ЯП) выбор и обоснование (~5стр.)"
+P098 [Heading 2 | align=None | 1st_ind=-7.5mm | L_ind=20.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=[] | sizes=[] | bold=[]]:
+     "3.2 Реализация базы данных"
+P100 [Normal | align=None | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Описание схемы (таблицы поля типы данных диапазон допустимых значений). (~3стр.)"
+P101 [Normal | align=None | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Наличие графического материала:	физическая схема БД"
+P103 [Heading 2 | align=None | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=[] | sizes=[] | bold=[]]:
+     "3.3 Применение интеллектуальных инструментов в инженерном проектировании"
+P105 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Промпт-инжиниринг, проверка фактов и источников, анализ уязвимостей, оформление запросов, верификация кода (~5стр.)"
+P107 [Heading 2 | align=None | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=[] | sizes=[] | bold=[]]:
+     "3.4 Программная реализация приложения"
+P109 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Программный код основных функций приложений (как реализованы операции с БД) не более 15 строк на функцию с пояснением (~"
+P112 [Heading 1 | align=None | 1st_ind=-4.0mm | L_ind=16.5mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[] | bold=[True]]:
+     "4 РУКОВОДСТВО ПОЛЬЗОВАТЕЛЯ И КОНТРОЛЬНЫЕ ПРИМЕРЫ"
+P114 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Описание действий пользователя и администратора с пояснениями и картинками. (~7стр.)"
+P115 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "…"
+P116 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "При загрузке приложения пользователю будет предложено определить свой статус. Если пользователь уже имеет учетную запись"
+P117 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Страница выбора статуса показан на рисунке 4.1."
+P121 [Normal | align=CENTER (1) | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Рисунок 4.1 – Страница выбора статуса пользователя"
+P127 [Heading 1 | align=CENTER (1) | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[] | bold=[True]]:
+     "ЗАКЛЮЧЕНИЕ"
+P129 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "В результате выполнения …"
+P130 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Курсовая работа выполнена и оформлена в соответствии с действующими стандартом предприятия и государственными стандартам"
+P137 [Heading 1 | align=CENTER (1) | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=None | fonts=['Times New Roman'] | sizes=[] | bold=[True]]:
+     "СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ"
+P139 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "[13] СТП 01–2024. Стандарт предприятия. Дипломные проекты (работы). Общие требования. – Минск: БГУИР, 2024. – 178 с."
+P141 [Normal | align=JUSTIFY (3) | 1st_ind=12.5mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "10 источников + без wiki"
+P143 [Heading 1 | align=CENTER (1) | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=None | fonts=['Times New Roman'] | sizes=[] | bold=[True]]:
+     "ПРИЛОЖЕНИЕ А
+(обязательное)
+Листинг основных функций программного модуля"
+P145 [Normal | align=None | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "@Transactional"
+P146 [Normal | align=None | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "@Override"
+P147 [Normal | align=None | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "public UserDto createUser (UserDto userDto) {"
+P148 [Normal | align=None | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "existUserByEmail(userDto.getEmail(), userDto.getId());"
+P149 [Normal | align=None | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "existUserByPhone(userDto.getPhone(), userDto.getId());"
+P150 [Normal | align=None | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "User user = userMapping.toEntity(userDto);"
+P151 [Normal | align=None | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "return userMapping.toDto(userRepository.save(user));"
+P152 [Normal | align=None | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "}"
+P154 [Normal | align=None | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[14.0] | bold=[]]:
+     "Полный код основных функций приложения, без описания (~2-10стр.)"
+P156 [Normal | align=None | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=1.15 | fonts=['Times New Roman'] | sizes=[22.0] | bold=[]]:
+     "1 лист A3 графического материала на выбор:"
+P158 [List Paragraph | align=None | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=None | fonts=[] | sizes=[18.0] | bold=[]]:
+     "логическая схема,"
+P159 [List Paragraph | align=None | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=None | fonts=[] | sizes=[18.0] | bold=[]]:
+     "ER диаграмма в нотации Питера Чена, диаграмма классов,"
+P160 [List Paragraph | align=None | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=None | fonts=[] | sizes=[18.0] | bold=[]]:
+     "диаграмма вариантов использования,"
+P161 [List Paragraph | align=None | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=None | fonts=[] | sizes=[18.0] | bold=[]]:
+     "схема алгоритма,"
+P162 [List Paragraph | align=None | 1st_ind=0.0mm | L_ind=0.0mm | bef=0pt | aft=0pt | lsp=None | fonts=[] | sizes=[18.0, 22.0] | bold=[]]:
+     "физическая схема БД"

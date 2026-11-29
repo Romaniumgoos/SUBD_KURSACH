@@ -1,0 +1,133 @@
+import React, { useEffect, useState } from "react";
+import { api, loadSession, logout, Session, Role, STATUS_RU, subscribeEvents } from "./api";
+import { ToastHost, useToast , LangSwitch } from "./ui";
+import Login, { ResetPassword } from "./pages/Login";
+import { Outbox, Security } from "./pages/Extra";
+import { Medications, PatientToday } from "./pages/Care";
+import { Alerts, FamilyBoard, MemberCard, Members } from "./pages/Family";
+import { Assistant, Tips } from "./pages/Assistant";
+import { Pharmacy, Products } from "./pages/Pharmacy";
+import { Analytics } from "./pages/Analytics";
+import { Audit, Devices, Users } from "./pages/Admin";
+import { Labs, VitalsDiary } from "./pages/Vitals";
+import { t, locale } from "./i18n";
+
+type Page = { id: string; title: string; icon: string };
+// ADMIN — глава семьи, DOCTOR — семейный врач, PATIENT — член семьи
+const MENU: Record<Role, Page[]> = {
+  ADMIN: [{ id: "family", title: t("Семья"), icon: "⌂" }, { id: "assistant", title: t("Помощник"), icon: "✦" },
+    { id: "alerts", title: t("Оповещения"), icon: "!" }, { id: "pharmacy", title: t("Аптечка"), icon: "✚" },
+    { id: "analytics", title: t("Аналитика"), icon: "▦" }, { id: "members", title: t("Члены семьи"), icon: "☺" },
+    { id: "devices", title: t("Устройства"), icon: "⌚" }, { id: "products", title: t("Справочник лекарств"), icon: "☰" },
+    { id: "users", title: t("Пользователи"), icon: "⚙" }, { id: "audit", title: t("Журнал аудита"), icon: "⛨" }, { id: "outbox", title: t("Почта"), icon: "✉" }],
+  DOCTOR: [{ id: "family", title: t("Мои пациенты"), icon: "⌂" }, { id: "alerts", title: t("Оповещения"), icon: "!" },
+    { id: "assistant", title: t("Помощник"), icon: "✦" }, { id: "analytics", title: t("Аналитика"), icon: "▦" }],
+  PATIENT: [{ id: "today", title: t("Сегодня"), icon: "☀" }, { id: "diary", title: t("Дневник здоровья"), icon: "✎" },
+    { id: "meds", title: t("Лекарства"), icon: "℞" }, { id: "labs", title: t("Анализы"), icon: "⚗" },
+    { id: "tips", title: t("Советы"), icon: "✦" }, { id: "pharmacy", title: t("Аптечка"), icon: "✚" }],
+};
+const MY: Page = { id: "mine", title: t("Мое здоровье"), icon: "♥" };
+const SECURITY: Page = { id: "security", title: t("Безопасность"), icon: "⚿" };
+
+export default function App() {
+  const tokenFromHash = () => location.hash.startsWith("#/reset") ? new URLSearchParams(location.hash.split("?")[1] || "").get("token") : null;
+  const [reset, setReset] = useState(tokenFromHash);
+  useEffect(() => {
+    const on = () => setReset(tokenFromHash());
+    window.addEventListener("hashchange", on);
+    return () => window.removeEventListener("hashchange", on);
+  }, []);
+  const invite = location.hash.includes("invite=1");
+  if (reset) return <ToastHost><ResetPassword token={reset} invite={invite} done={() => { location.hash = ""; setReset(null); }} /></ToastHost>;
+  return <ToastHost><Main /></ToastHost>;
+}
+
+function Main() {
+  const [session, setSession] = useState<Session | null>(loadSession());
+  const [page, setPage] = useState<string>("");
+  const [member, setMember] = useState<number | null>(null);
+  const [me, setMe] = useState<{ fullName: string; relation: string; memberId: number | null }>({ fullName: "", relation: "", memberId: null });
+  const [cartCount, setCartCount] = useState(0);
+  const [unread, setUnread] = useState(0);
+  const [tick, setTick] = useState(0);   // новое событие → обновить экраны
+  const role = session?.user.role;
+  const toast = useToast();
+
+  useEffect(() => {
+    if (!session) return;
+    setPage(MENU[session.user.role][0].id);
+    api("/auth/me").then(m => setMe({ fullName: m.fullName || "", relation: m.relation || "", memberId: m.memberId || null })).catch(() => {});
+  }, [session]);
+  const refreshCart = () => { if (role === "PATIENT" || role === "ADMIN") api("/cart").then(c => setCartCount(c.items.reduce((a: number, i: any) => a + i.quantity, 0))).catch(() => {}); };
+  useEffect(() => { refreshCart(); }, [role]);
+  // события в реальном времени (PostgreSQL LISTEN/NOTIFY → Server-Sent Events)
+  useEffect(() => {
+    if (!role) return;
+    return subscribeEvents(e => {
+      setTick(n => n + 1);
+      if (e.type === "reminder") { toast(t("Напоминание. ") + e.message); return; }
+      if (e.type === "insight") { toast(t("Помощник: ") + e.message); return; }
+      setUnread(n => n + 1);
+      const who = role === "PATIENT" || !e.patientName ? "" : `${e.patientName}: `;
+      const esc = e.type === "escalation" ? t("Эскалация. ") : "";
+      toast(`${e.level === "CRITICAL" ? "⚠ " : ""}${esc}${who}${e.message}`, e.level === "CRITICAL" || e.level === "HIGH");
+    });
+  }, [role]);
+
+  if (!session || !role) return <Login onLogin={setSession} />;
+  const menu = [...MENU[role], ...(role === "ADMIN" && me.memberId ? [MY] : []), SECURITY];
+  const go = (id: string) => { setMember(null); setPage(id); if (id === "alerts" || id === "today") setUnread(0); };
+  const open = (id: number) => setMember(id);
+  const current = menu.find(p => p.id === page);
+  const pid = role === "PATIENT" ? session.user.pid! : me.memberId!;
+
+  let content: React.ReactNode = null;
+  if (member) content = <MemberCard id={member} role={role} refresh={tick} />;
+  else switch (page) {
+    case "family": content = <FamilyBoard role={role} open={open} refresh={tick} />; break;
+    case "assistant": content = <Assistant role={role} refresh={tick} />; break;
+    case "alerts": content = <Alerts role={role} open={open} refresh={tick} />; break;
+    case "pharmacy": content = <Pharmacy role={role} onCart={refreshCart} cartCount={cartCount} />; break;
+    case "analytics": content = <Analytics role={role} />; break;
+    case "members": content = <Members open={open} />; break;
+    case "devices": content = <Devices />; break;
+    case "products": content = <Products role={role} />; break;
+    case "users": content = <Users />; break;
+    case "audit": content = <Audit />; break;
+    case "outbox": content = <Outbox />; break;
+    case "security": content = <Security />; break;
+    case "mine": content = <MemberCard id={pid} role={role} refresh={tick} />; break;
+    case "today": content = <PatientToday patientId={pid} go={go} refresh={tick} />; break;
+    case "diary": content = <VitalsDiary patientId={pid} role={role} refresh={tick} />; break;
+    case "meds": content = <Medications patientId={pid} role={role} refresh={tick} />; break;
+    case "labs": content = <Labs patientId={pid} role={role} refresh={tick} />; break;
+    case "tips": content = <Tips role={role} refresh={tick} />; break;
+  }
+
+  const alertsPage = role === "PATIENT" ? "today" : "alerts";
+  return (
+      <div className="layout">
+        <aside className="sidebar">
+          <div className="brand"><div className="logo">♥</div><div><b>MedMonitor Home</b><small>{t("семейный помощник здоровья")}</small></div></div>
+          <nav>{menu.map(p => (
+            <button key={p.id} className={page === p.id && !member ? "active" : ""} onClick={() => go(p.id)}>
+              <span className="ico">{p.icon}</span>{p.title}{p.id === "pharmacy" && cartCount > 0 && <span className="pill">{cartCount}</span>}
+              {p.id === alertsPage && unread > 0 && <span className="pill danger-pill">{unread}</span>}
+            </button>))}
+          </nav>
+          <div className="me">
+            <div className="avatar">{(me.fullName || session.user.name)[0]}</div>
+            <div><b>{me.fullName || session.user.name}</b><small>{STATUS_RU[role]}{me.relation && role === "PATIENT" ? ` · ${t(me.relation)}` : ""}</small></div>
+            <button className="btn ghost small" title={t("Выйти")} onClick={async () => { await logout(); setSession(null); }}>{t("Выход")}</button>
+          </div>
+        </aside>
+        <main>
+          <header className="topbar">
+            <h2>{member ? <><a onClick={() => setMember(null)}>{current?.title}</a> {t("/ Карточка члена семьи")}</> : current?.title}</h2>
+            <div className="row gap center-v"><span className="muted small">{new Date().toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</span><LangSwitch /></div>
+          </header>
+          <div className="content">{content}</div>
+        </main>
+      </div>
+  );
+}

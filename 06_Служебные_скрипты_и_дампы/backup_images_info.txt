@@ -1,0 +1,16 @@
+P75 [GRAPHIC]: blips=['rId9'], next_p='Рисунок 1.1 – Расчет количества калорий в мобильном приложении Lifesum'
+   Rel rId9 -> target=media/image1.png
+P79 [GRAPHIC]: blips=['rId10'], next_p='Рисунок 1.2 – Интерфейс аналитического мониторинга в мобильном сервисе FatSecret'
+   Rel rId10 -> target=media/image2.png
+P122 [GRAPHIC]: blips=['rId11'], next_p='Рисунок 2.1 – Концептуальная диаграмма сущностей и связей базы данных в нотации Питера Чена'
+   Rel rId11 -> target=media/image3.png
+P130 [GRAPHIC]: blips=['rId12'], next_p='Рисунок 2.2 – Физическая реляционная схема базы данных веб-сервиса поликлиники'
+   Rel rId12 -> target=media/image4.png
+P141 [GRAPHIC]: blips=['rId13'], next_p='Рисунок 2.3 – Диаграмма вариантов использования АИС управления процессом мониторинга здоровья пациентов'
+   Rel rId13 -> target=media/image5.png
+P150 [GRAPHIC]: blips=['rId14'], next_p='Рисунок 2.4 – Диаграмма классов программного комплекса АИС управления процессом мониторинга здоровья пациентов'
+   Rel rId14 -> target=media/image6.png
+P154 [GRAPHIC]: blips=['rId15'], next_p='Рисунок 2.5 – Диаграмма последовательности операций лабораторной верификации в нотации BCE'
+   Rel rId15 -> target=media/image7.png
+P173 [GRAPHIC]: blips=['rId16'], next_p=''
+   Rel rId16 -> target=media/image8.png

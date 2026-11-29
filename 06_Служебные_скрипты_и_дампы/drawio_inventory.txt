@@ -1,0 +1,51 @@
+02_База_данных_ER_и_реляционная_схема\ER_диаграмма_Чена.drawio (55378 bytes):
+   Page: Страница-4
+02_Диаграммы_ER_и_Схема_БД\ER_Chen_notation_polyclinic.drawio (48792 bytes):
+   Page: Ациклическая ER-диаграмма (Чен)
+02_Диаграммы_ER_и_Схема_БД\ER_Chen_wardrobe_friend.drawio (32406 bytes):
+   Page: ER-модель (нотация Чена) - Гардероб и Образы
+02_Диаграммы_ER_и_Схема_БД\ER_diagram_DBMS_improved.drawio (175004 bytes):
+   Page: Концептуальная ER (Чен, Ациклическая)
+   Page: Реляционная схема БД (Ациклическая)
+   Page: Диаграмма последовательностей
+   Page: Страница-5
+   Page: Диаграмма последовательностей
+   Page: Страница-5
+02_Диаграммы_ER_и_Схема_БД\diagram_db_schema.drawio (32028 bytes):
+   Page: Рисунок 2.9 — ER-схема БД (Ациклическая)
+03_Диаграммы_UML_и_BPMN\4labtppogotovo.drawio (52342 bytes):
+   Page: Диаграмма классов
+   Page: Диаграмма состояний
+   Page: Диаграмма последовательностей
+   Page: Диаграмма активности
+   Page: Диаграмма развертывания
+03_Диаграммы_UML_и_BPMN\Sequence_diagram_BCE_robustness.drawio (11592 bytes):
+   Page: Диаграмма последовательности (Robustness/BCE)
+03_Диаграммы_UML_и_BPMN\Sequence_diagram_DBMS_improved.drawio (11592 bytes):
+   Page: Диаграмма последовательности (Robustness/BCE)
+03_Диаграммы_UML_и_BPMN\UseCase_diagram_DBMS_improved.drawio (15801 bytes):
+   Page: Диаграмма прецедентов СУБД
+03_Диаграммы_UML_и_BPMN\UseCase_diagram_unentangled.drawio (34688 bytes):
+   Page: Диаграмма прецедентов (ЛР-3 Распутанная)
+03_Диаграммы_UML_и_BPMN\diagram_communication.drawio (10153 bytes):
+   Page: Рисунок 2.4 — Кооперативная диаграмма
+03_Диаграммы_UML_и_BPMN\diagram_components.drawio (25704 bytes):
+   Page: Рисунок 3.1 — Диаграмма компонентов
+03_Диаграммы_UML_и_BPMN\diagram_monitoring_state.drawio (3535 bytes):
+   Page: Состояние мониторинга
+03_Диаграммы_UML_и_BPMN\lab3tppogotovoe.drawio (37382 bytes):
+   Page: Страница-1
+03_Диаграммы_UML_и_BPMN\Диаграмма_вариантов_использования.drawio (42145 bytes):
+   Page: Страница-3
+03_Диаграммы_UML_и_BPMN\Диаграмма_последовательности_BCE.drawio (14121 bytes):
+   Page: Страница-2
+ER_диаграмма_Чена.drawio (55378 bytes):
+   Page: Страница-4
+Диаграмма без названия.drawio (110377 bytes):
+   Page: Страница-2
+   Page: Страница-3
+   Page: Страница-4
+Диаграмма_вариантов_использования.drawio (42145 bytes):
+   Page: Страница-3
+Диаграмма_последовательности_BCE.drawio (14121 bytes):
+   Page: Страница-2

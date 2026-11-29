@@ -1,0 +1,25 @@
+sequenceDiagram
+    autonumber
+    actor M as Член семьи
+    participant UI as Веб-клиент / часы
+    participant API as Сервер Go (REST API)
+    participant DB as СУБД PostgreSQL
+    participant SSE as Поток событий (SSE)
+    actor H as Глава семьи
+    actor D as Семейный врач
+    M->>UI: Нажимает «Мне плохо»
+    UI->>API: POST /api/sos {comment} (JWT)
+    API->>API: Проверка токена и роли
+    API->>DB: INSERT INTO alerts (level = CRITICAL)
+    DB->>DB: Триггер alerts_initial_escalation: escalation_level = 2
+    DB->>DB: Триггер alerts_notify: pg_notify('medmon_events')
+    DB-->>API: LISTEN medmon_events: событие alert
+    API->>SSE: Отбор получателей по ролям и доступу
+    SSE-->>H: Оповещение ⚠ (эскалация ≥ 1)
+    SSE-->>D: Оповещение ⚠ (эскалация 2, есть доступ)
+    API-->>UI: 201 Created
+    UI-->>M: «Сигнал отправлен родным и врачу»
+    H->>API: POST /api/alerts/{id}/ack
+    API->>DB: UPDATE alerts SET acknowledged_at, acknowledged_by
+    DB-->>API: OK
+    API-->>H: Оповещение обработано

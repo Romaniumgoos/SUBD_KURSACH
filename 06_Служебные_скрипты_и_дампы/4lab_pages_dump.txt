@@ -1,0 +1,117 @@
+=== Page 0: Диаграмма классов ===
+Total cells: 36
+  [class-user]: Пользователь | -- | # id: int | # login: string | - password: string | -- | + ав
+  [class-laboratory]: Лаборатория | -- | - labId: int | - labName: string | - location: string | - equ
+  [class-lab]: Лаборант | -- | - shiftInfo: string | -- | + поискПациента(фио) | + вводРезульта
+  [class-doctor]: Врач | -- | - doctorId: int | - specialization: string | -- | + назначитьАнализ(
+  [class-patient]: Пациент | -- | - cardId: int | - fullName: string | - birthDate: date | -- | + п
+  [class-result]: РезультатАнализа | -- | - resultId: int | - testType: string | - value: float | 
+  [class-catalog]: КаталогАнализов | -- | - testCode: string | - category: string | - cost: float |
+  [label-lab-1]: 1
+  [label-lab-m]: 1..*
+  [edge-assoc1]: создает
+  [label-res-lab1]: 1
+  [label-res-lab-m]: *
+  [edge-assoc2]: принадлежит
+  [label-pat-1]: 1
+  [label-pat-m]: *
+  [pcEzpBbCRTL4_yymmUyr-5]: <div style="text-align: center;"><span style="background-color: light-dark(#ffff
+  [pcEzpBbCRTL4_yymmUyr-12]: лечит
+  [pcEzpBbCRTL4_yymmUyr-13]: 1..*
+  [pcEzpBbCRTL4_yymmUyr-14]: 1..*
+  [pcEzpBbCRTL4_yymmUyr-15]: запрашивает данные
+  [pcEzpBbCRTL4_yymmUyr-16]: 1..*
+  [pcEzpBbCRTL4_yymmUyr-17]: *
+  [pcEzpBbCRTL4_yymmUyr-18]: состоит из
+  [pcEzpBbCRTL4_yymmUyr-19]: 1
+  [pcEzpBbCRTL4_yymmUyr-20]: *
+  [pcEzpBbCRTL4_yymmUyr-21]: 1
+  [pcEzpBbCRTL4_yymmUyr-22]: *
+  [pcEzpBbCRTL4_yymmUyr-23]: просматривает
+  [pcEzpBbCRTL4_yymmUyr-24]: 1
+  [pcEzpBbCRTL4_yymmUyr-25]: 1..*
+=== Page 1: Диаграмма состояний ===
+Total cells: 27
+  [s1]: Зарегистрирован | (Registered)
+  [s2]: Проба взята | (SampleTaken)
+  [s3]: В пути | (InTransit)
+  [s4]: В лаборатории | (InLab)
+  [s5]: Черновик | (Draft)
+  [s6]: На валидации | (OnValidation)
+  [s7]: Опубликован | (Published)
+  [s8]: На изучении | (OnReview)
+  [s9]: В архиве | (Archived)
+  [s10]: Брак / Аннулировано | (Rejected)
+  [t2]: Забор биом.
+  [t3]: Транспортировка
+  [t4]: Приемка
+  [t5]: Ввод данных
+  [t6]: Отправка
+  [t7]: Успешная вер-я
+  [t8]: Открытие врачом
+  [t9]: Заключение готово
+  [t-back]: Ошибка ввода
+=== Page 2: Диаграмма последовательностей ===
+Total cells: 23
+  [actor-user]: Пользователь
+  [step1]: 1. Запросить статистику здоровья
+  [step2]: 2. Получить сводку(id)
+  [step3]: 3. Запросить логи датчиков(id)
+  [step4]: 4. Передать показатели (пульс, SpO2)
+  [step6]: 6. Передать пороговые значения
+  [step7]: 7. Сравнить данные с нормой
+  [step8]: 8. Сформировать уведомление об аномалии
+  [step10]: 10. Отобразить анализ и советы
+  [UvBQj2cWMmHPAVLU8HmD-1]: Экран монитора
+  [UvBQj2cWMmHPAVLU8HmD-2]: Анализатор
+  [UvBQj2cWMmHPAVLU8HmD-3]: ХранилищеДанных
+  [UvBQj2cWMmHPAVLU8HmD-4]: МедицинскийПрофиль
+  [step5]: 5. Запросить нормы здоровья(id)
+  [step9]: 9. Передать отчет и графики
+=== Page 3: Диаграмма активности ===
+Total cells: 61
+  [label-start]: Начало
+  [act-1]: Получение запроса на мониторинг (ID пациента)
+  [act-2]: Запрос данных из БД показателей и датчиков
+  [dec-1]: Данные | получены?
+  [act-fail-1]: Сообщение: Ошибка связи или отсутствие данных
+  [act-3]: Загрузка индивидуальных мед. норм пациента
+  [act-4]: Анализ корреляции и поиск отклонений
+  [dec-2]: Обнаружена | аномалия?
+  [act-5-high]: Генерация экстренного оповещения врачу
+  [act-5-low]: Формирование планового ИИ-отчета
+  [act-6]: Визуализация графиков и рекомендаций на экране
+  [label-success]: Анализ завершен
+  [l-no1]: Нет
+  [l-yes1]: Да
+  [l-yes2]: Да
+  [l-no2]: Нет
+  [QBnGjijrK4HV3o23S5c5-2]: Да
+  [QBnGjijrK4HV3o23S5c5-4]: Да
+  [QBnGjijrK4HV3o23S5c5-6]: Да
+  [QBnGjijrK4HV3o23S5c5-8]: Да
+  [QBnGjijrK4HV3o23S5c5-10]: Да
+  [QBnGjijrK4HV3o23S5c5-12]: Да
+  [QBnGjijrK4HV3o23S5c5-14]: Да
+  [QBnGjijrK4HV3o23S5c5-16]: Да
+  [QBnGjijrK4HV3o23S5c5-18]: Да
+  [GacpBGUf0LuIYPNfpjnC-1]: <span style="font-family: Helvetica; font-size: 11px; font-style: normal; font-v
+  [GacpBGUf0LuIYPNfpjnC-2]: <span style="font-family: Helvetica; font-size: 11px; font-style: normal; font-v
+  [GacpBGUf0LuIYPNfpjnC-3]: <span style="font-family: Helvetica; font-size: 11px; font-style: normal; font-v
+  [GacpBGUf0LuIYPNfpjnC-4]: <span style="font-family: Helvetica; font-size: 11px; font-style: normal; font-v
+  [GacpBGUf0LuIYPNfpjnC-7]: Да
+  [GacpBGUf0LuIYPNfpjnC-9]: Отказ
+=== Page 4: Диаграмма развертывания ===
+Total cells: 14
+  [node-mobile]: <b><<device>></b> | Смартфон пациента | (iOS / SwiftUI)
+  [art-mobile]: <b><<artifact>></b> | Patient App
+  [node-client]: <b><<device>></b> | Рабочее место | (Врач / Лаборант)
+  [art-browser]: <b><<artifact>></b> | Web Browser
+  [node-app]: <b><<device>></b> | Сервер приложений
+  [art-backend]: <b><<artifact>></b><br>SMART CLINIC API<br>(C++ REST Worker)
+  [art-service]: <b><<artifact>></b> | AnalysisService
+  [node-db]: <b><<device>></b> | Сервер Базы Данных
+  [art-psql]: <b><<artifact>></b> | PostgreSQL Instance
+  [link-mobile]: HTTPS / REST
+  [link1]: HTTPS / REST
+  [link2]: SQL (TCP/5432)

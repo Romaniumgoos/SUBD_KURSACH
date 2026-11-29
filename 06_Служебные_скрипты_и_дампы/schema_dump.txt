@@ -1,0 +1,26 @@
+TABLE [tbl-appointments]: appointments
+TABLE [tbl-lab-results]: lab_results
+TABLE [tbl-catalog]: lab_test_catalog
+TABLE [tbl-iot]: iot_logs
+TABLE [tbl-patients]: patients
+TABLE [tbl-users]: users
+TABLE [tbl-doctors]: doctors
+TABLE [tbl-labtech]: lab_technicians
+TABLE [tbl-alerts]: alerts
+TABLE [tbl-pd]: patient_doctor
+TABLE [tbl-thr]: medical_thresholds
+EDGE: tbl-patients --> tbl-users | 
+EDGE: tbl-doctors --> tbl-users | 
+EDGE: tbl-labtech --> tbl-users | 
+EDGE: tbl-iot --> tbl-patients | 
+EDGE: tbl-appointments --> tbl-patients | 
+EDGE: tbl-appointments --> tbl-doctors | 
+EDGE: tbl-lab-results --> tbl-patients | 
+EDGE: tbl-lab-results --> tbl-catalog | 
+EDGE: tbl-lab-results --> tbl-labtech | 
+EDGE: tbl-alerts --> tbl-patients | 
+EDGE: tbl-alerts --> tbl-doctors | 
+EDGE: tbl-pd --> tbl-patients | 
+EDGE: tbl-pd --> tbl-doctors | 
+EDGE: tbl-thr --> tbl-patients | 
+EDGE: tbl-thr --> tbl-doctors | 

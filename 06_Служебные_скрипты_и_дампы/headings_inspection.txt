@@ -1,0 +1,23 @@
+Para 016 | Style: Normal | Outline: None | Bookmarks: ['_Toc246409749'] | Text: Пояснительная записка
+Para 045 | Style: Normal | Outline: 0 | Bookmarks: ['_Toc240312058'] | Text: ВВЕДЕНИЕ
+Para 051 | Style: Normal | Outline: 0 | Bookmarks: ['_Toc240312059'] | Text: 1 ОБЗОР ИССЛЕДУЕМОЙ ОБЛАСТИ
+Para 053 | Style: Normal | Outline: 1 | Bookmarks: ['_Toc240312060'] | Text: 1.1 Описание предметной области
+Para 077 | Style: Normal | Outline: 1 | Bookmarks: ['_Toc240312061'] | Text: 1.2 Анализ систем-аналогов
+Para 081 | Style: Normal | Outline: 2 | Bookmarks: [] | Text: 1.2.1 Экосистема «Apple Healthcare & Apple HealthKit». представляет собой высоко
+Para 089 | Style: Normal | Outline: 2 | Bookmarks: [] | Text: 1.2.2 Международная телемедицинская платформа «Teladoc Health». является глобаль
+Para 097 | Style: Normal | Outline: 2 | Bookmarks: [] | Text: 1.2.3 Медицинская информационная система «Инфоклиника». (разработка компании «См
+Para 111 | Style: Normal | Outline: 1 | Bookmarks: ['_Toc240312062'] | Text: 1.3 Постановка задачи
+Para 132 | Style: Normal | Outline: 0 | Bookmarks: ['_Toc240312063'] | Text: 2 ПРОЕКТИРОВАНИЕ СТРУКТУРЫ АИС УПРАВЛЕНИЯ ПРОЦЕССОМ МОНИТОРИНГА ЗДОРОВЬЯ ПАЦИЕНТ
+Para 134 | Style: Normal | Outline: 1 | Bookmarks: ['_Toc240312064'] | Text: 2.1 Проектирование базы данных
+Para 179 | Style: Normal | Outline: 1 | Bookmarks: ['_Toc240312065'] | Text: 2.2 Проектирование приложения
+Para 243 | Style: Normal | Outline: 0 | Bookmarks: ['_Toc240312066'] | Text: 3 РАЗРАБОТКА АИС УПРАВЛЕНИЯ ПРОЦЕССОМ МОНИТОРИНГА ЗДОРОВЬЯ ПАЦИЕНТОВ
+Para 244 | Style: Normal | Outline: 1 | Bookmarks: ['_Toc240312067'] | Text: 3.1 Выбор и обоснование средств реализации
+Para 246 | Style: Normal | Outline: 1 | Bookmarks: ['_Toc240312068'] | Text: 3.2 Реализация базы данных
+Para 249 | Style: Normal | Outline: 1 | Bookmarks: ['_Toc240312069'] | Text: 3.3 Применение интеллектуальных инструментов в инженерном проектировании
+Para 251 | Style: Normal | Outline: 1 | Bookmarks: ['_Toc240312070'] | Text: 3.4 Программная реализация приложения
+Para 253 | Style: Normal | Outline: 0 | Bookmarks: ['_Toc240312071'] | Text: 4 РУКОВОДСТВО ПОЛЬЗОВАТЕЛЯ И КОНТРОЛЬНЫЕ ПРИМЕРЫ
+Para 262 | Style: Normal | Outline: 0 | Bookmarks: ['_Toc240312072'] | Text: ЗАКЛЮЧЕНИЕ
+Para 265 | Style: Normal | Outline: 0 | Bookmarks: ['_Toc240312073'] | Text: СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ
+Para 270 | Style: Heading 1 | Outline: None | Bookmarks: ['_Toc240312074'] | Text: ПРИЛОЖЕНИЕ А
+(обязательное)
+Листинг основных функций программного модуля

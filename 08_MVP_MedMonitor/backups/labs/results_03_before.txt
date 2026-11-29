@@ -1,0 +1,23 @@
+      таблица       |                      снятый индекс                      |                                                                        определение                                                                         
+--------------------+---------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------
+ alerts             | ix_alerts_open                                          | CREATE INDEX ix_alerts_open ON public.alerts USING btree (patient_id) WHERE (acknowledged_at IS NULL)
+ iot_logs           | ix_iot_logs_patient_time                                | CREATE INDEX ix_iot_logs_patient_time ON public.iot_logs USING btree (patient_id, recorded_at DESC)
+ iot_logs           | ux_iot_logs_device_time                                 | CREATE UNIQUE INDEX ux_iot_logs_device_time ON public.iot_logs USING btree (device_id, recorded_at)
+ medication_intakes | ix_intakes_planned                                      | CREATE INDEX ix_intakes_planned ON public.medication_intakes USING btree (scheduled_at) WHERE (status = 'PLANNED'::intake_status)
+ medication_intakes | medication_intakes_prescription_id_scheduled_at_key     | CREATE UNIQUE INDEX medication_intakes_prescription_id_scheduled_at_key ON public.medication_intakes USING btree (prescription_id, scheduled_at)
+ prescriptions      | ix_prescriptions_patient                                | CREATE INDEX ix_prescriptions_patient ON public.prescriptions USING btree (patient_id, status)
+ vital_signs        | ix_vital_signs_patient_type_time                        | CREATE INDEX ix_vital_signs_patient_type_time ON public.vital_signs USING btree (patient_id, type_code, recorded_at DESC)
+ vital_signs        | vital_signs_patient_id_type_code_source_recorded_at_key | CREATE UNIQUE INDEX vital_signs_patient_id_type_code_source_recorded_at_key ON public.vital_signs USING btree (patient_id, type_code, source, recorded_at)
+(8 rows)
+
+ №  | время, мс | страниц |                                         план                                         
+----+-----------+---------+--------------------------------------------------------------------------------------
+ Q1 |   167.431 |   25409 | Gather Merge → Sort → Seq Scan (iot_logs)
+ Q2 |   158.544 |   25409 | Limit → Gather Merge → Sort → Seq Scan (iot_logs)
+ Q3 |    30.699 |    3794 | Aggregate → Gather Merge → Aggregate → Sort → Seq Scan (vital_signs)
+ Q4 |    43.371 |    4917 | Gather → Seq Scan (alerts)
+ Q5 |    39.969 |    4949 | Gather → Seq Scan (medication_intakes)
+ Q6 |    72.237 |    5152 | Gather → Hash Join → Seq Scan (medication_intakes) → Hash → Seq Scan (prescriptions)
+ Q7 |   215.566 |   25337 | Aggregate → Gather → Aggregate → Seq Scan (iot_logs)
+(7 rows)
+

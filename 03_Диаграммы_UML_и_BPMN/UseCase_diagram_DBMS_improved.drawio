@@ -1,0 +1,180 @@
+<mxfile host="Electron" agent="Mozilla/5.0" version="26.0.4">
+  <diagram id="uc-dbms-bsuir" name="Диаграмма прецедентов СУБД">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title Block -->
+        <mxCell id="title" value="&lt;b&gt;ДИАГРАММА ВАРИАНТОВ ИСПОЛЬЗОВАНИЯ (USE CASE DIAGRAM) ДЛЯ СУБД&lt;/b&gt;&lt;br&gt;Информационная система интегрированной поликлиники" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=1;fillColor=#f5f5f5;fontColor=#333333;strokeColor=#666666;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="750" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- SYSTEM BOUNDARY -->
+        <mxCell id="sys-boundary" value="Информационная система поликлиники (СУБД PostgreSQL)" style="shape=rect;html=1;verticalAlign=top;fontStyle=1;whiteSpace=wrap;align=center;fillColor=none;strokeColor=#000000;strokeWidth=2;dashed=0;" vertex="1" parent="1">
+          <mxGeometry x="220" y="90" width="1180" height="1020" as="geometry" />
+        </mxCell>
+
+        <!-- BASE ACTOR -->
+        <mxCell id="act-base" value="Пользователь" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" vertex="1" parent="1">
+          <mxGeometry x="50" y="110" width="40" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- ACTORS -->
+        <mxCell id="act-patient" value="Пациент" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" vertex="1" parent="1">
+          <mxGeometry x="50" y="320" width="40" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="act-doctor" value="Врач" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" vertex="1" parent="1">
+          <mxGeometry x="50" y="590" width="40" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="act-labtech" value="Лаборант" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" vertex="1" parent="1">
+          <mxGeometry x="50" y="850" width="40" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="act-admin" value="Администратор" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" vertex="1" parent="1">
+          <mxGeometry x="1460" y="500" width="40" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- ACTOR GENERALIZATION -->
+        <mxCell id="gen-pat" value="" style="endArrow=block;endSize=14;endFill=0;html=1;strokeWidth=1.5;" edge="1" parent="1" source="act-patient" target="act-base">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="gen-doc" value="" style="endArrow=block;endSize=14;endFill=0;html=1;strokeWidth=1.5;" edge="1" parent="1" source="act-doctor" target="act-base">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="30" y="625" />
+              <mxPoint x="30" y="145" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="gen-lab" value="" style="endArrow=block;endSize=14;endFill=0;html=1;strokeWidth=1.5;" edge="1" parent="1" source="act-labtech" target="act-base">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="20" y="885" />
+              <mxPoint x="20" y="145" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="gen-adm" value="" style="endArrow=block;endSize=14;endFill=0;html=1;strokeWidth=1.5;" edge="1" parent="1" source="act-admin" target="act-base">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1480" y="145" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- BASE USE CASES -->
+        <mxCell id="uc-auth" value="Аутентифицироваться в системе" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="260" y="125" width="200" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-pwd" value="Сменить пароль" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="500" y="125" width="180" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="link-base1" style="endArrow=none;html=1;" edge="1" parent="1" source="act-base" target="uc-auth"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="link-base2" style="endArrow=none;html=1;" edge="1" parent="1" source="act-base" target="uc-pwd"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- PATIENT USE CASES -->
+        <mxCell id="uc-pat-card" value="Просмотреть электронную медкарту" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="260" y="240" width="220" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-pat-app" value="Записаться на приём к врачу" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="260" y="305" width="220" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-pat-cancel" value="Отменить запись на приём" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="260" y="370" width="220" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-pat-labs" value="Просмотреть результаты исследований" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="260" y="435" width="220" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-pat-iot" value="Просмотреть динамику показателей (IoT)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="540" y="305" width="230" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-pat-alerts" value="Просмотреть оповещения и предписания" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="540" y="370" width="230" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="link-p1" style="endArrow=none;html=1;" edge="1" parent="1" source="act-patient" target="uc-pat-card"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="link-p2" style="endArrow=none;html=1;" edge="1" parent="1" source="act-patient" target="uc-pat-app"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="link-p3" style="endArrow=none;html=1;" edge="1" parent="1" source="act-patient" target="uc-pat-cancel"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="link-p4" style="endArrow=none;html=1;" edge="1" parent="1" source="act-patient" target="uc-pat-labs"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="link-p5" style="endArrow=none;html=1;" edge="1" parent="1" source="act-patient" target="uc-pat-iot"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="link-p6" style="endArrow=none;html=1;" edge="1" parent="1" source="act-patient" target="uc-pat-alerts"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- DOCTOR USE CASES -->
+        <mxCell id="uc-doc-sched" value="Просмотреть расписание приёмов" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="260" y="520" width="220" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-doc-record" value="Оформить приём пациента" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="260" y="585" width="220" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-doc-notes" value="Внести клинический диагноз и заметки" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="540" y="585" width="240" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="rel-inc-notes" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="dashed=1;endArrow=open;endSize=10;html=1;" edge="1" parent="1" source="uc-doc-record" target="uc-doc-notes"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="uc-doc-order" value="Назначить лабораторное исследование" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="260" y="650" width="220" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-doc-norm" value="Установить индивидуальные мед. нормы" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="540" y="650" width="240" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-doc-ack" value="Квитировать критическое оповещение" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="260" y="715" width="220" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="link-d1" style="endArrow=none;html=1;" edge="1" parent="1" source="act-doctor" target="uc-doc-sched"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="link-d2" style="endArrow=none;html=1;" edge="1" parent="1" source="act-doctor" target="uc-doc-record"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="link-d3" style="endArrow=none;html=1;" edge="1" parent="1" source="act-doctor" target="uc-doc-order"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="link-d4" style="endArrow=none;html=1;" edge="1" parent="1" source="act-doctor" target="uc-doc-norm"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="link-d5" style="endArrow=none;html=1;" edge="1" parent="1" source="act-doctor" target="uc-doc-ack"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- LAB TECHNICIAN USE CASES -->
+        <mxCell id="uc-lab-reg" value="Зарегистрировать результат анализа" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="260" y="800" width="230" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-lab-attach" value="Прикрепить скан/файл исследования" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="540" y="800" width="240" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="rel-ext-file" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;&lt;br&gt;[есть файл]" style="dashed=1;endArrow=open;endSize=10;html=1;" edge="1" parent="1" source="uc-lab-attach" target="uc-lab-reg"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="uc-lab-reject" value="Отбраковать пробу (брак биоматериала)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="260" y="870" width="230" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-lab-reason" value="Зафиксировать причину брака" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="540" y="870" width="240" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="rel-inc-reject" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="dashed=1;endArrow=open;endSize=10;html=1;" edge="1" parent="1" source="uc-lab-reject" target="uc-lab-reason"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="uc-lab-search" value="Поиск направлений и истории проб" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="260" y="940" width="230" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="link-l1" style="endArrow=none;html=1;" edge="1" parent="1" source="act-labtech" target="uc-lab-reg"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="link-l2" style="endArrow=none;html=1;" edge="1" parent="1" source="act-labtech" target="uc-lab-reject"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="link-l3" style="endArrow=none;html=1;" edge="1" parent="1" source="act-labtech" target="uc-lab-search"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- ADMIN USE CASES -->
+        <mxCell id="uc-adm-users" value="Управлять учётными записями персонала" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="920" y="440" width="260" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-adm-cat" value="Вести справочник видов анализов (каталог)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="920" y="510" width="260" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-adm-assign" value="Закрепить врача за пациентом" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="920" y="580" width="260" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-adm-stats" value="Формировать статистические отчёты по СУБД" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="920" y="650" width="260" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="link-a1" style="endArrow=none;html=1;" edge="1" parent="1" source="act-admin" target="uc-adm-users"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="link-a2" style="endArrow=none;html=1;" edge="1" parent="1" source="act-admin" target="uc-adm-cat"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="link-a3" style="endArrow=none;html=1;" edge="1" parent="1" source="act-admin" target="uc-adm-assign"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="link-a4" style="endArrow=none;html=1;" edge="1" parent="1" source="act-admin" target="uc-adm-stats"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

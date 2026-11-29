@@ -1,0 +1,38 @@
+﻿КАК ПОКАЗЫВАТЬ (Docker Desktop -> Containers -> medmon -> backup-1 -> вкладка Exec)
+Копируешь строку отсюда (Ctrl+C) -> кликаешь в черное окно Exec -> Ctrl+Shift+V.
+Если внизу появилось ":" — нажми q.
+
+================ ЛАБА 7 (индексы) ================
+1) Все индексы нашей базы: вид, поля, размер, сколько раз использовались
+clear; PAGER= psql -d clinic -f /backups/labs/lab7/07_show_indexes.sql
+
+2) Индекс работает: последний пульс человека берется из индекса (ищи "Index Scan using ix_iot_logs_patient_time")
+clear; psql -d clinic -c "EXPLAIN ANALYZE SELECT pulse_bpm, recorded_at FROM iot_logs WHERE patient_id = 2 ORDER BY recorded_at DESC LIMIT 1"
+
+3) Сравнение ДО/ПОСЛЕ индексов на большой базе (3 млн строк)
+clear; PAGER= psql -d medmon_lab -f /backups/labs/lab7/06_report.sql
+
+================ ЛАБА 8 (процедуры, функции, триггеры, представления) ================
+4) Все объекты списком + триггеры в действии (ошибка про температуру 51 — так и надо, это триггер не пустил)
+clear; PAGER= psql -d clinic -f /backups/labs/lab8/06_show_objects.sql
+
+5) Журналы изменений (History), скалярные функции, поиск, отчеты, процедуры
+clear; PAGER= psql -d clinic -f /backups/labs/lab8/05_demo.sql
+
+6) Показать текст любой функции (подставь имя)
+clear; PAGER= psql -d clinic -c "\sf family_summary"
+
+7) Только списки: представления / функции / процедуры / триггеры
+clear; psql -d clinic -c "\dv"
+clear; PAGER= psql -d clinic -c "SELECT proname AS name, CASE WHEN prokind='p' THEN 'процедура' WHEN prorettype='trigger'::regtype THEN 'функция триггера' ELSE 'функция' END AS kind FROM pg_proc p WHERE pronamespace='public'::regnamespace AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid=p.oid AND d.deptype='e') ORDER BY 2,1"
+clear; PAGER= psql -d clinic -c "SELECT event_object_table AS table, trigger_name, action_timing, string_agg(event_manipulation, ',') FROM information_schema.triggers GROUP BY 1,2,3 ORDER BY 1"
+
+================ БЭКЕНД (где вызывается) ================
+Открыты в Notepad++:
+ family.go   — family_summary(), v_member_status  -> панель «Семья»
+ care.go     — care_tick() раз в минуту, mark_intake() -> кнопки «Принял/Пропустить»
+ sessions.go — check_password(), register_failed_login() -> вход
+Фраза: «Сервер на Go только вызывает функции и представления базы, а правила
+(проверка показателей, оповещения, списание лекарств, эскалация) работают в PostgreSQL триггерами и функциями».
+
+Приложение: http://localhost:8080   логин alexey   пароль Passw0rd!

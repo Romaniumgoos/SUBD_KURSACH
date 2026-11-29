@@ -1,0 +1,143 @@
+<mxfile host="app.diagrams.net" agent="TPPO" version="29.0.0">
+  <diagram name="Рисунок 2.4 — Кооперативная диаграмма" id="comm-simple">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="750" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Рамка cd Communication (как в учебном примере) -->
+        <mxCell id="frame" parent="1" style="shape=umlFrame;whiteSpace=wrap;html=1;width=1000;height=620;container=0;recursiveResize=0;strokeColor=#000000;fillColor=none;fontStyle=0;fontSize=11;" value="Communication" vertex="1">
+          <mxGeometry x="40" y="40" width="1000" height="620" as="geometry" />
+        </mxCell>
+        <mxCell id="frame-cd" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=10;fontStyle=1;" value="cd" vertex="1">
+          <mxGeometry x="48" y="48" width="28" height="18" as="geometry" />
+        </mxCell>
+
+        <!-- Участники: только актор + прямоугольники -->
+        <mxCell id="actor-patient" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;strokeColor=#000000;fillColor=#ffffff;fontSize=12;" value="Пациент" vertex="1">
+          <mxGeometry x="120" y="320" width="50" height="90" as="geometry" />
+        </mxCell>
+
+        <mxCell id="obj-screen" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;fontSize=12;" value="Экран монитора" vertex="1">
+          <mxGeometry x="440" y="100" width="180" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="obj-analyzer" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;fontSize=12;" value="Анализатор" vertex="1">
+          <mxGeometry x="420" y="320" width="160" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="obj-storage" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;fontSize=12;" value="Хранилище данных" vertex="1">
+          <mxGeometry x="780" y="140" width="180" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="obj-profile" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;fontSize=12;" value="Медицинский профиль" vertex="1">
+          <mxGeometry x="780" y="500" width="180" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Сообщения: пунктир + стрелка + номер (все линии как в примере с лифтом) -->
+        <mxCell id="m1" edge="1" parent="1" source="actor-patient" target="obj-screen" style="endArrow=open;dashed=1;html=1;strokeColor=#000000;fontSize=11;exitX=1;exitY=0.15;entryX=0;entryY=0.85;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m1l" connectable="0" parent="m1" style="edgeLabel;html=1;align=center;fontSize=11;labelBackgroundColor=#ffffff;" value="1: ЗапроситьСтатистикуЗдоровья" vertex="1">
+          <mxGeometry x="-0.1" relative="1" as="geometry"><mxPoint y="-8" as="offset" /></mxGeometry>
+        </mxCell>
+
+        <mxCell id="m2" edge="1" parent="1" source="obj-screen" target="obj-analyzer" style="endArrow=open;dashed=1;html=1;strokeColor=#000000;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m2l" connectable="0" parent="m2" style="edgeLabel;html=1;align=center;fontSize=11;labelBackgroundColor=#ffffff;" value="2: ПолучитьСводку" vertex="1">
+          <mxGeometry x="0.2" relative="1" as="geometry"><mxPoint x="10" as="offset" /></mxGeometry>
+        </mxCell>
+
+        <mxCell id="m3" edge="1" parent="1" source="obj-analyzer" target="obj-storage" style="endArrow=open;dashed=1;html=1;strokeColor=#000000;fontSize=11;exitX=1;exitY=0.15;entryX=0;entryY=0.85;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m3l" connectable="0" parent="m3" style="edgeLabel;html=1;align=center;fontSize=11;labelBackgroundColor=#ffffff;" value="3: ЗапроситьЛогиДатчиков" vertex="1">
+          <mxGeometry x="0.35" relative="1" as="geometry"><mxPoint y="-8" as="offset" /></mxGeometry>
+        </mxCell>
+
+        <mxCell id="m4" edge="1" parent="1" source="obj-storage" target="obj-analyzer" style="endArrow=open;dashed=1;html=1;strokeColor=#000000;fontSize=11;exitX=0;exitY=0.5;entryX=1;entryY=0.25;edgeStyle=orthogonalEdgeStyle;rounded=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="740" y="260" />
+              <mxPoint x="620" y="260" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m4l" connectable="0" parent="m4" style="edgeLabel;html=1;align=center;fontSize=11;labelBackgroundColor=#ffffff;" value="4: ПередатьПоказатели" vertex="1">
+          <mxGeometry x="0.45" relative="1" as="geometry"><mxPoint y="-8" as="offset" /></mxGeometry>
+        </mxCell>
+
+        <mxCell id="m5" edge="1" parent="1" source="obj-analyzer" target="obj-profile" style="endArrow=open;dashed=1;html=1;strokeColor=#000000;fontSize=11;exitX=1;exitY=0.85;entryX=0;entryY=0.15;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m5l" connectable="0" parent="m5" style="edgeLabel;html=1;align=center;fontSize=11;labelBackgroundColor=#ffffff;" value="5: ЗапроситьНормыЗдоровья" vertex="1">
+          <mxGeometry x="0.4" relative="1" as="geometry"><mxPoint y="-8" as="offset" /></mxGeometry>
+        </mxCell>
+
+        <mxCell id="m6" edge="1" parent="1" source="obj-profile" target="obj-analyzer" style="endArrow=open;dashed=1;html=1;strokeColor=#000000;fontSize=11;exitX=0;exitY=0.5;entryX=1;entryY=0.75;edgeStyle=orthogonalEdgeStyle;rounded=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="740" y="580" />
+              <mxPoint x="620" y="580" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m6l" connectable="0" parent="m6" style="edgeLabel;html=1;align=center;fontSize=11;labelBackgroundColor=#ffffff;" value="6: ПередатьПороговыеЗначения" vertex="1">
+          <mxGeometry x="0.45" relative="1" as="geometry"><mxPoint y="10" as="offset" /></mxGeometry>
+        </mxCell>
+
+        <mxCell id="m7" edge="1" parent="1" source="obj-analyzer" target="obj-analyzer" style="endArrow=open;dashed=1;html=1;strokeColor=#000000;fontSize=11;edgeStyle=orthogonalEdgeStyle;rounded=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="400" y="345" />
+              <mxPoint x="400" y="300" />
+              <mxPoint x="600" y="300" />
+              <mxPoint x="600" y="345" />
+            </Array>
+            <mxPoint x="420" y="345" as="sourcePoint" />
+            <mxPoint x="580" y="345" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m7l" connectable="0" parent="m7" style="edgeLabel;html=1;fontSize=11;labelBackgroundColor=#ffffff;" value="7: СравнитьСНормой" vertex="1">
+          <mxGeometry x="0.6" relative="1" as="geometry"><mxPoint y="-10" as="offset" /></mxGeometry>
+        </mxCell>
+
+        <mxCell id="m8" edge="1" parent="1" source="obj-analyzer" target="obj-screen" style="endArrow=open;dashed=1;html=1;strokeColor=#000000;fontSize=11;exitX=0.25;exitY=0;entryX=0.25;entryY=1;edgeStyle=orthogonalEdgeStyle;rounded=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="360" y="280" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m8l" connectable="0" parent="m8" style="edgeLabel;html=1;align=center;fontSize=11;labelBackgroundColor=#ffffff;" value="8: СформироватьУведомление" vertex="1">
+          <mxGeometry x="0.3" relative="1" as="geometry"><mxPoint x="-20" y="-6" as="offset" /></mxGeometry>
+        </mxCell>
+
+        <mxCell id="m9" edge="1" parent="1" source="obj-analyzer" target="obj-screen" style="endArrow=open;dashed=1;html=1;strokeColor=#000000;fontSize=11;exitX=0.75;exitY=0;entryX=0.75;entryY=1;edgeStyle=orthogonalEdgeStyle;rounded=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="640" y="290" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m9l" connectable="0" parent="m9" style="edgeLabel;html=1;align=center;fontSize=11;labelBackgroundColor=#ffffff;" value="9: ПередатьОтчётИГрафики" vertex="1">
+          <mxGeometry x="0.35" relative="1" as="geometry"><mxPoint x="15" y="-6" as="offset" /></mxGeometry>
+        </mxCell>
+
+        <mxCell id="m10" edge="1" parent="1" source="obj-screen" target="actor-patient" style="endArrow=open;dashed=1;html=1;strokeColor=#000000;fontSize=11;exitX=0;exitY=0.5;entryX=1;entryY=0.35;edgeStyle=orthogonalEdgeStyle;rounded=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="280" y="420" />
+              <mxPoint x="200" y="420" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m10l" connectable="0" parent="m10" style="edgeLabel;html=1;align=center;fontSize=11;labelBackgroundColor=#ffffff;" value="10: ОтобразитьАнализ" vertex="1">
+          <mxGeometry x="0.4" relative="1" as="geometry"><mxPoint y="10" as="offset" /></mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

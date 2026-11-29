@@ -1,0 +1,184 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net"><diagram id="Ubm4aU10cIzEeCk4mL3J" name="Диаграмма активности">
+    <mxGraphModel dx="6758" dy="5952" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="node-start" parent="1" style="ellipse;html=1;shape=endState;fillColor=#000000;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="30" width="30" x="398.5" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="label-start" parent="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" value="Начало" vertex="1">
+          <mxGeometry height="30" width="60" x="383.5" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="act-1" parent="1" style="whiteSpace=wrap;strokeWidth=2;rounded=1;" value="Получение запроса на мониторинг (ID пациента)" vertex="1">
+          <mxGeometry height="60" width="180" x="323.5" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="act-2" parent="1" style="whiteSpace=wrap;strokeWidth=2;rounded=1;" value="Запрос данных из БД показателей и датчиков" vertex="1">
+          <mxGeometry height="60" width="180" x="323.5" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="dec-1" parent="1" style="rhombus;strokeWidth=2;whiteSpace=wrap;" value="Данные&#10;получены?" vertex="1">
+          <mxGeometry height="100" width="110" x="358.5" y="310" as="geometry" />
+        </mxCell>
+        <mxCell id="act-fail-1" parent="1" style="whiteSpace=wrap;strokeWidth=2;rounded=1;" value="Сообщение: Ошибка связи или отсутствие данных" vertex="1">
+          <mxGeometry height="70" width="220" x="60" y="325" as="geometry" />
+        </mxCell>
+        <mxCell id="act-3" parent="1" style="whiteSpace=wrap;strokeWidth=2;rounded=1;" value="Загрузка индивидуальных мед. норм пациента" vertex="1">
+          <mxGeometry height="60" width="200" x="313.5" y="450" as="geometry" />
+        </mxCell>
+        <mxCell id="act-4" parent="1" style="whiteSpace=wrap;strokeWidth=2;rounded=1;" value="Анализ корреляции и поиск отклонений" vertex="1">
+          <mxGeometry height="60" width="200" x="313.5" y="550" as="geometry" />
+        </mxCell>
+        <mxCell id="dec-2" parent="1" style="rhombus;strokeWidth=2;whiteSpace=wrap;" value="Обнаружена&#10;аномалия?" vertex="1">
+          <mxGeometry height="100" width="110" x="358.5" y="650" as="geometry" />
+        </mxCell>
+        <mxCell id="act-5-high" parent="1" style="whiteSpace=wrap;strokeWidth=2;rounded=1;" value="Генерация экстренного оповещения врачу" vertex="1">
+          <mxGeometry height="60" width="180" x="180" y="790" as="geometry" />
+        </mxCell>
+        <mxCell id="act-5-low" parent="1" style="whiteSpace=wrap;strokeWidth=2;rounded=1;" value="Формирование планового ИИ-отчета" vertex="1">
+          <mxGeometry height="60" width="180" x="460" y="790" as="geometry" />
+        </mxCell>
+        <mxCell id="join-node" parent="1" style="shape=line;strokeWidth=6;html=1;fillColor=#000000;" value="" vertex="1">
+          <mxGeometry height="10" width="320" x="250" y="890" as="geometry" />
+        </mxCell>
+        <mxCell id="act-6" parent="1" style="whiteSpace=wrap;strokeWidth=2;rounded=1;" value="Визуализация графиков и рекомендаций на экране" vertex="1">
+          <mxGeometry height="60" width="200" x="310" y="940" as="geometry" />
+        </mxCell>
+        <mxCell id="node-end-success" parent="1" style="ellipse;html=1;shape=endState;fillColor=#000000;strokeColor=#000000;" value="" vertex="1">
+          <mxGeometry height="30" width="30" x="395" y="1050" as="geometry" />
+        </mxCell>
+        <mxCell id="label-success" parent="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" value="Анализ завершен" vertex="1">
+          <mxGeometry height="30" width="120" x="350" y="1080" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="node-start" style="endArrow=block;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="act-1" />
+        <mxCell id="e2" edge="1" parent="1" source="act-1" style="endArrow=block;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="act-2" />
+        <mxCell id="e3" edge="1" parent="1" source="act-2" style="endArrow=block;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="dec-1" />
+        <mxCell id="e4-no" edge="1" parent="1" source="dec-1" style="endArrow=block;rounded=0;html=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;edgeStyle=orthogonalEdgeStyle;" target="act-fail-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-10" y="-10" as="offset" />
+            <factory value="Нет" as="value" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l-no1" connectable="0" parent="e4-no" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="Нет" vertex="1" />
+        <mxCell id="e4-yes" edge="1" parent="1" source="dec-1" style="endArrow=block;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="act-3">
+          <mxGeometry relative="1" as="geometry">
+            <factory value="Да" as="value" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l-yes1" connectable="0" parent="e4-yes" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="Да" vertex="1" />
+        <mxCell id="e5" edge="1" parent="1" source="act-3" style="endArrow=block;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="act-4" />
+        <mxCell id="e6" edge="1" parent="1" source="act-4" style="endArrow=block;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="dec-2" />
+        <mxCell id="e7-yes" edge="1" parent="1" source="dec-2" style="endArrow=block;rounded=0;html=1;exitX=0;exitY=0.5;entryX=0.5;entryY=0;edgeStyle=orthogonalEdgeStyle;" target="act-5-high">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l-yes2" connectable="0" parent="e7-yes" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="Да" vertex="1" />
+        <mxCell id="e7-no" edge="1" parent="1" source="dec-2" style="endArrow=block;rounded=0;html=1;exitX=1;exitY=0.5;entryX=0.5;entryY=0;edgeStyle=orthogonalEdgeStyle;" target="act-5-low">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l-no2" connectable="0" parent="e7-no" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="Нет" vertex="1" />
+        <mxCell id="e8" edge="1" parent="1" source="act-5-high" style="endArrow=block;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.25;entryY=0.5;edgeStyle=orthogonalEdgeStyle;entryDx=0;entryDy=0;entryPerimeter=0;" target="join-node" />
+        <mxCell id="e9" edge="1" parent="1" source="act-5-low" style="endArrow=block;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.75;entryY=0.5;edgeStyle=orthogonalEdgeStyle;entryDx=0;entryDy=0;entryPerimeter=0;" target="join-node" />
+        <mxCell id="e10" edge="1" parent="1" source="join-node" style="endArrow=block;rounded=0;html=1;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0;exitDx=0;exitDy=0;exitPerimeter=0;" target="act-6" />
+        <mxCell id="e11" edge="1" parent="1" source="act-6" style="endArrow=block;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="node-end-success" />
+        <mxCell id="e12" edge="1" parent="1" source="act-fail-1" style="endArrow=block;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="node-end-fail" />
+        <mxCell id="QBnGjijrK4HV3o23S5c5-1" edge="1" parent="1" source="node-start" style="endArrow=block;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="act-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="560" y="140" as="sourcePoint" />
+            <mxPoint x="561" y="180" as="targetPoint" />
+            <factory value="Да" as="value" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="QBnGjijrK4HV3o23S5c5-2" connectable="0" parent="QBnGjijrK4HV3o23S5c5-1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="Да" vertex="1" />
+        <mxCell id="QBnGjijrK4HV3o23S5c5-3" edge="1" parent="1" source="act-1" style="endArrow=block;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="act-2">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="600" y="190" as="sourcePoint" />
+            <mxPoint x="601" y="230" as="targetPoint" />
+            <factory value="Да" as="value" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="QBnGjijrK4HV3o23S5c5-4" connectable="0" parent="QBnGjijrK4HV3o23S5c5-3" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="Да" vertex="1" />
+        <mxCell id="QBnGjijrK4HV3o23S5c5-5" edge="1" parent="1" source="act-2" style="endArrow=block;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="dec-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="610" y="250" as="sourcePoint" />
+            <mxPoint x="611" y="290" as="targetPoint" />
+            <factory value="Да" as="value" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="QBnGjijrK4HV3o23S5c5-6" connectable="0" parent="QBnGjijrK4HV3o23S5c5-5" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="Да" vertex="1" />
+        <mxCell id="QBnGjijrK4HV3o23S5c5-7" edge="1" parent="1" source="act-3" style="endArrow=block;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="act-4">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="630" y="440" as="sourcePoint" />
+            <mxPoint x="631" y="480" as="targetPoint" />
+            <factory value="Да" as="value" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="QBnGjijrK4HV3o23S5c5-8" connectable="0" parent="QBnGjijrK4HV3o23S5c5-7" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="Да" vertex="1" />
+        <mxCell id="QBnGjijrK4HV3o23S5c5-9" edge="1" parent="1" source="act-4" style="endArrow=block;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="dec-2">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="610" y="670" as="sourcePoint" />
+            <mxPoint x="611" y="710" as="targetPoint" />
+            <factory value="Да" as="value" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="QBnGjijrK4HV3o23S5c5-10" connectable="0" parent="QBnGjijrK4HV3o23S5c5-9" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="Да" vertex="1" />
+        <mxCell id="QBnGjijrK4HV3o23S5c5-11" edge="1" parent="1" source="act-5-high" style="endArrow=block;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.25;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="join-node">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="450" y="730" as="sourcePoint" />
+            <mxPoint x="451" y="770" as="targetPoint" />
+            <factory value="Да" as="value" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="QBnGjijrK4HV3o23S5c5-12" connectable="0" parent="QBnGjijrK4HV3o23S5c5-11" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="Да" vertex="1" />
+        <mxCell id="QBnGjijrK4HV3o23S5c5-13" edge="1" parent="1" source="act-5-low" style="endArrow=block;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.75;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="join-node">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="500" y="850" as="sourcePoint" />
+            <mxPoint x="501" y="890" as="targetPoint" />
+            <factory value="Да" as="value" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="QBnGjijrK4HV3o23S5c5-14" connectable="0" parent="QBnGjijrK4HV3o23S5c5-13" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="Да" vertex="1" />
+        <mxCell id="QBnGjijrK4HV3o23S5c5-15" edge="1" parent="1" source="join-node" style="endArrow=block;rounded=0;html=1;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0;exitDx=0;exitDy=0;exitPerimeter=0;entryDx=0;entryDy=0;" target="act-6">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="450" y="890" as="sourcePoint" />
+            <mxPoint x="451" y="930" as="targetPoint" />
+            <factory value="Да" as="value" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="QBnGjijrK4HV3o23S5c5-16" connectable="0" parent="QBnGjijrK4HV3o23S5c5-15" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="Да" vertex="1" />
+        <mxCell id="QBnGjijrK4HV3o23S5c5-17" edge="1" parent="1" source="act-6" style="endArrow=block;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="node-end-success">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="470" y="990" as="sourcePoint" />
+            <mxPoint x="471" y="1030" as="targetPoint" />
+            <factory value="Да" as="value" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="QBnGjijrK4HV3o23S5c5-18" connectable="0" parent="QBnGjijrK4HV3o23S5c5-17" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="Да" vertex="1" />
+        <mxCell id="GacpBGUf0LuIYPNfpjnC-1" parent="1" style="text;whiteSpace=wrap;html=1;" value="&lt;span style=&quot;font-family: Helvetica; font-size: 11px; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: center; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; white-space: nowrap; text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial; float: none; display: inline !important;&quot;&gt;&lt;font style=&quot;color: light-dark(rgb(255, 255, 255), rgb(255, 255, 255));&quot;&gt;Да&lt;/font&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="40" width="50" x="300" y="680" as="geometry" />
+        </mxCell>
+        <mxCell id="GacpBGUf0LuIYPNfpjnC-2" parent="1" style="text;whiteSpace=wrap;html=1;" value="&lt;span style=&quot;font-family: Helvetica; font-size: 11px; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: center; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; white-space: nowrap; text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial; float: none; display: inline !important;&quot;&gt;&lt;font style=&quot;color: light-dark(rgb(255, 255, 255), rgb(255, 255, 255));&quot;&gt;Нет&lt;/font&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="40" width="50" x="500" y="680" as="geometry" />
+        </mxCell>
+        <mxCell id="GacpBGUf0LuIYPNfpjnC-3" parent="1" style="text;whiteSpace=wrap;html=1;" value="&lt;span style=&quot;font-family: Helvetica; font-size: 11px; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: center; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; white-space: nowrap; text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial; float: none; display: inline !important;&quot;&gt;&lt;font style=&quot;color: light-dark(rgb(255, 255, 255), rgb(255, 255, 255));&quot;&gt;Да&lt;/font&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="40" width="50" x="414" y="410" as="geometry" />
+        </mxCell>
+        <mxCell id="GacpBGUf0LuIYPNfpjnC-4" parent="1" style="text;whiteSpace=wrap;html=1;" value="&lt;span style=&quot;font-family: Helvetica; font-size: 11px; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: center; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; white-space: nowrap; text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial; float: none; display: inline !important;&quot;&gt;&lt;font style=&quot;color: light-dark(rgb(255, 255, 255), rgb(255, 255, 255));&quot;&gt;Нет&lt;/font&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="40" width="50" x="310" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="GacpBGUf0LuIYPNfpjnC-6" edge="1" parent="1" style="endArrow=block;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.344;entryY=0.233;exitDx=0;exitDy=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="GacpBGUf0LuIYPNfpjnC-8">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="160" y="395" as="sourcePoint" />
+            <mxPoint x="160" y="435" as="targetPoint" />
+            <factory value="Да" as="value" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GacpBGUf0LuIYPNfpjnC-7" connectable="0" parent="GacpBGUf0LuIYPNfpjnC-6" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="Да" vertex="1" />
+        <mxCell id="GacpBGUf0LuIYPNfpjnC-8" parent="1" style="ellipse;html=1;shape=endState;fillColor=#000000;strokeColor=#000000;" value="" vertex="1">
+          <mxGeometry height="30" width="30" x="150" y="430" as="geometry" />
+        </mxCell>
+        <mxCell id="GacpBGUf0LuIYPNfpjnC-9" parent="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" value="Отказ" vertex="1">
+          <mxGeometry height="30" width="60" x="130" y="465" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  </mxfile>

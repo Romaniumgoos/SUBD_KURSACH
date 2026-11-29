@@ -1,0 +1,86 @@
+# MedMonitor Home (семейный помощник здоровья): СУБД PostgreSQL 16, сервер приложения, обратный прокси
+# с автоматическим HTTPS (Caddy) и ежедневное резервное копирование.
+#
+#   cp .env.example .env      # задать пароли и ключи
+#   docker compose up -d --build
+#
+name: medmon
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: clinic
+      POSTGRES_USER: clinic
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?задайте DB_PASSWORD в .env}
+      TZ: UTC
+      PGTZ: UTC
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U clinic -d clinic"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    image: medmon:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://clinic:${DB_PASSWORD}@db:5432/clinic?sslmode=disable
+      APP_ENV: ${APP_ENV:-production}
+      JWT_SECRET: ${JWT_SECRET:?задайте JWT_SECRET в .env (не короче 32 символов)}
+      PUBLIC_URL: ${PUBLIC_URL:-https://localhost}
+      DEMO_DATA: ${DEMO_DATA:-true}
+      TRUST_PROXY: "true"
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-MedMonitor <no-reply@medmon.by>}
+    expose:
+      - "8080"
+    ports:
+      - "${APP_PORT:-8080}:8080"   # прямой доступ (часы и телефоны семьи в локальной сети)
+
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [app]
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    profiles: ["https"]
+
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: clinic
+      PGPASSWORD: ${DB_PASSWORD}
+      PGDATABASE: clinic
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+      BACKUP_INTERVAL_HOURS: ${BACKUP_INTERVAL_HOURS:-24}
+    volumes:
+      - ./backups:/backups
+      - ./scripts/backup-loop.sh:/backup-loop.sh:ro
+    entrypoint: ["/bin/sh", "/backup-loop.sh"]
+
+volumes:
+  pgdata:
+  caddy_data:

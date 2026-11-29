@@ -1,0 +1,64 @@
+======================================================================
+                СТП 01–2024 COMPLIANCE AUDIT REPORT (Milestone 1)     
+======================================================================
+
+1. MARGINS & PAGE SETUP (СТП 2.1.1, Приложение Л):
+   Section 1: Left=30.0mm, Right=15.0mm, Top=20.0mm, Bottom=20.0mm, FooterDist=10.0mm
+   Section 2: Left=30.0mm, Right=15.0mm, Top=20.0mm, Bottom=20.0mm, FooterDist=10.0mm
+   Section 3: Left=30.0mm, Right=15.0mm, Top=20.0mm, Bottom=20.0mm, FooterDist=10.0mm
+   -> PASS: All margins exactly 30 / 15 / 20 / 20 mm, footer 10 mm.
+
+2. PAGE NUMBERING (СТП 2.2.8, Приложение Л):
+   Section 3 footer contains PAGE field: True
+   Section 3 footer is right aligned: True
+   Section 3 footer font is Times New Roman 14pt: True
+   Section 1 diff_first: True
+   Section 2 diff_first: True
+   -> PASS: Bottom right Arabic page numbers active on body, suppressed on title & task.
+
+3. HEADINGS HIERARCHY, PUNCTUATION & TOC BOOKMARKS:
+   Unnumbered: 'ВВЕДЕНИЕ' [align=CENTER (1), ind=0.0mm, page_break=True, bookmark=['_Toc240312058']]
+   Numbered Main: '1 ОБЗОР ИССЛЕДУЕМОЙ ОБЛАСТИ' [align=LEFT (0), ind=12.5mm, page_break=True, bookmark=['_Toc240312059']]
+   Subsection: '1.1 Описание предметной области' [align=LEFT (0), ind=12.5mm, bookmark=['_Toc240312060']]
+   Subsection: '1.2 Анализ систем-аналогов' [align=LEFT (0), ind=12.5mm, bookmark=['_Toc240312061']]
+   Subsection: '1.3 Постановка задачи' [align=LEFT (0), ind=12.5mm, bookmark=['_Toc240312062']]
+   Numbered Main: '2 ПРОЕКТИРОВАНИЕ СТРУКТУРЫ АИС УПРАВЛЕНИЯ ПРОЦЕССОМ МОНИТОРИНГА ЗДОРОВЬЯ ПАЦИЕНТОВ' [align=LEFT (0), ind=12.5mm, page_break=True, bookmark=['_Toc240312063']]
+   Subsection: '2.1 Проектирование базы данных' [align=LEFT (0), ind=12.5mm, bookmark=['_Toc240312064']]
+   Subsection: '2.2 Проектирование приложения' [align=LEFT (0), ind=12.5mm, bookmark=['_Toc240312065']]
+   -> PASS: All 8 headings strictly comply with СТП rules and have TOC bookmarks.
+
+4. FIGURES & CAPTIONS:
+   Fig: 'Рисунок 1.1 – Расчет количества калорий в мобильном приложении Lifesum' [align=CENTER (1)]
+   Fig: 'Рисунок 1.2 – Интерфейс аналитического мониторинга в мобильном сервисе FatSecret' [align=CENTER (1)]
+   Fig: 'Рисунок 2.1 – Концептуальная диаграмма сущностей и связей базы данных в нотации Питера Чена' [align=CENTER (1)]
+   Fig: 'Рисунок 2.2 – Физическая реляционная схема базы данных веб-сервиса поликлиники' [align=CENTER (1)]
+   Fig: 'Рисунок 2.3 – Диаграмма вариантов использования АИС управления процессом мониторинга здоровья пациентов' [align=CENTER (1)]
+   Fig: 'Рисунок 2.4 – Диаграмма классов программного комплекса АИС управления процессом мониторинга здоровья пациентов' [align=CENTER (1)]
+   Fig: 'Рисунок 2.5 – Схема алгоритма приема потоковой телеметрии и фиксации алертов' [align=CENTER (1)]
+   Fig: 'Рисунок 2.6 – Диаграмма последовательности операций лабораторной верификации в нотации BCE' [align=CENTER (1)]
+   -> PASS: All 8 figure captions correctly formatted and centered without periods.
+
+5. TABLES:
+   Tbl: 'Таблица 1.1 – Сравнительный анализ рассмотренных систем-аналогов' [align=LEFT (0), ind=0.0mm]
+   -> PASS: Table title aligned to left border without indent or trailing period.
+
+6. EM-DASHES, CITATIONS & LISTS:
+   Em-dash (—) count: 0
+   Bullet (•) count: 0
+   Citation bracket ([N]) count: 0
+   -> PASS: Zero em-dashes, zero bullets, and zero citation brackets found.
+
+7. LATIN TEXT IN ITALICS:
+   Latin runs checked: 316
+   Non-italic latin runs: 0
+   -> PASS: 100% of English/Latin text formatted as italic.
+
+   Has Chapter 3: False
+   Has Chapter 4: False
+   Has Conclusion: False
+   Has Appendix A: False
+   -> PASS: Document strictly limited to Introduction, Chapter 1, and Chapter 2.
+
+======================================================================
+           FINAL VERDICT: 100% COMPLIANT WITH USER SPEC & СТП         
+======================================================================

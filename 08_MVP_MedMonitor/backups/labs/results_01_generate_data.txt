@@ -1,0 +1,22 @@
+Time: 0.799 ms
+Time: 23.827 ms
+Time: 25.882 ms
+Time: 14.682 ms
+Time: 12.232 ms
+Time: 88196.361 ms (01:28.196)
+Time: 4861.425 ms (00:04.861)
+Time: 2303.232 ms (00:02.303)
+Time: 17.019 ms
+Time: 6418.271 ms (00:06.418)
+Time: 0.916 ms
+Time: 4783.069 ms (00:04.783)
+      таблица       |  строк  | размер 
+--------------------+---------+--------
+ prescriptions      |    1010 | 256 kB
+ vital_signs        |  301432 | 67 MB
+ alerts             |  300056 | 45 MB
+ medication_intakes |  600187 | 77 MB
+ iot_logs           | 3008853 | 546 MB
+(5 rows)
+
+Time: 595.192 ms

@@ -1,0 +1,33 @@
+# Office & temp files
+~$*
+*.tmp
+*.bak
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Node / Frontend
+node_modules/
+
+# Android / Gradle
+09_WearOS_MedMonitor/.gradle/
+09_WearOS_MedMonitor/build/
+09_WearOS_MedMonitor/app/build/
+09_WearOS_MedMonitor/local.properties
+
+# Secrets & local env
+08_MVP_MedMonitor/.env
+
+# Heavy runtime backups & archives
+08_MVP_MedMonitor/backups/*.dump
+*.tgz
+*.tar
+*.tar.gz
+*.rar
+
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store

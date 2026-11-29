@@ -1,0 +1,51 @@
+ID=node-start: '' [x=398.5, y=40, w=30, h=30] style=ellipse;html=1;shape=endState;fillColor=
+ID=label-start: 'Начало' [x=383.5, y=10, w=60, h=30] style=text;html=1;align=center;verticalAlign=m
+ID=act-1: 'Получение запроса на мониторинг (ID пациента)' [x=323.5, y=110, w=180, h=60] style=whiteSpace=wrap;strokeWidth=2;rounded=1;
+ID=act-2: 'Запрос данных из БД показателей и датчиков' [x=323.5, y=210, w=180, h=60] style=whiteSpace=wrap;strokeWidth=2;rounded=1;
+ID=dec-1: 'Данные
+получены?' [x=358.5, y=310, w=110, h=100] style=rhombus;strokeWidth=2;whiteSpace=wrap;
+ID=act-fail-1: 'Сообщение: Ошибка связи или отсутствие данных' [x=60, y=325, w=220, h=70] style=whiteSpace=wrap;strokeWidth=2;rounded=1;
+ID=act-3: 'Загрузка индивидуальных мед. норм пациента' [x=313.5, y=450, w=200, h=60] style=whiteSpace=wrap;strokeWidth=2;rounded=1;
+ID=act-4: 'Анализ корреляции и поиск отклонений' [x=313.5, y=550, w=200, h=60] style=whiteSpace=wrap;strokeWidth=2;rounded=1;
+ID=dec-2: 'Обнаружена
+аномалия?' [x=358.5, y=650, w=110, h=100] style=rhombus;strokeWidth=2;whiteSpace=wrap;
+ID=act-5-high: 'Генерация экстренного оповещения врачу' [x=180, y=790, w=180, h=60] style=whiteSpace=wrap;strokeWidth=2;rounded=1;
+ID=act-5-low: 'Формирование планового ИИ-отчета' [x=460, y=790, w=180, h=60] style=whiteSpace=wrap;strokeWidth=2;rounded=1;
+ID=join-node: '' [x=250, y=890, w=320, h=10] style=shape=line;strokeWidth=6;html=1;fillColo
+ID=act-6: 'Визуализация графиков и рекомендаций на экране' [x=310, y=940, w=200, h=60] style=whiteSpace=wrap;strokeWidth=2;rounded=1;
+ID=node-end-success: '' [x=395, y=1050, w=30, h=30] style=ellipse;html=1;shape=endState;fillColor=
+ID=label-success: 'Анализ завершен' [x=350, y=1080, w=120, h=30] style=text;html=1;align=center;verticalAlign=m
+ID=e4-no: '' [x=None, y=None, w=None, h=None] style=endArrow=block;rounded=0;html=1;exitX=0;
+ID=l-no1: 'Нет' [] style=edgeLabel;html=1;align=center;verticalAl
+ID=e4-yes: '' [x=None, y=None, w=None, h=None] style=endArrow=block;rounded=0;html=1;exitX=0.
+ID=l-yes1: 'Да' [] style=edgeLabel;html=1;align=center;verticalAl
+ID=e7-yes: '' [x=None, y=None, w=None, h=None] style=endArrow=block;rounded=0;html=1;exitX=0;
+ID=l-yes2: 'Да' [] style=edgeLabel;html=1;align=center;verticalAl
+ID=e7-no: '' [x=None, y=None, w=None, h=None] style=endArrow=block;rounded=0;html=1;exitX=1;
+ID=l-no2: 'Нет' [] style=edgeLabel;html=1;align=center;verticalAl
+ID=QBnGjijrK4HV3o23S5c5-1: '' [x=None, y=None, w=None, h=None] style=endArrow=block;rounded=0;html=1;exitX=0.
+ID=QBnGjijrK4HV3o23S5c5-2: 'Да' [] style=edgeLabel;html=1;align=center;verticalAl
+ID=QBnGjijrK4HV3o23S5c5-3: '' [x=None, y=None, w=None, h=None] style=endArrow=block;rounded=0;html=1;exitX=0.
+ID=QBnGjijrK4HV3o23S5c5-4: 'Да' [] style=edgeLabel;html=1;align=center;verticalAl
+ID=QBnGjijrK4HV3o23S5c5-5: '' [x=None, y=None, w=None, h=None] style=endArrow=block;rounded=0;html=1;exitX=0.
+ID=QBnGjijrK4HV3o23S5c5-6: 'Да' [] style=edgeLabel;html=1;align=center;verticalAl
+ID=QBnGjijrK4HV3o23S5c5-7: '' [x=None, y=None, w=None, h=None] style=endArrow=block;rounded=0;html=1;exitX=0.
+ID=QBnGjijrK4HV3o23S5c5-8: 'Да' [] style=edgeLabel;html=1;align=center;verticalAl
+ID=QBnGjijrK4HV3o23S5c5-9: '' [x=None, y=None, w=None, h=None] style=endArrow=block;rounded=0;html=1;exitX=0.
+ID=QBnGjijrK4HV3o23S5c5-10: 'Да' [] style=edgeLabel;html=1;align=center;verticalAl
+ID=QBnGjijrK4HV3o23S5c5-11: '' [x=None, y=None, w=None, h=None] style=endArrow=block;rounded=0;html=1;exitX=0.
+ID=QBnGjijrK4HV3o23S5c5-12: 'Да' [] style=edgeLabel;html=1;align=center;verticalAl
+ID=QBnGjijrK4HV3o23S5c5-13: '' [x=None, y=None, w=None, h=None] style=endArrow=block;rounded=0;html=1;exitX=0.
+ID=QBnGjijrK4HV3o23S5c5-14: 'Да' [] style=edgeLabel;html=1;align=center;verticalAl
+ID=QBnGjijrK4HV3o23S5c5-15: '' [x=None, y=None, w=None, h=None] style=endArrow=block;rounded=0;html=1;exitX=0.
+ID=QBnGjijrK4HV3o23S5c5-16: 'Да' [] style=edgeLabel;html=1;align=center;verticalAl
+ID=QBnGjijrK4HV3o23S5c5-17: '' [x=None, y=None, w=None, h=None] style=endArrow=block;rounded=0;html=1;exitX=0.
+ID=QBnGjijrK4HV3o23S5c5-18: 'Да' [] style=edgeLabel;html=1;align=center;verticalAl
+ID=GacpBGUf0LuIYPNfpjnC-1: '<span style="font-family: Helvetica; font-size: 11px; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: center; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; white-space: nowrap; text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial; float: none; display: inline !important;"><font style="color: light-dark(rgb(255, 255, 255), rgb(255, 255, 255));">Да</font></span>' [x=300, y=680, w=50, h=40] style=text;whiteSpace=wrap;html=1;
+ID=GacpBGUf0LuIYPNfpjnC-2: '<span style="font-family: Helvetica; font-size: 11px; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: center; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; white-space: nowrap; text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial; float: none; display: inline !important;"><font style="color: light-dark(rgb(255, 255, 255), rgb(255, 255, 255));">Нет</font></span>' [x=500, y=680, w=50, h=40] style=text;whiteSpace=wrap;html=1;
+ID=GacpBGUf0LuIYPNfpjnC-3: '<span style="font-family: Helvetica; font-size: 11px; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: center; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; white-space: nowrap; text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial; float: none; display: inline !important;"><font style="color: light-dark(rgb(255, 255, 255), rgb(255, 255, 255));">Да</font></span>' [x=414, y=410, w=50, h=40] style=text;whiteSpace=wrap;html=1;
+ID=GacpBGUf0LuIYPNfpjnC-4: '<span style="font-family: Helvetica; font-size: 11px; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: center; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; white-space: nowrap; text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial; float: none; display: inline !important;"><font style="color: light-dark(rgb(255, 255, 255), rgb(255, 255, 255));">Нет</font></span>' [x=310, y=330, w=50, h=40] style=text;whiteSpace=wrap;html=1;
+ID=GacpBGUf0LuIYPNfpjnC-6: '' [x=None, y=None, w=None, h=None] style=endArrow=block;rounded=0;html=1;exitX=0.
+ID=GacpBGUf0LuIYPNfpjnC-7: 'Да' [] style=edgeLabel;html=1;align=center;verticalAl
+ID=GacpBGUf0LuIYPNfpjnC-8: '' [x=150, y=430, w=30, h=30] style=ellipse;html=1;shape=endState;fillColor=
+ID=GacpBGUf0LuIYPNfpjnC-9: 'Отказ' [x=130, y=465, w=60, h=30] style=text;html=1;align=center;verticalAlign=m

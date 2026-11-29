@@ -1,0 +1,59 @@
+Output format is aligned.
+ №  |                  запрос                   | до, мс  | после, мс | ускорение, раз | страниц до | страниц после 
+----+-------------------------------------------+---------+-----------+----------------+------------+---------------
+ Q1 | График пульса члена семьи за сутки        | 106.882 |     0.331 |            323 |      25409 |           292
+ Q2 | Последний пульс члена семьи               |  87.636 |     0.006 |          14606 |      25409 |             4
+ Q3 | Давление по дням за 14 суток              |  17.242 |     0.048 |            359 |       3794 |             4
+ Q4 | Необработанные оповещения члена семьи     |  26.081 |     0.006 |           4347 |       4917 |             3
+ Q5 | Дозы, которые пора принять (care_tick)    |  29.801 |     0.711 |             42 |       4959 |           507
+ Q6 | Назначения члена семьи и приемы за неделю |  63.665 |     0.033 |           1929 |       5162 |            17
+ Q7 | Отчет: телеметрия всех за одни сутки      | 172.735 |    33.538 |              5 |      25337 |          1410
+(7 rows)
+
+ №  |                                       план ДО                                        |                                                                              план ПОСЛЕ                                                                               
+----+--------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Q1 | Gather Merge → Sort → Seq Scan (iot_logs)                                            | Sort → Bitmap Heap Scan (iot_logs) → Bitmap Index Scan [ix_iot_logs_patient_time]
+ Q2 | Limit → Gather Merge → Sort → Seq Scan (iot_logs)                                    | Limit → Index Scan [ix_iot_logs_patient_time]
+ Q3 | Aggregate → Gather Merge → Aggregate → Sort → Seq Scan (vital_signs)                 | Aggregate → Sort → Index Scan [ix_vital_signs_patient_type_time]
+ Q4 | Gather → Seq Scan (alerts)                                                           | Index Scan [ix_alerts_open]
+ Q5 | Gather → Seq Scan (medication_intakes)                                               | Bitmap Heap Scan (medication_intakes) → Bitmap Index Scan [ix_intakes_planned]
+ Q6 | Gather → Hash Join → Seq Scan (medication_intakes) → Hash → Seq Scan (prescriptions) | Nested Loop → Index Scan [ix_prescriptions_patient] → Bitmap Heap Scan (medication_intakes) → Bitmap Index Scan [medication_intakes_prescription_id_scheduled_at_key]
+ Q7 | Aggregate → Gather → Aggregate → Seq Scan (iot_logs)                                 | Aggregate → Gather → Aggregate → Bitmap Heap Scan (iot_logs) → Bitmap Index Scan [brin_iot_logs_time]
+(7 rows)
+
+      таблица       |                         индекс                          |  тип  | размер  
+--------------------+---------------------------------------------------------+-------+---------
+ alerts             | alerts_pkey                                             | btree | 6600 kB
+ alerts             | ix_alerts_open                                          | btree | 40 kB
+ iot_logs           | brin_iot_logs_time                                      | brin  | 24 kB
+ iot_logs           | iot_logs_pkey                                           | btree | 64 MB
+ iot_logs           | ix_iot_logs_patient_time                                | btree | 91 MB
+ iot_logs           | ux_iot_logs_device_time                                 | btree | 91 MB
+ medication_intakes | ix_intakes_planned                                      | btree | 40 kB
+ medication_intakes | medication_intakes_pkey                                 | btree | 13 MB
+ medication_intakes | medication_intakes_prescription_id_scheduled_at_key     | btree | 18 MB
+ prescriptions      | ix_prescriptions_patient                                | btree | 40 kB
+ prescriptions      | prescriptions_pkey                                      | btree | 40 kB
+ vital_signs        | ix_vital_signs_patient_type_time                        | btree | 12 MB
+ vital_signs        | vital_signs_patient_id_type_code_source_recorded_at_key | btree | 12 MB
+ vital_signs        | vital_signs_pkey                                        | btree | 6632 kB
+(14 rows)
+
+      таблица       |                         индекс                          | обращений 
+--------------------+---------------------------------------------------------+-----------
+ alerts             | alerts_pkey                                             |         1
+ alerts             | ix_alerts_open                                          |         5
+ iot_logs           | brin_iot_logs_time                                      |         5
+ iot_logs           | iot_logs_pkey                                           |         4
+ iot_logs           | ix_iot_logs_patient_time                                |         0
+ iot_logs           | ux_iot_logs_device_time                                 |         0
+ medication_intakes | ix_intakes_planned                                      |         5
+ medication_intakes | medication_intakes_pkey                                 |         0
+ medication_intakes | medication_intakes_prescription_id_scheduled_at_key     |        20
+ prescriptions      | ix_prescriptions_patient                                |         5
+ prescriptions      | prescriptions_pkey                                      |       220
+ vital_signs        | ix_vital_signs_patient_type_time                        |         5
+ vital_signs        | vital_signs_patient_id_type_code_source_recorded_at_key |         0
+ vital_signs        | vital_signs_pkey                                        |         0
+(14 rows)
+

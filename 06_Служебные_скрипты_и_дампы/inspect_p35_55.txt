@@ -1,0 +1,106 @@
+--- Paragraph 30 (style=Body Text Indent) ---
+Text: ''
+XML snippet: <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex" xmlns:cx1="h
+
+--- Paragraph 31 (style=Body Text Indent) ---
+Text: ''
+XML snippet: <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex" xmlns:cx1="h
+
+--- Paragraph 32 (style=Body Text Indent) ---
+Text: ''
+XML snippet: <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex" xmlns:cx1="h
+
+--- Paragraph 33 (style=Body Text Indent) ---
+Text: ''
+XML snippet: <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex" xmlns:cx1="h
+
+--- Paragraph 34 (style=Body Text) ---
+Text: ''
+XML snippet: <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex" xmlns:cx1="h
+
+--- Paragraph 35 (style=Body Text) ---
+Text: ''
+XML snippet: <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex" xmlns:cx1="h
+
+--- Paragraph 36 (style=Body Text) ---
+Text: 'Минск 2026'
+XML snippet: <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex" xmlns:cx1="h
+
+--- Paragraph 37 (style=Body Text) ---
+Text: ''
+XML snippet: <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex" xmlns:cx1="h
+
+--- Paragraph 38 (style=Body Text) ---
+Text: ''
+XML snippet: <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex" xmlns:cx1="h
+
+--- Paragraph 39 (style=Body Text) ---
+Text: ''
+XML snippet: <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex" xmlns:cx1="h
+
+--- Paragraph 40 (style=Body Text) ---
+Text: ''
+XML snippet: <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex" xmlns:cx1="h
+
+--- Paragraph 41 (style=Body Text) ---
+Text: ''
+XML snippet: <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex" xmlns:cx1="h
+
+--- Paragraph 42 (style=Body Text) ---
+Text: ''
+XML snippet: <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex" xmlns:cx1="h
+
+--- Paragraph 43 (style=Body Text) ---
+Text: ''
+XML snippet: <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex" xmlns:cx1="h
+
+--- Paragraph 44 (style=Body Text) ---
+Text: ''
+XML snippet: <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex" xmlns:cx1="h
+
+--- Paragraph 45 (style=Normal) ---
+Text: ''
+XML snippet: <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex" xmlns:cx1="h
+
+--- Paragraph 46 (style=Normal) ---
+Text: ''
+XML snippet: <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex" xmlns:cx1="h
+
+--- Paragraph 47 (style=Normal) ---
+Text: ''
+XML snippet: <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex" xmlns:cx1="h
+
+--- Paragraph 48 (style=Heading 1) ---
+Text: 'ВВЕДЕНИЕ'
+XML snippet: <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex" xmlns:cx1="http://schemas.microsoft.com/office/drawing/2015/9/8/chartex" xmln
+
+--- Paragraph 49 (style=Normal) ---
+Text: 'В условиях стремительного развития цифровых медицинских технологий и концепции электронного здравоохранения (e-Health) ключевым фактором повышения качества и доступности лечебно-профилактической помощи становится комплексная автоматизация амбулаторно-поликлинического звена. Современная поликлиника представляет собой многопрофильное медицинское учреждение с интенсивным информационным обменом, объединяющее процессы регистрационного учета, консультативного врачебного приема, клинико-диагностических исследований и непрерывного диспансерного наблюдения. Традиционная организация медицинского процесса, базирующаяся на изолированных информационных решениях или фрагментарном бумажном документообороте, характеризуется критическими задержками при передаче диагностических данных, рисками утери анамнестических сведений и невозможностью своевременного реагирования на острые изменения в состоянии пациентов.'
+XML snippet: <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex" xmlns:cx1="http://schemas.microsoft.com/office/drawing/2015/9/8/chartex" xmln
+
+--- Paragraph 50 (style=Normal) ---
+Text: 'Особую актуальность приобретает интеграция классических поликлинических информационных систем с персональными носимыми устройствами (smartwatch под управлением Wear OS, фитнес-трекеры, пульсоксиметры). Непрерывный мониторинг витальных физиологических показателей, таких как частота сердечных сокращений (ЧСС) и сатурация капиллярной крови кислородом (SpO₂), позволяет своевременно выявлять жизнеугрожающие нарушения (пароксизмальные тахикардии, брадиаритмии, синдром ночной гипоксемии) и в автоматическом режиме сигнализировать лечащему медицинскому персоналу о необходимости экстренной врачебной коррекции.'
+XML snippet: <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex" xmlns:cx1="http://schemas.microsoft.com/office/drawing/2015/9/8/chartex" xmln
+
+--- Paragraph 51 (style=Normal) ---
+Text: 'Связь настоящего курсового проекта с дисциплиной «Системы управления базами данных» заключается в проектировании, оптимизации и физической реализации высокопроизводительного, надежного и масштабируемого реляционного хранилища данных под управлением СУБД PostgreSQL. Специфика предметной области выдвигает жесткие требования к проектированию структуры базы данных: необходимость устранения избыточности и аномалий обновления данных посредством нормализации отношений до третьей нормальной формы (3НФ), ликвидация паразитных замкнутых контуров (циклов) зависимостей между пациентами, врачами, клиническими нормами и оповещениями, обеспечение ссылочной и транзакционной целостности (свойства ACID), а также эффективное индексирование высокочастотных временных рядов телеметрических данных.'
+XML snippet: <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex" xmlns:cx1="http://schemas.microsoft.com/office/drawing/2015/9/8/chartex" xmln
+
+--- Paragraph 52 (style=Normal) ---
+Text: 'Целью курсовой работы является проектирование и разработка программного комплекса веб-сервиса интегрированной информационной системы поликлиники с ациклической реляционной базой данных, обеспечивающего автоматизацию процессов амбулаторного учета, лабораторной диагностики и потокового дистанционного мониторинга состояния здоровья пациентов на базе носимых устройств.'
+XML snippet: <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex" xmlns:cx1="http://schemas.microsoft.com/office/drawing/2015/9/8/chartex" xmln
+
+--- Paragraph 53 (style=Normal) ---
+Text: 'Для достижения поставленной цели в курсовой работе решаются следующие задачи:
+1) исследование предметной области амбулаторно-поликлинического учреждения, анализ процессов функционирования поликлиники без применения средств автоматизации и сравнительный анализ систем-аналогов;
+2) разработка технического задания и функциональных требований к веб-сервису поликлиники;
+3) концептуальное и логическое проектирование базы данных: построение ациклической ER-модели в нотации Питера Чена, теоретическое обоснование приведения отношений к третьей нормальной форме (3НФ) и формирование реляционной схемы данных;
+4) объектно-ориентированное проектирование архитектуры приложения (диаграммы вариантов использования, классов, алгоритмов обработки телеметрии);
+5) выбор и обоснование программно-аппаратных средств реализации с упором на прямой доступ к СУБД посредством чистых параметризованных SQL-запросов без использования ORM-технологий;
+6) программная реализация серверных модулей, пользовательских интерфейсов и подсистемы интеграции с Wear OS.'
+XML snippet: <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex" xmlns:cx1="http://schemas.microsoft.com/office/drawing/2015/9/8/chartex" xmln
+
+--- Paragraph 54 (style=Heading 1) ---
+Text: '1 ОБЗОР ИССЛЕДУЕМОЙ ОБЛАСТИ'
+XML snippet: <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex" xmlns:cx1="http://schemas.microsoft.com/office/drawing/2015/9/8/chartex" xmln
+

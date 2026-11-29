@@ -1,0 +1,13 @@
+# Обратный прокси с автоматическим получением сертификата Let's Encrypt.
+# Для localhost Caddy выпускает собственный локальный сертификат.
+{$DOMAIN} {
+	encode gzip
+	reverse_proxy app:8080 {
+		# поток Server-Sent Events передается без буферизации
+		flush_interval -1
+	}
+	log {
+		output stdout
+		format console
+	}
+}

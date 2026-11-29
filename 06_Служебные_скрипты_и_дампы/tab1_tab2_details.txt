@@ -1,0 +1,137 @@
+=== TAB 1: SEQUENCE / BCE ===
+[0] val='', src=None, tgt=None, x=, y=, w=, h=
+[1] val='', src=None, tgt=None, x=, y=, w=, h=
+[X_Xf4JlizGfKhddYwN_y-2] val='Лаборант<br>(Actor)', src=None, tgt=None, x=215.20001220703125, y=387.4000244140625, w=50, h=65
+[X_Xf4JlizGfKhddYwN_y-3] val='Форма ввода<br>(Boundary)', src=None, tgt=None, x=420.20001220703125, y=392.4000244140625, w=60, h=60
+[X_Xf4JlizGfKhddYwN_y-4] val='Контроллер<br>(Control)', src=None, tgt=None, x=870.2000122070312, y=392.4000244140625, w=60, h=60
+[X_Xf4JlizGfKhddYwN_y-5] val='Справочник<br>(Entity)', src=None, tgt=None, x=1080.2000122070312, y=392.4000244140625, w=60, h=60
+[X_Xf4JlizGfKhddYwN_y-6] val='Результат<br>(Entity)', src=None, tgt=None, x=1260.2000122070312, y=392.4000244140625, w=60, h=60
+[X_Xf4JlizGfKhddYwN_y-7] val='', src=None, tgt=None, x=None, y=None, w=None, h=None
+[X_Xf4JlizGfKhddYwN_y-8] val='', src=None, tgt=None, x=None, y=None, w=None, h=None
+[X_Xf4JlizGfKhddYwN_y-9] val='', src=None, tgt=None, x=None, y=None, w=None, h=None
+[X_Xf4JlizGfKhddYwN_y-10] val='', src=None, tgt=None, x=None, y=None, w=None, h=None
+[X_Xf4JlizGfKhddYwN_y-11] val='', src=None, tgt=None, x=None, y=None, w=None, h=None
+[X_Xf4JlizGfKhddYwN_y-12] val='', src=None, tgt=None, x=None, y=None, w=None, h=None
+[X_Xf4JlizGfKhddYwN_y-13] val='БланкРезультата<br>(Object / DTO)', src=None, tgt=None, x=595.2000122070312, y=532.4000244140625, w=150, h=45
+[X_Xf4JlizGfKhddYwN_y-14] val='', src=None, tgt=None, x=662.2000122070312, y=924.4000244140625, w=16, h=16
+[X_Xf4JlizGfKhddYwN_y-15] val='', src=None, tgt=None, x=233.20001220703125, y=502.4000244140625, w=14, h=470
+[X_Xf4JlizGfKhddYwN_y-16] val='', src=None, tgt=None, x=443.20001220703125, y=502.4000244140625, w=14, h=460
+[X_Xf4JlizGfKhddYwN_y-17] val='', src=None, tgt=None, x=663.2000122070312, y=602.4000244140625, w=14, h=310
+[X_Xf4JlizGfKhddYwN_y-18] val='', src=None, tgt=None, x=893.2000122070312, y=632.4000244140625, w=14, h=260
+[X_Xf4JlizGfKhddYwN_y-19] val='', src=None, tgt=None, x=902.2000122070312, y=762.4000244140625, w=8, h=45
+[X_Xf4JlizGfKhddYwN_y-20] val='', src=None, tgt=None, x=1103.2000122070312, y=672.4000244140625, w=14, h=50
+[X_Xf4JlizGfKhddYwN_y-21] val='', src=None, tgt=None, x=1283.2000122070312, y=832.4000244140625, w=14, h=45
+[X_Xf4JlizGfKhddYwN_y-22] val='1: открытьФормуВвода() / передатьДанные()', src=None, tgt=None, x=None, y=None, w=None, h=None
+[X_Xf4JlizGfKhddYwN_y-23] val='2: new(пациент_id, тест_код, значение)', src=None, tgt=None, x=None, y=None, w=None, h=None
+[X_Xf4JlizGfKhddYwN_y-24] val='3: передатьНаПроверку(данные)', src=None, tgt=None, x=None, y=None, w=None, h=None
+[X_Xf4JlizGfKhddYwN_y-25] val='4: запроситьРеференс(код_анализа)', src=None, tgt=None, x=None, y=None, w=None, h=None
+[X_Xf4JlizGfKhddYwN_y-26] val='5: нормативныеПоказатели', src=None, tgt=None, x=None, y=None, w=None, h=None
+[X_Xf4JlizGfKhddYwN_y-27] val='6: валидацияПоказателей()', src=None, tgt=None, x=None, y=None, w=None, h=None
+[X_Xf4JlizGfKhddYwN_y-28] val='7: сохранитьРезультат(валидный_объект)', src=None, tgt=None, x=None, y=None, w=None, h=None
+[X_Xf4JlizGfKhddYwN_y-29] val='8: статусУспешно(id_записи)', src=None, tgt=None, x=None, y=None, w=None, h=None
+[X_Xf4JlizGfKhddYwN_y-30] val='9: отчетОРегистрации', src=None, tgt=None, x=None, y=None, w=None, h=None
+[X_Xf4JlizGfKhddYwN_y-31] val='10: сформированноеОтображение()', src=None, tgt=None, x=None, y=None, w=None, h=None
+[X_Xf4JlizGfKhddYwN_y-32] val='11: показатьУведомлениеОбУспехе()', src=None, tgt=None, x=None, y=None, w=None, h=None
+
+=== TAB 2: USE CASE ===
+[WkWw68kniSiWkY5V719h-1] val='Информационная система поликлиники', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-2] val='Пользователь<br>(Базовый)', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-3] val='Администратор', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-4] val='Врач', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-5] val='Лаборант', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-6] val='Пациент', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-7] val='', src=WkWw68kniSiWkY5V719h-3, tgt=WkWw68kniSiWkY5V719h-2
+[WkWw68kniSiWkY5V719h-8] val='', src=WkWw68kniSiWkY5V719h-4, tgt=WkWw68kniSiWkY5V719h-2
+[WkWw68kniSiWkY5V719h-9] val='', src=WkWw68kniSiWkY5V719h-5, tgt=WkWw68kniSiWkY5V719h-2
+[WkWw68kniSiWkY5V719h-10] val='', src=WkWw68kniSiWkY5V719h-6, tgt=WkWw68kniSiWkY5V719h-2
+[WkWw68kniSiWkY5V719h-11] val='Зарегистрироваться', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-12] val='Войти в аккаунт', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-13] val='Выйти из аккаунта', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-14] val='', src=WkWw68kniSiWkY5V719h-2, tgt=WkWw68kniSiWkY5V719h-11
+[WkWw68kniSiWkY5V719h-15] val='', src=WkWw68kniSiWkY5V719h-2, tgt=WkWw68kniSiWkY5V719h-12
+[WkWw68kniSiWkY5V719h-16] val='', src=WkWw68kniSiWkY5V719h-2, tgt=WkWw68kniSiWkY5V719h-13
+[WkWw68kniSiWkY5V719h-17] val='<b>Управлять аккаунтами<br>пользователей</b>', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-18] val='', src=WkWw68kniSiWkY5V719h-3, tgt=WkWw68kniSiWkY5V719h-17
+[WkWw68kniSiWkY5V719h-19] val='Просмотреть аккаунты<br>пользователей', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-20] val='Добавить реальных<br>людей в систему', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-21] val='Удалить аккаунт<br>пользователя', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-22] val='Редактировать права<br>доступа', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-23] val='Редактировать привязку<br>к врачу у пациента', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-24] val='Обновлять список<br>закрепленных пациентов', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-25] val='&lt;&lt;extend&gt;&gt;', src=WkWw68kniSiWkY5V719h-19, tgt=WkWw68kniSiWkY5V719h-17
+[WkWw68kniSiWkY5V719h-26] val='&lt;&lt;extend&gt;&gt;', src=WkWw68kniSiWkY5V719h-20, tgt=WkWw68kniSiWkY5V719h-17
+[WkWw68kniSiWkY5V719h-27] val='&lt;&lt;extend&gt;&gt;', src=WkWw68kniSiWkY5V719h-21, tgt=WkWw68kniSiWkY5V719h-17
+[WkWw68kniSiWkY5V719h-28] val='&lt;&lt;extend&gt;&gt;', src=WkWw68kniSiWkY5V719h-22, tgt=WkWw68kniSiWkY5V719h-17
+[WkWw68kniSiWkY5V719h-29] val='&lt;&lt;extend&gt;&gt;', src=WkWw68kniSiWkY5V719h-23, tgt=WkWw68kniSiWkY5V719h-17
+[WkWw68kniSiWkY5V719h-30] val='&lt;&lt;extend&gt;&gt;', src=WkWw68kniSiWkY5V719h-24, tgt=WkWw68kniSiWkY5V719h-17
+[WkWw68kniSiWkY5V719h-31] val='<b>Управлять приёмами</b>', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-32] val='', src=WkWw68kniSiWkY5V719h-4, tgt=WkWw68kniSiWkY5V719h-31
+[WkWw68kniSiWkY5V719h-33] val='Просмотреть ожидаемые<br>приёмы', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-34] val='Предложить пациенту<br>провести приём', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-35] val='Перенести приём на<br>другую дату', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-36] val='Отменить приём', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-37] val='&lt;&lt;extend&gt;&gt;', src=WkWw68kniSiWkY5V719h-33, tgt=WkWw68kniSiWkY5V719h-31
+[WkWw68kniSiWkY5V719h-38] val='&lt;&lt;extend&gt;&gt;', src=WkWw68kniSiWkY5V719h-34, tgt=WkWw68kniSiWkY5V719h-31
+[WkWw68kniSiWkY5V719h-39] val='&lt;&lt;extend&gt;&gt;', src=WkWw68kniSiWkY5V719h-35, tgt=WkWw68kniSiWkY5V719h-31
+[WkWw68kniSiWkY5V719h-40] val='&lt;&lt;extend&gt;&gt;', src=WkWw68kniSiWkY5V719h-36, tgt=WkWw68kniSiWkY5V719h-31
+[WkWw68kniSiWkY5V719h-41] val='<b>Просмотреть историю<br>пациента</b>', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-42] val='', src=WkWw68kniSiWkY5V719h-4, tgt=WkWw68kniSiWkY5V719h-41
+[WkWw68kniSiWkY5V719h-43] val='Проанализировать историю<br>и динамику показателей', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-44] val='Просмотреть уведомление<br>о среднем риске', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-45] val='Редактировать историю<br>пациента', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-46] val='&lt;&lt;extend&gt;&gt;', src=WkWw68kniSiWkY5V719h-43, tgt=WkWw68kniSiWkY5V719h-41
+[WkWw68kniSiWkY5V719h-47] val='&lt;&lt;extend&gt;&gt;', src=WkWw68kniSiWkY5V719h-44, tgt=WkWw68kniSiWkY5V719h-41
+[WkWw68kniSiWkY5V719h-48] val='&lt;&lt;extend&gt;&gt;', src=WkWw68kniSiWkY5V719h-45, tgt=WkWw68kniSiWkY5V719h-41
+[WkWw68kniSiWkY5V719h-49] val='<b>Сформировать медицинское<br>решение</b>', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-50] val='', src=WkWw68kniSiWkY5V719h-4, tgt=WkWw68kniSiWkY5V719h-49
+[WkWw68kniSiWkY5V719h-51] val='Отправить электронную<br>рекомендацию', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-52] val='Дать направление<br>пациенту', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-53] val='&lt;&lt;extend&gt;&gt;', src=WkWw68kniSiWkY5V719h-51, tgt=WkWw68kniSiWkY5V719h-49
+[WkWw68kniSiWkY5V719h-54] val='&lt;&lt;extend&gt;&gt;', src=WkWw68kniSiWkY5V719h-52, tgt=WkWw68kniSiWkY5V719h-49
+[WkWw68kniSiWkY5V719h-55] val='<b>Работать с анализами</b>', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-56] val='', src=WkWw68kniSiWkY5V719h-5, tgt=WkWw68kniSiWkY5V719h-55
+[WkWw68kniSiWkY5V719h-57] val='Загрузить результаты в<br>аналитический модуль', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-58] val='Проверить корректность<br>отображения загруженного файла', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-59] val='Исправить техническую<br>опечатку', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-60] val='Удалить результат<br>при браке', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-61] val='Просмотреть список<br>загруженных результатов', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-62] val='Сформировать отчёт о<br>биоматериалах', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-63] val='&lt;&lt;extend&gt;&gt;', src=WkWw68kniSiWkY5V719h-57, tgt=WkWw68kniSiWkY5V719h-55
+[WkWw68kniSiWkY5V719h-64] val='&lt;&lt;extend&gt;&gt;', src=WkWw68kniSiWkY5V719h-58, tgt=WkWw68kniSiWkY5V719h-55
+[WkWw68kniSiWkY5V719h-65] val='&lt;&lt;extend&gt;&gt;', src=WkWw68kniSiWkY5V719h-59, tgt=WkWw68kniSiWkY5V719h-55
+[WkWw68kniSiWkY5V719h-66] val='&lt;&lt;extend&gt;&gt;', src=WkWw68kniSiWkY5V719h-60, tgt=WkWw68kniSiWkY5V719h-55
+[WkWw68kniSiWkY5V719h-67] val='&lt;&lt;extend&gt;&gt;', src=WkWw68kniSiWkY5V719h-61, tgt=WkWw68kniSiWkY5V719h-55
+[WkWw68kniSiWkY5V719h-68] val='&lt;&lt;extend&gt;&gt;', src=WkWw68kniSiWkY5V719h-62, tgt=WkWw68kniSiWkY5V719h-55
+[WkWw68kniSiWkY5V719h-69] val='&lt;&lt;include&gt;&gt;', src=WkWw68kniSiWkY5V719h-62, tgt=WkWw68kniSiWkY5V719h-57
+[WkWw68kniSiWkY5V719h-70] val='&lt;&lt;include&gt;&gt;', src=WkWw68kniSiWkY5V719h-58, tgt=WkWw68kniSiWkY5V719h-62
+[WkWw68kniSiWkY5V719h-71] val='Настроить устройство под<br>нормальные показатели', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-72] val='', src=WkWw68kniSiWkY5V719h-6, tgt=WkWw68kniSiWkY5V719h-71
+[WkWw68kniSiWkY5V719h-73] val='Просмотреть показатели<br>вместе с историей', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-74] val='', src=WkWw68kniSiWkY5V719h-6, tgt=WkWw68kniSiWkY5V719h-73
+[WkWw68kniSiWkY5V719h-75] val='<b>Управлять своими<br>записями</b>', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-76] val='', src=WkWw68kniSiWkY5V719h-6, tgt=WkWw68kniSiWkY5V719h-75
+[WkWw68kniSiWkY5V719h-77] val='Выбрать и подтвердить<br>запись', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-78] val='Отменить запись', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-79] val='Просмотреть записи', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-80] val='Согласиться на перенос/отмену приёма', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-81] val='&lt;&lt;extend&gt;&gt;', src=WkWw68kniSiWkY5V719h-77, tgt=WkWw68kniSiWkY5V719h-75
+[WkWw68kniSiWkY5V719h-82] val='&lt;&lt;extend&gt;&gt;', src=WkWw68kniSiWkY5V719h-78, tgt=WkWw68kniSiWkY5V719h-75
+[WkWw68kniSiWkY5V719h-83] val='&lt;&lt;extend&gt;&gt;', src=WkWw68kniSiWkY5V719h-79, tgt=WkWw68kniSiWkY5V719h-75
+[WkWw68kniSiWkY5V719h-84] val='&lt;&lt;extend&gt;&gt;', src=WkWw68kniSiWkY5V719h-80, tgt=WkWw68kniSiWkY5V719h-75
+[WkWw68kniSiWkY5V719h-85] val='<b>Обработать входящие<br>уведомления</b>', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-86] val='', src=WkWw68kniSiWkY5V719h-6, tgt=WkWw68kniSiWkY5V719h-85
+[WkWw68kniSiWkY5V719h-87] val='Ознакомиться с ИИ<br>рекомендациями', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-88] val='Подтвердить критическое<br>состояние', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-89] val='Получить уведомление о<br>неудачной пробе', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-90] val='&lt;&lt;extend&gt;&gt;', src=WkWw68kniSiWkY5V719h-87, tgt=WkWw68kniSiWkY5V719h-85
+[WkWw68kniSiWkY5V719h-91] val='&lt;&lt;extend&gt;&gt;', src=WkWw68kniSiWkY5V719h-88, tgt=WkWw68kniSiWkY5V719h-85
+[WkWw68kniSiWkY5V719h-92] val='&lt;&lt;extend&gt;&gt;', src=WkWw68kniSiWkY5V719h-89, tgt=WkWw68kniSiWkY5V719h-85
+[WkWw68kniSiWkY5V719h-93] val='<b>Ознакомиться с мед.<br>документами от врача</b>', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-94] val='', src=WkWw68kniSiWkY5V719h-6, tgt=WkWw68kniSiWkY5V719h-93
+[WkWw68kniSiWkY5V719h-95] val='Получить электронную<br>рекомендацию', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-96] val='Просмотреть выписанное<br>направление', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-97] val='Сдать анализы', src=None, tgt=None
+[WkWw68kniSiWkY5V719h-98] val='&lt;&lt;extend&gt;&gt;', src=WkWw68kniSiWkY5V719h-95, tgt=WkWw68kniSiWkY5V719h-93
+[WkWw68kniSiWkY5V719h-99] val='&lt;&lt;extend&gt;&gt;', src=WkWw68kniSiWkY5V719h-96, tgt=WkWw68kniSiWkY5V719h-93
+[WkWw68kniSiWkY5V719h-100] val='&lt;&lt;extend&gt;&gt;', src=WkWw68kniSiWkY5V719h-97, tgt=WkWw68kniSiWkY5V719h-93
+[WkWw68kniSiWkY5V719h-101] val='&lt;&lt;include&gt;&gt;', src=WkWw68kniSiWkY5V719h-62, tgt=WkWw68kniSiWkY5V719h-97

@@ -1,0 +1,43 @@
+<mxfile host="app.diagrams.net" agent="TPPO" version="29.0.0">
+  <diagram name="Состояние мониторинга" id="state-monitoring">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="start" parent="1" style="ellipse;html=1;shape=startState;fillColor=#000000;" value="" vertex="1">
+          <mxGeometry x="40" y="120" width="30" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="s-collect" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;" value="Сбор данных" vertex="1">
+          <mxGeometry x="120" y="105" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="s-valid" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;" value="На валидации" vertex="1">
+          <mxGeometry x="300" y="105" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="s-norm" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;" value="Норма" vertex="1">
+          <mxGeometry x="500" y="40" width="100" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s-anom" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;" value="Аномалия" vertex="1">
+          <mxGeometry x="500" y="170" width="100" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s-emerg" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;" value="Экстренное реагирование" vertex="1">
+          <mxGeometry x="680" y="170" width="160" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s-done" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;" value="Обработано" vertex="1">
+          <mxGeometry x="900" y="105" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="end" parent="1" style="ellipse;html=1;shape=endState;fillColor=#000000;" value="" vertex="1">
+          <mxGeometry x="1080" y="120" width="30" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="t0" edge="1" parent="1" source="start" target="s-collect" style="endArrow=block;" />
+        <mxCell id="t1" edge="1" parent="1" source="s-collect" target="s-valid" style="endArrow=block;" value="данные получены" />
+        <mxCell id="t2" edge="1" parent="1" source="s-valid" target="s-norm" style="endArrow=block;" value="в пределах нормы" />
+        <mxCell id="t3" edge="1" parent="1" source="s-valid" target="s-anom" style="endArrow=block;" value="отклонение" />
+        <mxCell id="t4" edge="1" parent="1" source="s-anom" target="s-emerg" style="endArrow=block;" value="критический уровень" />
+        <mxCell id="t5" edge="1" parent="1" source="s-anom" target="s-done" style="endArrow=block;" value="плановый отчет" />
+        <mxCell id="t6" edge="1" parent="1" source="s-norm" target="s-done" style="endArrow=block;" />
+        <mxCell id="t7" edge="1" parent="1" source="s-emerg" target="s-done" style="endArrow=block;" value="уведомление отправлено" />
+        <mxCell id="t8" edge="1" parent="1" source="s-done" target="end" style="endArrow=block;" />
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

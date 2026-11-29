@@ -1,0 +1,20 @@
+Time: 3494.904 ms (00:03.495)
+Time: 4715.291 ms (00:04.715)
+Time: 729.377 ms
+Time: 416.793 ms
+Time: 443.135 ms
+Time: 88.295 ms
+Time: 104.312 ms
+Time: 12.410 ms
+Time: 459.606 ms
+ №  | время, мс | страниц |                                                                                 план                                                                                  
+----+-----------+---------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Q1 |     0.615 |     292 | Sort → Bitmap Heap Scan (iot_logs) → Bitmap Index Scan [ix_iot_logs_patient_time]
+ Q2 |     0.031 |       4 | Limit → Index Scan [ix_iot_logs_patient_time]
+ Q3 |     0.111 |       5 | Aggregate → Sort → Index Scan [ix_vital_signs_patient_type_time]
+ Q4 |     0.050 |       3 | Index Scan [ix_alerts_open]
+ Q5 |     2.115 |     504 | Bitmap Heap Scan (medication_intakes) → Bitmap Index Scan [ix_intakes_planned]
+ Q6 |     0.163 |      13 | Nested Loop → Index Scan [ix_prescriptions_patient] → Bitmap Heap Scan (medication_intakes) → Bitmap Index Scan [medication_intakes_prescription_id_scheduled_at_key]
+ Q7 |    36.078 |    1538 | Aggregate → Gather → Aggregate → Bitmap Heap Scan (iot_logs) → Bitmap Index Scan [brin_iot_logs_time]
+(7 rows)
+

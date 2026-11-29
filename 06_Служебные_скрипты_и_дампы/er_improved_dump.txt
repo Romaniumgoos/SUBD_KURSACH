@@ -1,0 +1,247 @@
+ENT [ent_103] ПОЛЬЗОВАТЕЛЬ (USER)
+EDGE [edge_111] ent_103 --> attr_104 | 
+EDGE [edge_112] ent_103 --> attr_105 | 
+EDGE [edge_113] ent_103 --> attr_106 | 
+EDGE [edge_114] ent_103 --> attr_107 | 
+EDGE [edge_115] ent_103 --> attr_108 | 
+EDGE [edge_116] ent_103 --> attr_109 | 
+EDGE [edge_117] ent_103 --> attr_110 | 
+ENT [ent_118] ПАЦИЕНТ (PATIENT)
+REL [rel_119] Является (профиль)
+EDGE [edge_120] ent_103 --> rel_119 | 1
+EDGE [edge_121] rel_119 --> ent_118 | 1
+EDGE [edge_129] ent_118 --> attr_122 | 
+EDGE [edge_130] ent_118 --> attr_123 | 
+EDGE [edge_131] ent_118 --> attr_124 | 
+EDGE [edge_132] ent_118 --> attr_125 | 
+EDGE [edge_133] ent_118 --> attr_126 | 
+EDGE [edge_134] ent_118 --> attr_127 | 
+EDGE [edge_135] ent_118 --> attr_128 | 
+ENT [ent_136] ВРАЧ (DOCTOR)
+REL [rel_137] Является (профиль)
+EDGE [edge_138] ent_103 --> rel_137 | 1
+EDGE [edge_139] rel_137 --> ent_136 | 1
+EDGE [edge_146] ent_136 --> attr_140 | 
+EDGE [edge_147] ent_136 --> attr_141 | 
+EDGE [edge_148] ent_136 --> attr_142 | 
+EDGE [edge_149] ent_136 --> attr_143 | 
+EDGE [edge_150] ent_136 --> attr_144 | 
+EDGE [edge_151] ent_136 --> attr_145 | 
+ENT [ent_152] СОТРУДНИК ЛАБ. (LAB_TECHNICIAN)
+REL [rel_153] Является (профиль)
+EDGE [edge_154] ent_103 --> rel_153 | 1
+EDGE [edge_155] rel_153 --> ent_152 | 1
+EDGE [edge_160] ent_152 --> attr_156 | 
+EDGE [edge_161] ent_152 --> attr_157 | 
+EDGE [edge_162] ent_152 --> attr_158 | 
+EDGE [edge_163] ent_152 --> attr_159 | 
+REL [rel_164] Прикреплен к врачу
+EDGE [edge_165] ent_118 --> rel_164 | M
+EDGE [edge_166] rel_164 --> ent_136 | N
+EDGE [edge_168] rel_164 --> attr_167 | 
+REL [rel_169] Записывается на приём
+EDGE [edge_170] ent_118 --> rel_169 | M
+EDGE [edge_171] rel_169 --> ent_136 | N
+EDGE [edge_175] rel_169 --> attr_172 | 
+EDGE [edge_176] rel_169 --> attr_173 | 
+EDGE [edge_177] rel_169 --> attr_174 | 
+ENT [ent_178] СПРАВОЧНИК АНАЛИЗОВ (LAB_TEST_CATALOG)
+EDGE [edge_185] ent_178 --> attr_179 | 
+EDGE [edge_186] ent_178 --> attr_180 | 
+EDGE [edge_187] ent_178 --> attr_181 | 
+EDGE [edge_188] ent_178 --> attr_182 | 
+EDGE [edge_189] ent_178 --> attr_183 | 
+EDGE [edge_190] ent_178 --> attr_184 | 
+ENT [ent_191] РЕЗУЛЬТАТ АНАЛИЗА (LAB_RESULT)
+EDGE [edge_198] ent_191 --> attr_192 | 
+EDGE [edge_199] ent_191 --> attr_193 | 
+EDGE [edge_200] ent_191 --> attr_194 | 
+EDGE [edge_201] ent_191 --> attr_195 | 
+EDGE [edge_202] ent_191 --> attr_196 | 
+EDGE [edge_203] ent_191 --> attr_197 | 
+REL [rel_204] Сдаёт / Имеет
+EDGE [edge_205] ent_118 --> rel_204 | 1
+EDGE [edge_206] rel_204 --> ent_191 | N
+REL [rel_207] Определяет вид
+EDGE [edge_208] ent_178 --> rel_207 | 1
+EDGE [edge_209] rel_207 --> ent_191 | N
+REL [rel_210] Вносит в систему
+EDGE [edge_211] ent_152 --> rel_210 | 1
+EDGE [edge_212] rel_210 --> ent_191 | N
+ENT [ent_213] ТЕЛЕМЕТРИЯ IoT (IOT_LOG)
+EDGE [edge_220] ent_213 --> attr_214 | 
+EDGE [edge_221] ent_213 --> attr_215 | 
+EDGE [edge_222] ent_213 --> attr_216 | 
+EDGE [edge_223] ent_213 --> attr_217 | 
+EDGE [edge_224] ent_213 --> attr_218 | 
+EDGE [edge_225] ent_213 --> attr_219 | 
+REL [rel_226] Передает показания
+EDGE [edge_227] ent_118 --> rel_226 | 1
+EDGE [edge_228] rel_226 --> ent_213 | N
+ENT [ent_229] МЕД. НОРМЫ (THRESHOLDS)
+EDGE [edge_236] ent_229 --> attr_230 | 
+EDGE [edge_237] ent_229 --> attr_231 | 
+EDGE [edge_238] ent_229 --> attr_232 | 
+EDGE [edge_239] ent_229 --> attr_233 | 
+EDGE [edge_240] ent_229 --> attr_234 | 
+EDGE [edge_241] ent_229 --> attr_235 | 
+REL [rel_242] Назначена пациенту
+EDGE [edge_243] ent_118 --> rel_242 | 1
+EDGE [edge_244] rel_242 --> ent_229 | N
+REL [rel_245] Определяет пороги
+EDGE [edge_246] ent_136 --> rel_245 | 1
+EDGE [edge_247] rel_245 --> ent_229 | N
+ENT [ent_248] ОПОВЕЩЕНИЯ (ALERTS)
+EDGE [edge_255] ent_248 --> attr_249 | 
+EDGE [edge_256] ent_248 --> attr_250 | 
+EDGE [edge_257] ent_248 --> attr_251 | 
+EDGE [edge_258] ent_248 --> attr_252 | 
+EDGE [edge_259] ent_248 --> attr_253 | 
+EDGE [edge_260] ent_248 --> attr_254 | 
+REL [rel_261] Формирует тревогу
+EDGE [edge_262] ent_118 --> rel_261 | 1
+EDGE [edge_263] rel_261 --> ent_248 | N
+REL [rel_264] Реагирует / проверяет
+EDGE [edge_265] ent_136 --> rel_264 | 1
+EDGE [edge_266] rel_264 --> ent_248 | N
+EDGE [rel-users-patients] tbl-users --> tbl-patients | 1 : 0..1
+EDGE [rel-users-doctors] tbl-users --> tbl-doctors | 1 : 0..1
+EDGE [rel-users-labtech] tbl-users --> tbl-labtech | 1 : 0..1
+EDGE [rel-patients-pd] tbl-patients --> tbl-pd | 1 : 0..N
+EDGE [rel-doctors-pd] tbl-doctors --> tbl-pd | 1 : 0..N
+EDGE [rel-patients-app] tbl-patients --> tbl-appointments | 1 : 0..N
+EDGE [rel-doctors-app] tbl-doctors --> tbl-appointments | 1 : 0..N
+EDGE [rel-patients-iot] tbl-patients --> tbl-iot | 1 : 0..N
+EDGE [rel-patients-thr] tbl-patients --> tbl-thr | 1 : 0..N
+EDGE [rel-doctors-thr] tbl-doctors --> tbl-thr | 0..1 : 0..N
+EDGE [rel-patients-alerts] tbl-patients --> tbl-alerts | 1 : 0..N
+EDGE [rel-doctors-alerts] None --> None | 0..1 : 0..N
+EDGE [rel-patients-labresults] tbl-patients --> tbl-lab-results | 1 : 0..N
+EDGE [rel-catalog-labresults] tbl-catalog --> tbl-lab-results | 1 : 0..N
+EDGE [rel-labtech-labresults] tbl-labtech --> tbl-lab-results | 0..1 : 0..N
+EDGE [line-user] actor-user --> None | 
+EDGE [step1] None --> life-ui | 1. Запросить статистику здоровья
+EDGE [step2] life-ui --> life-ctrl | 2. Получить сводку(id)
+EDGE [step3] None --> None | 3. Запросить логи датчиков(id)
+EDGE [step4] None --> None | 4. Передать показатели (пульс, SpO2)
+EDGE [step6] None --> None | 6. Передать пороговые значения
+EDGE [step7] life-ctrl --> life-ctrl | 7. Сравнить данные с нормой
+EDGE [step8] life-ctrl --> life-ui | 8. Сформировать уведомление об аномалии
+EDGE [step10] None --> None | 10. Отобразить анализ и советы
+EDGE [step5] None --> None | 5. Запросить нормы здоровья(id)
+EDGE [step9] None --> None | 9. Передать отчет и графики
+EDGE [JReDrXMJdlKzrLo2ElB8-7] JReDrXMJdlKzrLo2ElB8-2 --> JReDrXMJdlKzrLo2ElB8-4 | 
+EDGE [JReDrXMJdlKzrLo2ElB8-8] JReDrXMJdlKzrLo2ElB8-3 --> JReDrXMJdlKzrLo2ElB8-4 | 
+EDGE [JReDrXMJdlKzrLo2ElB8-9] JReDrXMJdlKzrLo2ElB8-5 --> JReDrXMJdlKzrLo2ElB8-4 | 
+EDGE [JReDrXMJdlKzrLo2ElB8-13] JReDrXMJdlKzrLo2ElB8-4 --> JReDrXMJdlKzrLo2ElB8-10 | 
+EDGE [JReDrXMJdlKzrLo2ElB8-14] JReDrXMJdlKzrLo2ElB8-4 --> JReDrXMJdlKzrLo2ElB8-11 | 
+EDGE [JReDrXMJdlKzrLo2ElB8-15] JReDrXMJdlKzrLo2ElB8-4 --> JReDrXMJdlKzrLo2ElB8-12 | 
+EDGE [JReDrXMJdlKzrLo2ElB8-18] JReDrXMJdlKzrLo2ElB8-2 --> JReDrXMJdlKzrLo2ElB8-16 | 
+EDGE [JReDrXMJdlKzrLo2ElB8-19] JReDrXMJdlKzrLo2ElB8-67 --> JReDrXMJdlKzrLo2ElB8-16 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-20] JReDrXMJdlKzrLo2ElB8-17 --> JReDrXMJdlKzrLo2ElB8-16 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-27] JReDrXMJdlKzrLo2ElB8-3 --> None | 
+EDGE [JReDrXMJdlKzrLo2ElB8-28] JReDrXMJdlKzrLo2ElB8-3 --> JReDrXMJdlKzrLo2ElB8-65 | 
+EDGE [JReDrXMJdlKzrLo2ElB8-29] JReDrXMJdlKzrLo2ElB8-3 --> JReDrXMJdlKzrLo2ElB8-69 | 
+EDGE [JReDrXMJdlKzrLo2ElB8-30] JReDrXMJdlKzrLo2ElB8-3 --> JReDrXMJdlKzrLo2ElB8-24 | 
+EDGE [JReDrXMJdlKzrLo2ElB8-31] JReDrXMJdlKzrLo2ElB8-25 --> JReDrXMJdlKzrLo2ElB8-24 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-32] JReDrXMJdlKzrLo2ElB8-26 --> JReDrXMJdlKzrLo2ElB8-24 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-45] JReDrXMJdlKzrLo2ElB8-5 --> JReDrXMJdlKzrLo2ElB8-33 | 
+EDGE [JReDrXMJdlKzrLo2ElB8-46] JReDrXMJdlKzrLo2ElB8-5 --> JReDrXMJdlKzrLo2ElB8-34 | 
+EDGE [JReDrXMJdlKzrLo2ElB8-47] JReDrXMJdlKzrLo2ElB8-5 --> JReDrXMJdlKzrLo2ElB8-35 | 
+EDGE [JReDrXMJdlKzrLo2ElB8-48] JReDrXMJdlKzrLo2ElB8-5 --> JReDrXMJdlKzrLo2ElB8-36 | 
+EDGE [JReDrXMJdlKzrLo2ElB8-49] JReDrXMJdlKzrLo2ElB8-5 --> JReDrXMJdlKzrLo2ElB8-37 | 
+EDGE [JReDrXMJdlKzrLo2ElB8-50] JReDrXMJdlKzrLo2ElB8-38 --> JReDrXMJdlKzrLo2ElB8-35 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-51] JReDrXMJdlKzrLo2ElB8-39 --> JReDrXMJdlKzrLo2ElB8-35 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-52] JReDrXMJdlKzrLo2ElB8-40 --> JReDrXMJdlKzrLo2ElB8-36 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-53] JReDrXMJdlKzrLo2ElB8-41 --> JReDrXMJdlKzrLo2ElB8-36 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-54] JReDrXMJdlKzrLo2ElB8-42 --> JReDrXMJdlKzrLo2ElB8-36 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-55] JReDrXMJdlKzrLo2ElB8-43 --> JReDrXMJdlKzrLo2ElB8-37 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-56] JReDrXMJdlKzrLo2ElB8-44 --> JReDrXMJdlKzrLo2ElB8-37 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-60] JReDrXMJdlKzrLo2ElB8-6 --> JReDrXMJdlKzrLo2ElB8-78 | 
+EDGE [JReDrXMJdlKzrLo2ElB8-61] JReDrXMJdlKzrLo2ElB8-58 --> JReDrXMJdlKzrLo2ElB8-78 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-63] JReDrXMJdlKzrLo2ElB8-62 --> JReDrXMJdlKzrLo2ElB8-16 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-75] JReDrXMJdlKzrLo2ElB8-70 --> JReDrXMJdlKzrLo2ElB8-35 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-77] JReDrXMJdlKzrLo2ElB8-76 --> JReDrXMJdlKzrLo2ElB8-35 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-81] JReDrXMJdlKzrLo2ElB8-79 --> JReDrXMJdlKzrLo2ElB8-78 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-82] JReDrXMJdlKzrLo2ElB8-57 --> JReDrXMJdlKzrLo2ElB8-78 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-83] JReDrXMJdlKzrLo2ElB8-59 --> JReDrXMJdlKzrLo2ElB8-78 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-84] JReDrXMJdlKzrLo2ElB8-80 --> JReDrXMJdlKzrLo2ElB8-78 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-85] JReDrXMJdlKzrLo2ElB8-22 --> JReDrXMJdlKzrLo2ElB8-65 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-86] JReDrXMJdlKzrLo2ElB8-23 --> JReDrXMJdlKzrLo2ElB8-65 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-87] JReDrXMJdlKzrLo2ElB8-74 --> JReDrXMJdlKzrLo2ElB8-65 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-88] JReDrXMJdlKzrLo2ElB8-71 --> JReDrXMJdlKzrLo2ElB8-69 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-89] JReDrXMJdlKzrLo2ElB8-21 --> JReDrXMJdlKzrLo2ElB8-69 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-90] JReDrXMJdlKzrLo2ElB8-73 --> JReDrXMJdlKzrLo2ElB8-69 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-91] JReDrXMJdlKzrLo2ElB8-72 --> JReDrXMJdlKzrLo2ElB8-69 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-92] JReDrXMJdlKzrLo2ElB8-68 --> JReDrXMJdlKzrLo2ElB8-16 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-93] JReDrXMJdlKzrLo2ElB8-66 --> JReDrXMJdlKzrLo2ElB8-16 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-94] JReDrXMJdlKzrLo2ElB8-64 --> JReDrXMJdlKzrLo2ElB8-16 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-95] JReDrXMJdlKzrLo2ElB8-6 --> JReDrXMJdlKzrLo2ElB8-4 | 
+EDGE [JReDrXMJdlKzrLo2ElB8-97] JReDrXMJdlKzrLo2ElB8-96 --> JReDrXMJdlKzrLo2ElB8-78 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-98] JReDrXMJdlKzrLo2ElB8-96 --> JReDrXMJdlKzrLo2ElB8-58 | include
+EDGE [JReDrXMJdlKzrLo2ElB8-99] JReDrXMJdlKzrLo2ElB8-57 --> JReDrXMJdlKzrLo2ElB8-96 | include
+EDGE [JReDrXMJdlKzrLo2ElB8-101] JReDrXMJdlKzrLo2ElB8-100 --> JReDrXMJdlKzrLo2ElB8-37 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-102] JReDrXMJdlKzrLo2ElB8-96 --> JReDrXMJdlKzrLo2ElB8-100 | include
+EDGE [line-user] actor-user --> None | 
+EDGE [step1] None --> life-ui | 1. Запросить статистику здоровья
+EDGE [step2] life-ui --> life-ctrl | 2. Получить сводку(id)
+EDGE [step3] None --> None | 3. Запросить логи датчиков(id)
+EDGE [step4] None --> None | 4. Передать показатели (пульс, SpO2)
+EDGE [step6] None --> None | 6. Передать пороговые значения
+EDGE [step7] life-ctrl --> life-ctrl | 7. Сравнить данные с нормой
+EDGE [step8] life-ctrl --> life-ui | 8. Сформировать уведомление об аномалии
+EDGE [step10] None --> None | 10. Отобразить анализ и советы
+EDGE [step5] None --> None | 5. Запросить нормы здоровья(id)
+EDGE [step9] None --> None | 9. Передать отчет и графики
+EDGE [JReDrXMJdlKzrLo2ElB8-7] JReDrXMJdlKzrLo2ElB8-2 --> JReDrXMJdlKzrLo2ElB8-4 | 
+EDGE [JReDrXMJdlKzrLo2ElB8-8] JReDrXMJdlKzrLo2ElB8-3 --> JReDrXMJdlKzrLo2ElB8-4 | 
+EDGE [JReDrXMJdlKzrLo2ElB8-9] JReDrXMJdlKzrLo2ElB8-5 --> JReDrXMJdlKzrLo2ElB8-4 | 
+EDGE [JReDrXMJdlKzrLo2ElB8-13] JReDrXMJdlKzrLo2ElB8-4 --> JReDrXMJdlKzrLo2ElB8-10 | 
+EDGE [JReDrXMJdlKzrLo2ElB8-14] JReDrXMJdlKzrLo2ElB8-4 --> JReDrXMJdlKzrLo2ElB8-11 | 
+EDGE [JReDrXMJdlKzrLo2ElB8-15] JReDrXMJdlKzrLo2ElB8-4 --> JReDrXMJdlKzrLo2ElB8-12 | 
+EDGE [JReDrXMJdlKzrLo2ElB8-18] JReDrXMJdlKzrLo2ElB8-2 --> JReDrXMJdlKzrLo2ElB8-16 | 
+EDGE [JReDrXMJdlKzrLo2ElB8-19] JReDrXMJdlKzrLo2ElB8-67 --> JReDrXMJdlKzrLo2ElB8-16 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-20] JReDrXMJdlKzrLo2ElB8-17 --> JReDrXMJdlKzrLo2ElB8-16 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-27] JReDrXMJdlKzrLo2ElB8-3 --> None | 
+EDGE [JReDrXMJdlKzrLo2ElB8-28] JReDrXMJdlKzrLo2ElB8-3 --> JReDrXMJdlKzrLo2ElB8-65 | 
+EDGE [JReDrXMJdlKzrLo2ElB8-29] JReDrXMJdlKzrLo2ElB8-3 --> JReDrXMJdlKzrLo2ElB8-69 | 
+EDGE [JReDrXMJdlKzrLo2ElB8-30] JReDrXMJdlKzrLo2ElB8-3 --> JReDrXMJdlKzrLo2ElB8-24 | 
+EDGE [JReDrXMJdlKzrLo2ElB8-31] JReDrXMJdlKzrLo2ElB8-25 --> JReDrXMJdlKzrLo2ElB8-24 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-32] JReDrXMJdlKzrLo2ElB8-26 --> JReDrXMJdlKzrLo2ElB8-24 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-45] JReDrXMJdlKzrLo2ElB8-5 --> JReDrXMJdlKzrLo2ElB8-33 | 
+EDGE [JReDrXMJdlKzrLo2ElB8-46] JReDrXMJdlKzrLo2ElB8-5 --> JReDrXMJdlKzrLo2ElB8-34 | 
+EDGE [JReDrXMJdlKzrLo2ElB8-47] JReDrXMJdlKzrLo2ElB8-5 --> JReDrXMJdlKzrLo2ElB8-35 | 
+EDGE [JReDrXMJdlKzrLo2ElB8-48] JReDrXMJdlKzrLo2ElB8-5 --> JReDrXMJdlKzrLo2ElB8-36 | 
+EDGE [JReDrXMJdlKzrLo2ElB8-49] JReDrXMJdlKzrLo2ElB8-5 --> JReDrXMJdlKzrLo2ElB8-37 | 
+EDGE [JReDrXMJdlKzrLo2ElB8-50] JReDrXMJdlKzrLo2ElB8-38 --> JReDrXMJdlKzrLo2ElB8-35 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-51] JReDrXMJdlKzrLo2ElB8-39 --> JReDrXMJdlKzrLo2ElB8-35 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-52] JReDrXMJdlKzrLo2ElB8-40 --> JReDrXMJdlKzrLo2ElB8-36 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-53] JReDrXMJdlKzrLo2ElB8-41 --> JReDrXMJdlKzrLo2ElB8-36 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-54] JReDrXMJdlKzrLo2ElB8-42 --> JReDrXMJdlKzrLo2ElB8-36 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-55] JReDrXMJdlKzrLo2ElB8-43 --> JReDrXMJdlKzrLo2ElB8-37 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-56] JReDrXMJdlKzrLo2ElB8-44 --> JReDrXMJdlKzrLo2ElB8-37 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-60] JReDrXMJdlKzrLo2ElB8-6 --> JReDrXMJdlKzrLo2ElB8-78 | 
+EDGE [JReDrXMJdlKzrLo2ElB8-61] JReDrXMJdlKzrLo2ElB8-58 --> JReDrXMJdlKzrLo2ElB8-78 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-63] JReDrXMJdlKzrLo2ElB8-62 --> JReDrXMJdlKzrLo2ElB8-16 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-75] JReDrXMJdlKzrLo2ElB8-70 --> JReDrXMJdlKzrLo2ElB8-35 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-77] JReDrXMJdlKzrLo2ElB8-76 --> JReDrXMJdlKzrLo2ElB8-35 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-81] JReDrXMJdlKzrLo2ElB8-79 --> JReDrXMJdlKzrLo2ElB8-78 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-82] JReDrXMJdlKzrLo2ElB8-57 --> JReDrXMJdlKzrLo2ElB8-78 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-83] JReDrXMJdlKzrLo2ElB8-59 --> JReDrXMJdlKzrLo2ElB8-78 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-84] JReDrXMJdlKzrLo2ElB8-80 --> JReDrXMJdlKzrLo2ElB8-78 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-85] JReDrXMJdlKzrLo2ElB8-22 --> JReDrXMJdlKzrLo2ElB8-65 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-86] JReDrXMJdlKzrLo2ElB8-23 --> JReDrXMJdlKzrLo2ElB8-65 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-87] JReDrXMJdlKzrLo2ElB8-74 --> JReDrXMJdlKzrLo2ElB8-65 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-88] JReDrXMJdlKzrLo2ElB8-71 --> JReDrXMJdlKzrLo2ElB8-69 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-89] JReDrXMJdlKzrLo2ElB8-21 --> JReDrXMJdlKzrLo2ElB8-69 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-90] JReDrXMJdlKzrLo2ElB8-73 --> JReDrXMJdlKzrLo2ElB8-69 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-91] JReDrXMJdlKzrLo2ElB8-72 --> JReDrXMJdlKzrLo2ElB8-69 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-92] JReDrXMJdlKzrLo2ElB8-68 --> JReDrXMJdlKzrLo2ElB8-16 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-93] JReDrXMJdlKzrLo2ElB8-66 --> JReDrXMJdlKzrLo2ElB8-16 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-94] JReDrXMJdlKzrLo2ElB8-64 --> JReDrXMJdlKzrLo2ElB8-16 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-95] JReDrXMJdlKzrLo2ElB8-6 --> JReDrXMJdlKzrLo2ElB8-4 | 
+EDGE [JReDrXMJdlKzrLo2ElB8-97] JReDrXMJdlKzrLo2ElB8-96 --> JReDrXMJdlKzrLo2ElB8-78 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-98] JReDrXMJdlKzrLo2ElB8-96 --> JReDrXMJdlKzrLo2ElB8-58 | include
+EDGE [JReDrXMJdlKzrLo2ElB8-99] JReDrXMJdlKzrLo2ElB8-57 --> JReDrXMJdlKzrLo2ElB8-96 | include
+EDGE [JReDrXMJdlKzrLo2ElB8-101] JReDrXMJdlKzrLo2ElB8-100 --> JReDrXMJdlKzrLo2ElB8-37 | extend
+EDGE [JReDrXMJdlKzrLo2ElB8-102] JReDrXMJdlKzrLo2ElB8-96 --> JReDrXMJdlKzrLo2ElB8-100 | include

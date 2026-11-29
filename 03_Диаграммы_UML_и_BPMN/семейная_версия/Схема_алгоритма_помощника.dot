@@ -1,0 +1,26 @@
+digraph A {
+ graph [rankdir=TB, fontname="Liberation Serif", dpi=200, nodesep=0.35, ranksep=0.32, pad=0.2];
+ node [fontname="Liberation Serif", fontsize=14, shape=box, style=rounded, width=3.6];
+ edge [fontname="Liberation Serif", fontsize=12, arrowsize=0.8];
+ start [shape=circle, style=filled, fillcolor=black, label="", width=0.25];
+ a1 [label="Запуск assistant_tick() по расписанию\n(раз в 10 минут) или по кнопке «Проверить сейчас»"];
+ a2 [label="Выбрать члена семьи и включенные правила\nиз таблицы assistant_rules"];
+ a3 [label="Выполнить SQL-запрос правила по показателям\nза окно анализа (vital_signs, iot_logs,\nmedication_intakes, v_medicine_stock)"];
+ d1 [shape=diamond, style="", label="Порог\nпревышен?", width=1.6, height=0.9];
+ a4 [label="Рассчитать тренд и прогноз\n(regr_slope, regr_intercept)"];
+ d2 [shape=diamond, style="", label="Есть открытый\nвывод по правилу?", width=2.2, height=1.0];
+ a5 [label="Сохранить вывод с советом в assistant_insights\n(add_insight), pg_notify('medmon_events')"];
+ a6 [label="Обновить существующий вывод (без дубля)"];
+ m1 [shape=diamond, style="", label="", width=0.4, height=0.4];
+ d3 [shape=diamond, style="", label="Есть еще\nправила/члены семьи?", width=2.4, height=1.0];
+ a7 [label="Вернуть число новых выводов"];
+ a8 [label="Сервер получает pg_notify и доставляет по SSE\nглаве семьи: панель «Семья» и уведомление"];
+ stop [shape=doublecircle, style=filled, fillcolor=black, label="", width=0.2];
+ start -> a1 -> a2 -> a3 -> d1;
+ d1 -> a4 [label=" да"]; d1 -> m1 [label=" нет"];
+ a4 -> d2; d2 -> a5 [label=" нет"]; d2 -> a6 [label=" да"];
+ a5 -> m1; a6 -> m1; m1 -> d3;
+ d3 -> a2 [label=" да", constraint=false];
+ d3 -> a7 [label=" нет"]; a7 -> a8 -> stop;
+ {rank=same; a5; a6}
+}

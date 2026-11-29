@@ -1,0 +1,178 @@
+Elem 000 [P]: Министерство образования Республики Беларусь
+Elem 001 [P empty]
+Elem 002 [P]: Учреждение образования
+Elem 003 [P]: БелорусскиЙ государственный университет
+Elem 004 [P]: информатики и радиоэлектроники
+Elem 005 [P empty]
+Elem 006 [P]: Факультет	информационных технологий и управления
+Elem 007 [P empty]
+Elem 008 [P]: Кафедра	информационных технологий автоматизированных систем
+Elem 009 [P empty]
+Elem 010 [P empty]
+Elem 011 [P empty]
+Elem 012 [P empty]
+Elem 013 [P empty]
+Elem 014 [P empty]
+Elem 015 [P empty]
+Elem 016 [P]: Пояснительная записка
+Elem 017 [P]: к курсовой работе
+Elem 018 [P]: по дисциплине «Системы управления базами данных»
+Elem 019 [P]: на тему
+Elem 020 [P empty]
+Elem 021 [P]: Программный модуль …
+Elem 022 [P empty]
+Elem 023 [P empty]
+Elem 024 [P empty]
+Elem 025 [P empty]
+Elem 026 [P empty]
+Elem 027 [P empty]
+Elem 028 [P empty]
+Elem 029 [P empty]
+Elem 030 [TBL 2x3]: first cell='Студент гр. 420601'
+Elem 031 [P empty]
+Elem 032 [P empty]
+Elem 033 [P empty]
+Elem 034 [P empty]
+Elem 035 [P empty]
+Elem 036 [P empty]
+Elem 037 [P]: Минск 2026
+Elem 038 [TBL 52x19]: first cell='БЕЛОРУССКИЙ ГОСУДАРСТВЕННЫЙ УНИВЕРСИТЕТ 
+ИНФОРМАТИ'
+Elem 039 [P empty]
+Elem 040 [P empty]
+Elem 041 [P empty]
+Elem 042 [P empty]
+Elem 043 [P empty]
+Elem 044 [P empty]
+Elem 045 [P empty]
+Elem 046 [P empty]
+Elem 047 [P empty]
+Elem 048 [P empty]
+Elem 049 [sdt]
+Elem 050 [P empty]
+Elem 051 [P]: ВВЕДЕНИЕ
+Elem 052 [P empty]
+Elem 053 [P]: Текст… (Связь с проекта с дисциплиной СУБД,  на 1 стр.)
+Elem 054 [P]: 1 ОБЗОР ИССЛЕДУЕМОЙ ОБЛАСТИ
+Elem 055 [P empty]
+Elem 056 [P]: 1.1 Описание предметной области
+Elem 057 [P empty]
+Elem 058 [P]: История, Описание технологий без использования автоматизации. (~4стр.)
+Elem 059 [P empty]
+Elem 060 [P empty]
+Elem 061 [P]: 1.2 Анализ систем-аналогов
+Elem 062 [P empty]
+Elem 063 [P]: 2-3 приложения аналогичных по функционалу, сравнение достоинств и недо
+Elem 064 [P empty]
+Elem 065 [P]: 1.2.1 Мобильное приложение «Lifesum» – это счетчик калорий, обладающий
+Elem 066 [P]: При входе пользователь должен авторизоваться, если у него есть аккаунт
+Elem 067 [P empty]
+Elem 068 [P empty]
+Elem 069 [P empty]
+Elem 070 [P]: Рисунок 1.1 – Расчет количества калорий
+Elem 071 [P]: Сравнение всех рассмотренных аналогов представлено в таблице 1.1.
+Elem 072 [P empty]
+Elem 073 [P]: Таблица 1.1 – Сравнительный анализ рассмотренных систем-аналогов
+Elem 074 [TBL 3x5]: first cell='Критерий'
+Elem 075 [P empty]
+Elem 076 [P]: 1.3 Постановка задачи
+Elem 077 [P empty]
+Elem 078 [P]: Требования к разрабатываемой программе: функционал, аппаратная, програ
+Elem 079 [P empty]
+Elem 080 [P empty]
+Elem 081 [P]: 2 ПРОЕКТИРОВАНИЕ СТРУКТУРЫ название темы
+Elem 082 [P empty]
+Elem 083 [P]: 2.1 Проектирование базы данных
+Elem 084 [P empty]
+Elem 085 [P]: Описание сущностей атрибутов доменов нормализация. (~5стр.)
+Elem 086 [P]: Наличие графического материала: логическая схема, ER диаграмма в нотац
+Elem 087 [P empty]
+Elem 088 [P]: 2.2 Проектирование приложения
+Elem 089 [P empty]
+Elem 090 [P]: Описание диаграмм, описание архитектуры приложения. (~6стр.)
+Elem 091 [P]: Наличие графического материала: диаграмма классов, диаграмма вариантов
+Elem 092 [P empty]
+Elem 093 [P empty]
+Elem 094 [P empty]
+Elem 095 [P empty]
+Elem 096 [P]: 3 РАЗРАБОТКА «название темы»
+Elem 097 [P empty]
+Elem 098 [P]: 3.1 Выбор и обоснование средств реализации
+Elem 099 [P empty]
+Elem 100 [P]: Описание конкурентных решений (СУБД, ЯП) выбор и обоснование (~5стр.)
+Elem 101 [P empty]
+Elem 102 [P]: 3.2 Реализация базы данных
+Elem 103 [P empty]
+Elem 104 [P]: Описание схемы (таблицы поля типы данных диапазон допустимых значений)
+Elem 105 [P]: Наличие графического материала:	физическая схема БД
+Elem 106 [P empty]
+Elem 107 [P]: 3.3 Применение интеллектуальных инструментов в инженерном проектирован
+Elem 108 [P empty]
+Elem 109 [P]: Промпт-инжиниринг, проверка фактов и источников, анализ уязвимостей, о
+Elem 110 [P empty]
+Elem 111 [P]: 3.4 Программная реализация приложения
+Elem 112 [P empty]
+Elem 113 [P]: Программный код основных функций приложений (как реализованы операции 
+Elem 114 [P empty]
+Elem 115 [P empty]
+Elem 116 [P]: 4 РУКОВОДСТВО ПОЛЬЗОВАТЕЛЯ И КОНТРОЛЬНЫЕ ПРИМЕРЫ
+Elem 117 [P empty]
+Elem 118 [P]: Описание действий пользователя и администратора с пояснениями и картин
+Elem 119 [P]: …
+Elem 120 [P]: При загрузке приложения пользователю будет предложено определить свой 
+Elem 121 [P]: Страница выбора статуса показан на рисунке 4.1.
+Elem 122 [P empty]
+Elem 123 [P empty]
+Elem 124 [P empty]
+Elem 125 [P]: Рисунок 4.1 – Страница выбора статуса пользователя
+Elem 126 [P empty]
+Elem 127 [P empty]
+Elem 128 [P empty]
+Elem 129 [P empty]
+Elem 130 [P empty]
+Elem 131 [P]: ЗАКЛЮЧЕНИЕ
+Elem 132 [P empty]
+Elem 133 [P]: В результате выполнения …
+Elem 134 [P]: Курсовая работа выполнена и оформлена в соответствии с действующими ст
+Elem 135 [P empty]
+Elem 136 [P empty]
+Elem 137 [P empty]
+Elem 138 [P empty]
+Elem 139 [P empty]
+Elem 140 [P empty]
+Elem 141 [P]: СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ
+Elem 142 [P empty]
+Elem 143 [P]: [13] СТП 01–2024. Стандарт предприятия. Дипломные проекты (работы). Об
+Elem 144 [P empty]
+Elem 145 [P]: 10 источников + без wiki
+Elem 146 [P empty]
+Elem 147 [P]: ПРИЛОЖЕНИЕ А
+(обязательное)
+Листинг основных функций программного моду
+Elem 148 [P empty]
+Elem 149 [P]: @Transactional
+Elem 150 [P]: @Override
+Elem 151 [P]: public UserDto createUser (UserDto userDto) {
+Elem 152 [P]: existUserByEmail(userDto.getEmail(), userDto.getId());
+Elem 153 [P]: existUserByPhone(userDto.getPhone(), userDto.getId());
+Elem 154 [P]: User user = userMapping.toEntity(userDto);
+Elem 155 [P]: return userMapping.toDto(userRepository.save(user));
+Elem 156 [P]: }
+Elem 157 [P empty]
+Elem 158 [P]: Полный код основных функций приложения, без описания (~2-10стр.)
+Elem 159 [P empty]
+Elem 160 [P]: 1 лист A3 графического материала на выбор:
+Elem 161 [P empty]
+Elem 162 [P]: логическая схема,
+Elem 163 [P]: ER диаграмма в нотации Питера Чена, диаграмма классов,
+Elem 164 [P]: диаграмма вариантов использования,
+Elem 165 [P]: схема алгоритма,
+Elem 166 [P]: физическая схема БД
+Elem 167 [P empty]
+Elem 168 [P empty]
+Elem 169 [P empty]
+Elem 170 [P empty]
+Elem 171 [P empty]
+Elem 172 [TBL 18x3]: first cell='Программная реализация приложения:'
+Elem 173 [P empty]
+Elem 174 [sectPr]
