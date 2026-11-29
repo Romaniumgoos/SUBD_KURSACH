@@ -69,8 +69,9 @@ func (s *Server) Family(w http.ResponseWriter, r *http.Request) {
 		       COALESCE((SELECT string_agg(c.icd10_code, ', ' ORDER BY c.icd10_code) FROM patient_conditions c
 		                  WHERE c.patient_id = f.patient_id), '')
 		  FROM family_summary() f JOIN patients p ON p.id = f.patient_id JOIN v_member_status m ON m.patient_id = f.patient_id
-		 WHERE $1 = 0 OR EXISTS (SELECT 1 FROM patient_doctor pd WHERE pd.patient_id = f.patient_id AND pd.doctor_id = $1)
-		 ORDER BY f.risk_score DESC, p.birth_date`, doctor)
+		 WHERE ($1 = 0 AND p.family_id = $2)
+		    OR ($1 <> 0 AND EXISTS (SELECT 1 FROM patient_doctor pd WHERE pd.patient_id = f.patient_id AND pd.doctor_id = $1))
+		 ORDER BY f.risk_score DESC, p.birth_date`, doctor, c.FamilyID)
 	if err != nil {
 		dbError(w, err)
 		return

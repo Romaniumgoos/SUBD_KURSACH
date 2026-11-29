@@ -23,17 +23,18 @@ var userSort = map[string]string{"username": "u.username", "role": "u.role", "cr
 
 // ListUsers — учетные записи с поиском, фильтром по роли, статусом ожидания и сортировкой.
 func (s *Server) ListUsers(w http.ResponseWriter, r *http.Request) {
-	q := r.URL.Query()
+	q, c := r.URL.Query(), claimsOf(r)
 	rows, err := s.DB.QueryContext(r.Context(), `
 		SELECT u.id, u.username, COALESCE(p.last_name || ' ' || p.first_name || ' (' || p.relation || ')',
 		       d.last_name || ' ' || d.first_name || ' (семейный врач)', 'Глава семьи') AS full_name,
 		       u.email, COALESCE(u.phone, ''), u.role::text, u.is_active, u.is_approved, u.invite_pending, u.created_at
 		  FROM users u
 		  LEFT JOIN patients p ON p.user_id = u.id LEFT JOIN doctors d ON d.user_id = u.id
-		 WHERE ($1 = '' OR u.role::text = $1)
+		 WHERE u.family_id = $4
+		   AND ($1 = '' OR u.role::text = $1)
 		   AND ($3 <> 'pending' OR NOT u.is_approved)
 		   AND (u.username ILIKE '%' || $2 || '%' OR u.email ILIKE '%' || $2 || '%')
-		 ORDER BY u.is_approved ASC, `+orderBy(r, userSort, "created"), q.Get("role"), q.Get("q"), q.Get("status"))
+		 ORDER BY u.is_approved ASC, `+orderBy(r, userSort, "created"), q.Get("role"), q.Get("q"), q.Get("status"), c.FamilyID)
 	if err != nil {
 		dbError(w, err)
 		return
@@ -84,17 +85,18 @@ func (s *Server) CreateDoctor(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer tx.Rollback()
+	c := claimsOf(r)
 	var id, doctor int
-	err = tx.QueryRow(`INSERT INTO users(username, password_hash, email, phone, role, invite_pending)
-		VALUES ($1, crypt($2, gen_salt('bf', 10)), $3, NULLIF($4, ''), 'DOCTOR', $5) RETURNING id`,
-		q.Username, q.Password, q.Email, q.Phone, invite).Scan(&id)
+	err = tx.QueryRow(`INSERT INTO users(username, password_hash, email, phone, role, invite_pending, family_id)
+		VALUES ($1, crypt($2, gen_salt('bf', 10)), $3, NULLIF($4, ''), 'DOCTOR', $5, $6) RETURNING id`,
+		q.Username, q.Password, q.Email, q.Phone, invite, c.FamilyID).Scan(&id)
 	if err == nil {
 		err = tx.QueryRow(`INSERT INTO doctors(user_id, first_name, last_name, specialization, workplace, license_number)
 			VALUES ($1, btrim($2), btrim($3), btrim($4), btrim($5), btrim($6)) RETURNING id`,
 			id, q.FirstName, q.LastName, q.Specialization, q.Workplace, q.License).Scan(&doctor)
 	}
 	if err == nil && q.GrantAll {
-		_, err = tx.Exec(`INSERT INTO patient_doctor(patient_id, doctor_id) SELECT id, $1 FROM patients`, doctor)
+		_, err = tx.Exec(`INSERT INTO patient_doctor(patient_id, doctor_id) SELECT id, $1 FROM patients WHERE family_id = $2`, doctor, c.FamilyID)
 	}
 	if err == nil {
 		err = tx.Commit()
@@ -120,14 +122,14 @@ func (s *Server) SetUserActive(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "некорректный запрос")
 		return
 	}
-	id := pathID(r, "id")
-	if id == claimsOf(r).UserID {
+	id, c := pathID(r, "id"), claimsOf(r)
+	if id == c.UserID {
 		writeError(w, http.StatusBadRequest, "нельзя заблокировать собственную учетную запись")
 		return
 	}
 	// разблокировка также снимает временную блокировку после подбора пароля
 	if _, err := s.DB.ExecContext(r.Context(), `UPDATE users SET is_active = $2,
-		       failed_logins = 0, locked_until = NULL WHERE id = $1`, id, q.Active); err != nil {
+		       failed_logins = 0, locked_until = NULL WHERE id = $1 AND family_id = $3`, id, q.Active, c.FamilyID); err != nil {
 		dbError(w, err)
 		return
 	}
@@ -140,12 +142,12 @@ func (s *Server) SetUserActive(w http.ResponseWriter, r *http.Request) {
 
 // ApproveUser — подтверждение заявки самостоятельно зарегистрированного члена семьи.
 func (s *Server) ApproveUser(w http.ResponseWriter, r *http.Request) {
-	id := pathID(r, "id")
+	id, c := pathID(r, "id"), claimsOf(r)
 	var email, username string
 	err := s.DB.QueryRowContext(r.Context(), `
 		UPDATE users SET is_approved = TRUE, is_active = TRUE
-		 WHERE id = $1 AND NOT is_approved
-		 RETURNING email, username`, id).Scan(&email, &username)
+		 WHERE id = $1 AND family_id = $2 AND NOT is_approved
+		 RETURNING email, username`, id, c.FamilyID).Scan(&email, &username)
 	if err != nil {
 		writeError(w, http.StatusNotFound, "заявка не найдена или уже подтверждена")
 		return
@@ -163,13 +165,13 @@ func (s *Server) SetUserRole(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "допустимы роли ADMIN или PATIENT")
 		return
 	}
-	id := pathID(r, "id")
-	if id == claimsOf(r).UserID {
+	id, c := pathID(r, "id"), claimsOf(r)
+	if id == c.UserID {
 		writeError(w, http.StatusBadRequest, "нельзя изменить собственную роль")
 		return
 	}
 	var curRole string
-	if err := s.DB.QueryRowContext(r.Context(), `SELECT role::text FROM users WHERE id = $1`, id).Scan(&curRole); err != nil {
+	if err := s.DB.QueryRowContext(r.Context(), `SELECT role::text FROM users WHERE id = $1 AND family_id = $2`, id, c.FamilyID).Scan(&curRole); err != nil {
 		writeError(w, http.StatusNotFound, "пользователь не найден")
 		return
 	}
@@ -192,8 +194,8 @@ func (s *Server) ListAudit(w http.ResponseWriter, r *http.Request) {
 		SELECT a.id, a.created_at, COALESCE(u.username, '—'), a.action, a.entity,
 		       COALESCE(a.entity_id, 0), COALESCE(a.details, ''), COALESCE(a.ip_address, '')
 		  FROM audit_log a LEFT JOIN users u ON u.id = a.user_id
-		 WHERE ($1 = '' OR a.action = $1)
-		 ORDER BY a.created_at DESC LIMIT 200`, r.URL.Query().Get("action"))
+		 WHERE u.family_id = $2 AND ($1 = '' OR a.action = $1)
+		 ORDER BY a.created_at DESC LIMIT 200`, r.URL.Query().Get("action"), claimsOf(r).FamilyID)
 	if err != nil {
 		dbError(w, err)
 		return

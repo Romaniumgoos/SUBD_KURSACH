@@ -11,10 +11,11 @@ export function Users() {
   const [stFilter, setStFilter] = useState("");
   const [adding, setAdding] = useState(false);
   const [myId, setMyId] = useState(0);
+  const [fam, setFam] = useState({ name: "", code: "" });
   const { sort, toggle, qs } = useSort("created", "desc");
   const toast = useToast();
   const load = () => api(`/users?q=${encodeURIComponent(q)}&role=${role}&status=${stFilter}&${qs}`).then(setList).catch(e => toast(e.message, true));
-  useEffect(() => { api("/auth/me").then(m => setMyId(m.user?.sub || 0)).catch(() => {}); }, []);
+  useEffect(() => { api("/auth/me").then(m => { setMyId(m.user?.sub || 0); setFam({ name: m.familyName || "", code: m.familyCode || "" }); }).catch(() => {}); }, []);
   useEffect(() => { load(); }, [q, role, stFilter, qs]);
   const setActive = async (u: any) => {
     try { await api(`/users/${u.id}/active`, { method: "PATCH", body: { active: !u.isActive } }); toast(u.isActive ? t("Учетная запись заблокирована") : t("Учетная запись разблокирована")); load(); }
@@ -45,21 +46,29 @@ export function Users() {
       <select value={stFilter} onChange={e => setStFilter(e.target.value)}><option value="">{t("Все статусы")}</option>
         <option value="pending">{t("Ожидают одобрения")}</option></select>
       <button className="btn small primary" onClick={() => setAdding(true)}>{t("+ Пригласить врача")}</button></>}>
+      {fam.code && <div className="ok-box" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 12 }}>
+        <span>{t("Семья «{0}» · Код семьи для регистрации родных и врача:", fam.name || "—")} <b>{fam.code}</b></span>
+        <button className="btn small" onClick={() => { navigator.clipboard?.writeText(fam.code); toast(t("Код семьи скопирован")); }}>{t("Копировать")}</button>
+      </div>}
       <DataTable sort={sort} onSort={toggle} rows={list} cols={[
         { key: "u", title: t("Логин"), sort: "username", render: u => <><b>{u.username}</b><div className="muted small">{u.email}</div></> },
         { key: "n", title: t("Кто это"), sort: "name", render: u => u.fullName },
         { key: "r", title: t("Роль"), sort: "role", render: u => <Badge value={u.role} /> },
         { key: "c", title: t("Создан"), sort: "created", render: u => fmtDate(u.createdAt) },
-        { key: "s", title: t("Состояние"), render: u => !u.isApproved ? <span className="badge b-medium">{t("Ожидает одобрения")}</span>
-          : u.invitePending ? <span className="badge b-new">{t("Ожидает активации")}</span>
-          : u.isActive ? <span className="ok">{t("активен")}</span> : <span className="abn">{t("заблокирован")}</span> },
-        { key: "a", title: "", render: u => u.id !== myId && <div className="row gap" style={{ flexWrap: "wrap" }}>
-          {!u.isApproved ? <button className="btn small primary" onClick={() => approve(u)}>{t("Одобрить")}</button> : <>
-            {u.role !== "DOCTOR" && <button className="btn small" onClick={() => toggleRole(u)}>{u.role === "ADMIN" ? t("Сделать членом семьи") : t("Сделать главой семьи")}</button>}
-            <button className="btn small" onClick={() => invite(u)} title={t("Письмо со ссылкой для установки пароля")}>{t("Приглашение")}</button>
-            <button className="btn small" onClick={() => setActive(u)}>{u.isActive ? t("Заблокировать") : t("Разблокировать")}</button>
-          </>}
-          <button className="btn small danger" onClick={() => remove(u)}>{t("Удалить")}</button></div> }]} />
+        {
+          key: "s", title: t("Состояние"), render: u => !u.isApproved ? <span className="badge b-medium">{t("Ожидает одобрения")}</span>
+            : u.invitePending ? <span className="badge b-new">{t("Ожидает активации")}</span>
+              : u.isActive ? <span className="ok">{t("активен")}</span> : <span className="abn">{t("заблокирован")}</span>
+        },
+        {
+          key: "a", title: "", render: u => u.id !== myId && <div className="row gap" style={{ flexWrap: "wrap" }}>
+            {!u.isApproved ? <button className="btn small primary" onClick={() => approve(u)}>{t("Одобрить")}</button> : <>
+              {u.role !== "DOCTOR" && <button className="btn small" onClick={() => toggleRole(u)}>{u.role === "ADMIN" ? t("Сделать членом семьи") : t("Сделать главой семьи")}</button>}
+              <button className="btn small" onClick={() => invite(u)} title={t("Письмо со ссылкой для установки пароля")}>{t("Приглашение")}</button>
+              <button className="btn small" onClick={() => setActive(u)}>{u.isActive ? t("Заблокировать") : t("Разблокировать")}</button>
+            </>}
+            <button className="btn small danger" onClick={() => remove(u)}>{t("Удалить")}</button></div>
+        }]} />
       {adding && <DoctorForm onClose={() => setAdding(false)} onSaved={load} />}
     </Card>
   );

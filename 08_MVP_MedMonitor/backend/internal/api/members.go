@@ -65,8 +65,8 @@ func (s *Server) ListMembers(w http.ResponseWriter, r *http.Request) {
 	}
 	rows, err := s.DB.QueryContext(r.Context(), memberSelect+`
 		 WHERE (p.last_name || ' ' || p.first_name || ' ' || p.relation) ILIKE '%' || $1 || '%'
-		   AND ($2 = 0 OR EXISTS (SELECT 1 FROM patient_doctor pd WHERE pd.patient_id = p.id AND pd.doctor_id = $2))
-		 ORDER BY `+orderBy(r, memberSort, "age"), r.URL.Query().Get("q"), doctor)
+		   AND (($2 = 0 AND p.family_id = $3) OR ($2 <> 0 AND EXISTS (SELECT 1 FROM patient_doctor pd WHERE pd.patient_id = p.id AND pd.doctor_id = $2)))
+		 ORDER BY `+orderBy(r, memberSort, "age"), r.URL.Query().Get("q"), doctor, c.FamilyID)
 	if err != nil {
 		dbError(w, err)
 		return
@@ -154,15 +154,16 @@ func (s *Server) CreateMember(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer tx.Rollback()
+	c := claimsOf(r)
 	var userID, id int
-	err = tx.QueryRow(`INSERT INTO users(username, password_hash, email, phone, role, invite_pending)
-		VALUES (btrim($1), crypt($2, gen_salt('bf', 10)), btrim($3), NULLIF(btrim($4), ''), 'PATIENT', $5) RETURNING id`,
-		q.Username, q.Password, q.Email, q.Phone, invite).Scan(&userID)
+	err = tx.QueryRow(`INSERT INTO users(username, password_hash, email, phone, role, invite_pending, family_id)
+		VALUES (btrim($1), crypt($2, gen_salt('bf', 10)), btrim($3), NULLIF(btrim($4), ''), 'PATIENT', $5, $6) RETURNING id`,
+		q.Username, q.Password, q.Email, q.Phone, invite, c.FamilyID).Scan(&userID)
 	if err == nil {
-		err = tx.QueryRow(`INSERT INTO patients(user_id, last_name, first_name, middle_name, relation, birth_date, gender, address, notes)
-			VALUES ($1, btrim($2), btrim($3), NULLIF(btrim($4), ''), COALESCE(NULLIF(btrim($5), ''), 'член семьи'),
-			        $6::date, $7, NULLIF(btrim($8), ''), btrim($9)) RETURNING id`,
-			userID, q.LastName, q.FirstName, q.MiddleName, q.Relation, q.BirthDate, q.Gender, q.Address, q.Notes).Scan(&id)
+		err = tx.QueryRow(`INSERT INTO patients(user_id, family_id, last_name, first_name, middle_name, relation, birth_date, gender, address, notes)
+			VALUES ($1, $2, btrim($3), btrim($4), NULLIF(btrim($5), ''), COALESCE(NULLIF(btrim($6), ''), 'член семьи'),
+			        $7::date, $8, NULLIF(btrim($9), ''), btrim($10)) RETURNING id`,
+			userID, c.FamilyID, q.LastName, q.FirstName, q.MiddleName, q.Relation, q.BirthDate, q.Gender, q.Address, q.Notes).Scan(&id)
 	}
 	if err == nil && q.GrantDoctors {
 		_, err = tx.Exec(`INSERT INTO patient_doctor(patient_id, doctor_id) SELECT $1, id FROM doctors`, id)
@@ -219,12 +220,12 @@ func (s *Server) UpdateMember(w http.ResponseWriter, r *http.Request) {
 
 // DeleteUser — удаление учетной записи (профиль и данные удаляются каскадно).
 func (s *Server) DeleteUser(w http.ResponseWriter, r *http.Request) {
-	id := pathID(r, "id")
-	if id == claimsOf(r).UserID {
+	id, c := pathID(r, "id"), claimsOf(r)
+	if id == c.UserID {
 		writeError(w, http.StatusBadRequest, "нельзя удалить собственную учетную запись")
 		return
 	}
-	res, err := s.DB.ExecContext(r.Context(), `DELETE FROM users WHERE id = $1`, id)
+	res, err := s.DB.ExecContext(r.Context(), `DELETE FROM users WHERE id = $1 AND family_id = $2`, id, c.FamilyID)
 	if err != nil {
 		dbError(w, err)
 		return
@@ -343,8 +344,10 @@ func (s *Server) ListDoctors(w http.ResponseWriter, r *http.Request) {
 		       CASE WHEN $1 = 'PATIENT' THEN '' ELSE u.email END,
 		       CASE WHEN $1 = 'PATIENT' THEN 0 ELSE (SELECT count(*) FROM patient_doctor pd WHERE pd.doctor_id = d.id) END
 		  FROM doctors d JOIN users u ON u.id = d.user_id
-		 WHERE ($1 <> 'PATIENT' OR EXISTS (SELECT 1 FROM patient_doctor pd WHERE pd.patient_id = $2 AND pd.doctor_id = d.id))
-		 ORDER BY d.last_name`, c.Role, c.ProfileID)
+		 WHERE u.is_approved
+		   AND (($1 = 'PATIENT' AND EXISTS (SELECT 1 FROM patient_doctor pd WHERE pd.patient_id = $2 AND pd.doctor_id = d.id))
+		        OR ($1 <> 'PATIENT' AND (u.family_id = $3 OR EXISTS (SELECT 1 FROM patient_doctor pd JOIN patients p ON p.id = pd.patient_id WHERE pd.doctor_id = d.id AND p.family_id = $3))))
+		 ORDER BY d.last_name`, c.Role, c.ProfileID, c.FamilyID)
 	if err != nil {
 		dbError(w, err)
 		return
@@ -375,6 +378,10 @@ func (s *Server) SetMemberDoctor(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	id := pathID(r, "id")
+	if !s.canAccessPatient(r, id) {
+		writeError(w, http.StatusForbidden, "доступ запрещен")
+		return
+	}
 	var err error
 	if q.Access {
 		_, err = s.DB.ExecContext(r.Context(), `INSERT INTO patient_doctor(patient_id, doctor_id) VALUES ($1, $2)

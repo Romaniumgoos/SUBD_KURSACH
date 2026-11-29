@@ -853,5 +853,18 @@
  "Сразу открыть доступ ко всем членам семьи": "Grant access to all family members immediately",
  "Личные контакты и особенности ухода": "Personal contacts & care notes",
  "Сохранить профиль": "Save profile",
- "Профиль обновлен": "Profile updated"
+ "Профиль обновлен": "Profile updated",
+ "Пациент (член семьи)": "Patient (family member)",
+ "Глава семьи (создать новую семью)": "Family head (create new family)",
+ "Создаётся новая семья с уникальным кодом для приглашения родных и врача. Вход открывается сразу.": "Creates a new family with a unique invite code for relatives and doctor. Login opens immediately.",
+ "Заявка врача на подключение к семье по её коду. Вход откроется после подтверждения главой семьи.": "Doctor request to join a family by its code. Login opens after family head approval.",
+ "Заявка на присоединение к семье по коду от главы семьи. Вход откроется после подтверждения.": "Request to join a family using the family head's code. Login opens after approval.",
+ "Название семьи": "Family name",
+ "Например, Семья Ивановых": "e.g. Ivanov Family",
+ "Код семьи": "Family code",
+ "Создать семью": "Create family",
+ "Терапевт": "General practitioner",
+ "Семья «{0}» · Код семьи для регистрации родных и врача:": "Family «{0}» · Family code for relatives and doctor:",
+ "Копировать": "Copy",
+ "Код семьи скопирован": "Family code copied"
 }

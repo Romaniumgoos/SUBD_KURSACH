@@ -1,11 +1,23 @@
 package api
 
 import (
+	"crypto/rand"
 	"fmt"
 	"net/http"
 	"strings"
 	"time"
 )
+
+func newFamilyCode() string {
+	const alpha = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+	buf := make([]byte, 6)
+	_, _ = rand.Read(buf)
+	out := make([]byte, 6)
+	for i, b := range buf {
+		out[i] = alpha[int(b)%len(alpha)]
+	}
+	return "FAM-" + string(out)
+}
 
 // Приглашения по электронной почте и первичная настройка системы.
 //
@@ -44,10 +56,10 @@ func randomPassword() string {
 
 // InviteUser — повторная отправка приглашения (например, если ссылка устарела).
 func (s *Server) InviteUser(w http.ResponseWriter, r *http.Request) {
-	id := pathID(r, "id")
+	id, c := pathID(r, "id"), claimsOf(r)
 	var email, username string
 	var role string
-	err := s.DB.QueryRowContext(r.Context(), `SELECT email, username, role::text FROM users WHERE id = $1 AND is_active`, id).
+	err := s.DB.QueryRowContext(r.Context(), `SELECT email, username, role::text FROM users WHERE id = $1 AND is_active AND family_id = $2`, id, c.FamilyID).
 		Scan(&email, &username, &role)
 	if err != nil {
 		writeError(w, http.StatusNotFound, "активный пользователь не найден")
@@ -102,14 +114,19 @@ func (s *Server) Setup(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusConflict, "семья уже создана, войдите под учетной записью главы семьи")
 		return
 	}
-	var userID, id int
-	err = tx.QueryRow(`INSERT INTO users(username, password_hash, email, phone, role)
-		VALUES (btrim($1), crypt($2, gen_salt('bf', 10)), btrim($3), NULLIF(btrim($4), ''), 'ADMIN') RETURNING id`,
-		q.Username, q.Password, q.Email, q.Phone).Scan(&userID)
+	var userID, famID, id int
+	famCode := newFamilyCode()
+	famName := "Семья " + strings.TrimSpace(q.LastName)
+	err = tx.QueryRow(`INSERT INTO families(name, invite_code) VALUES ($1, $2) RETURNING id`, famName, famCode).Scan(&famID)
 	if err == nil {
-		err = tx.QueryRow(`INSERT INTO patients(user_id, last_name, first_name, middle_name, relation, birth_date, gender)
-			VALUES ($1, btrim($2), btrim($3), NULLIF(btrim($4), ''), 'глава семьи', $5::date, $6) RETURNING id`,
-			userID, q.LastName, q.FirstName, q.MiddleName, q.BirthDate, q.Gender).Scan(&id)
+		err = tx.QueryRow(`INSERT INTO users(username, password_hash, email, phone, role, family_id)
+			VALUES (btrim($1), crypt($2, gen_salt('bf', 10)), btrim($3), NULLIF(btrim($4), ''), 'ADMIN', $5) RETURNING id`,
+			q.Username, q.Password, q.Email, q.Phone, famID).Scan(&userID)
+	}
+	if err == nil {
+		err = tx.QueryRow(`INSERT INTO patients(user_id, family_id, last_name, first_name, middle_name, relation, birth_date, gender)
+			VALUES ($1, $2, btrim($3), btrim($4), NULLIF(btrim($5), ''), 'глава семьи', $6::date, $7) RETURNING id`,
+			userID, famID, q.LastName, q.FirstName, q.MiddleName, q.BirthDate, q.Gender).Scan(&id)
 	}
 	if err == nil {
 		err = tx.Commit()
@@ -122,43 +139,125 @@ func (s *Server) Setup(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusCreated, map[string]int{"id": userID})
 }
 
-// Register — самостоятельная регистрация нового члена семьи: учетная запись создается
-// с ролью PATIENT в статусе ожидания подтверждения главой семьи (is_approved = false).
+type registerRequest struct {
+	memberRequest
+	Role           string `json:"role"`
+	FamilyCode     string `json:"familyCode"`
+	FamilyName     string `json:"familyName"`
+	Specialization string `json:"specialization"`
+	Workplace      string `json:"workplace"`
+	License        string `json:"license"`
+}
+
+// Register — самостоятельная регистрация с выбором роли:
+//   - ADMIN: создание новой семьи (выдается уникальный код семьи, вход открыт сразу);
+//   - PATIENT: заявка на присоединение к семье по коду семьи (ожидает одобрения главы семьи);
+//   - DOCTOR: заявка врача на подключение по коду семьи (ожидает одобрения главы семьи).
 func (s *Server) Register(w http.ResponseWriter, r *http.Request) {
-	var q memberRequest
+	var q registerRequest
 	if err := decode(r, &q); err != nil {
 		writeError(w, http.StatusBadRequest, "некорректный запрос")
 		return
 	}
-	if err := validateMemberFields(q); err != nil {
-		writeError(w, http.StatusBadRequest, err.Error())
+	role := strings.ToUpper(strings.TrimSpace(q.Role))
+	if role == "" {
+		role = "PATIENT"
+	}
+	if role != "PATIENT" && role != "DOCTOR" && role != "ADMIN" {
+		writeError(w, http.StatusBadRequest, "укажите роль: PATIENT, DOCTOR или ADMIN")
+		return
+	}
+	if len([]rune(strings.TrimSpace(q.Username))) < 3 || !strings.Contains(q.Email, "@") ||
+		strings.TrimSpace(q.LastName) == "" || strings.TrimSpace(q.FirstName) == "" {
+		writeError(w, http.StatusBadRequest, "логин (от 3 символов), e-mail, фамилия и имя обязательны")
 		return
 	}
 	if err := passwordPolicy(q.Password); err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	if role == "DOCTOR" {
+		if strings.TrimSpace(q.Specialization) == "" || strings.TrimSpace(q.License) == "" {
+			writeError(w, http.StatusBadRequest, "для врача укажите специализацию и номер лицензии")
+			return
+		}
+	} else {
+		if err := validateMemberFields(q.memberRequest); err != nil {
+			writeError(w, http.StatusBadRequest, err.Error())
+			return
+		}
+	}
+
 	tx, err := s.DB.BeginTx(r.Context(), nil)
 	if err != nil {
 		dbError(w, err)
 		return
 	}
 	defer tx.Rollback()
-	var hasAdmin bool
-	tx.QueryRow(`SELECT EXISTS (SELECT 1 FROM users WHERE role = 'ADMIN' AND is_active)`).Scan(&hasAdmin)
-	if !hasAdmin {
-		writeError(w, http.StatusConflict, "семья еще не создана, выполните первичную настройку")
+
+	if role == "ADMIN" {
+		famName := strings.TrimSpace(q.FamilyName)
+		if famName == "" {
+			famName = "Семья " + strings.TrimSpace(q.LastName)
+		}
+		famCode := newFamilyCode()
+		var famID, userID, pid int
+		err = tx.QueryRow(`INSERT INTO families(name, invite_code) VALUES ($1, $2) RETURNING id`, famName, famCode).Scan(&famID)
+		if err == nil {
+			err = tx.QueryRow(`INSERT INTO users(username, password_hash, email, phone, role, is_active, is_approved, family_id)
+				VALUES (btrim($1), crypt($2, gen_salt('bf', 10)), btrim($3), NULLIF(btrim($4), ''), 'ADMIN', TRUE, TRUE, $5) RETURNING id`,
+				q.Username, q.Password, q.Email, q.Phone, famID).Scan(&userID)
+		}
+		if err == nil {
+			err = tx.QueryRow(`INSERT INTO patients(user_id, family_id, last_name, first_name, middle_name, relation, birth_date, gender, address, notes)
+				VALUES ($1, $2, btrim($3), btrim($4), NULLIF(btrim($5), ''), 'глава семьи', $6::date, $7, NULLIF(btrim($8), ''), btrim($9)) RETURNING id`,
+				userID, famID, q.LastName, q.FirstName, q.MiddleName, q.BirthDate, q.Gender, q.Address, q.Notes).Scan(&pid)
+		}
+		if err == nil {
+			err = tx.Commit()
+		}
+		if err != nil {
+			dbError(w, err)
+			return
+		}
+		s.audit(r, &userID, "REGISTER_FAMILY", "families", famID, famName+" ("+famCode+")")
+		writeJSON(w, http.StatusCreated, map[string]any{
+			"ok":         true,
+			"pending":    false,
+			"familyCode": famCode,
+			"familyName": famName,
+			"message":    fmt.Sprintf("Семья «%s» создана! Код для приглашения родных и врача: %s. Теперь можно войти.", famName, famCode),
+		})
 		return
 	}
-	var userID, id int
-	err = tx.QueryRow(`INSERT INTO users(username, password_hash, email, phone, role, is_active, is_approved)
-		VALUES (btrim($1), crypt($2, gen_salt('bf', 10)), btrim($3), NULLIF(btrim($4), ''), 'PATIENT', FALSE, FALSE) RETURNING id`,
-		q.Username, q.Password, q.Email, q.Phone).Scan(&userID)
+
+	code := strings.TrimSpace(q.FamilyCode)
+	if code == "" {
+		writeError(w, http.StatusBadRequest, "укажите код семьи, к которой вы присоединяетесь")
+		return
+	}
+	var famID int
+	var famName string
+	if err := tx.QueryRow(`SELECT id, name FROM families WHERE upper(invite_code) = upper(btrim($1))`, code).Scan(&famID, &famName); err != nil {
+		writeError(w, http.StatusNotFound, "семья с таким кодом не найдена")
+		return
+	}
+
+	var userID, profileID int
+	err = tx.QueryRow(`INSERT INTO users(username, password_hash, email, phone, role, is_active, is_approved, family_id)
+		VALUES (btrim($1), crypt($2, gen_salt('bf', 10)), btrim($3), NULLIF(btrim($4), ''), $5::user_role, FALSE, FALSE, $6) RETURNING id`,
+		q.Username, q.Password, q.Email, q.Phone, role, famID).Scan(&userID)
 	if err == nil {
-		err = tx.QueryRow(`INSERT INTO patients(user_id, last_name, first_name, middle_name, relation, birth_date, gender, address, notes)
-			VALUES ($1, btrim($2), btrim($3), NULLIF(btrim($4), ''), COALESCE(NULLIF(btrim($5), ''), 'член семьи'),
-			        $6::date, $7, NULLIF(btrim($8), ''), btrim($9)) RETURNING id`,
-			userID, q.LastName, q.FirstName, q.MiddleName, q.Relation, q.BirthDate, q.Gender, q.Address, q.Notes).Scan(&id)
+		if role == "DOCTOR" {
+			err = tx.QueryRow(`INSERT INTO doctors(user_id, last_name, first_name, specialization, workplace, license_number)
+				VALUES ($1, btrim($2), btrim($3), btrim($4), COALESCE(NULLIF(btrim($5), ''), ''), btrim($6)) RETURNING id`,
+				userID, q.LastName, q.FirstName, q.Specialization, q.Workplace, q.License).Scan(&profileID)
+		} else {
+			err = tx.QueryRow(`INSERT INTO patients(user_id, family_id, last_name, first_name, middle_name, relation, birth_date, gender, address, notes)
+				VALUES ($1, $2, btrim($3), btrim($4), NULLIF(btrim($5), ''), COALESCE(NULLIF(btrim($6), ''), 'член семьи'),
+				        $7::date, $8, NULLIF(btrim($9), ''), btrim($10)) RETURNING id`,
+				userID, famID, q.LastName, q.FirstName, q.MiddleName, q.Relation, q.BirthDate, q.Gender, q.Address, q.Notes).Scan(&profileID)
+		}
 	}
 	if err == nil {
 		err = tx.Commit()
@@ -167,17 +266,22 @@ func (s *Server) Register(w http.ResponseWriter, r *http.Request) {
 		dbError(w, err)
 		return
 	}
+
 	var adminEmail string
-	s.DB.QueryRowContext(r.Context(), `SELECT email FROM users WHERE role = 'ADMIN' AND is_active ORDER BY id LIMIT 1`).Scan(&adminEmail)
+	s.DB.QueryRowContext(r.Context(), `SELECT email FROM users WHERE role = 'ADMIN' AND is_active AND family_id = $1 ORDER BY id LIMIT 1`, famID).Scan(&adminEmail)
+	roleLabel := "пациента"
+	if role == "DOCTOR" {
+		roleLabel = "врача"
+	}
 	if adminEmail != "" {
 		s.enqueueMail(r, adminEmail, "MedMonitor: новая заявка на регистрацию", fmt.Sprintf(
-			"Пользователь %s %s (%s, %s) подал заявку на присоединение к семье.\nПодтвердите или отклоните заявку в разделе «Пользователи».",
-			strings.TrimSpace(q.LastName), strings.TrimSpace(q.FirstName), strings.TrimSpace(q.Username), strings.TrimSpace(q.Email)))
+			"Пользователь %s %s (%s, %s) подал заявку в семью «%s» в роли %s.\nПодтвердите или отклоните заявку в разделе «Пользователи».",
+			strings.TrimSpace(q.LastName), strings.TrimSpace(q.FirstName), strings.TrimSpace(q.Username), strings.TrimSpace(q.Email), famName, roleLabel))
 	}
-	s.audit(r, &userID, "REGISTER_REQUEST", "users", userID, strings.TrimSpace(q.Email))
+	s.audit(r, &userID, "REGISTER_REQUEST", "users", userID, fmt.Sprintf("%s (%s -> %s)", strings.TrimSpace(q.Email), role, famName))
 	writeJSON(w, http.StatusCreated, map[string]any{
 		"ok":      true,
 		"pending": true,
-		"message": "Заявка на регистрацию отправлена главе семьи. Вы сможете войти после подтверждения.",
+		"message": fmt.Sprintf("Заявка на присоединение к семье «%s» отправлена главе семьи. Вы сможете войти после подтверждения.", famName),
 	})
 }

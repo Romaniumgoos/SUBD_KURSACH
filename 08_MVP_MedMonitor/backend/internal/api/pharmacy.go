@@ -43,8 +43,9 @@ func (s *Server) ListStock(w http.ResponseWriter, r *http.Request) {
 		SELECT v.id, v.patient_id, p.first_name || ' (' || p.relation || ')', v.product_id, v.product_name, v.form,
 		       v.strength, v.unit, v.pack_size, v.price, v.quantity, v.min_days, v.daily_use, v.days_left, v.updated_at
 		  FROM v_medicine_stock v JOIN patients p ON p.id = v.patient_id
-		 WHERE $1 = 0 OR v.patient_id = $1
-		 ORDER BY v.days_left NULLS LAST, p.birth_date, v.product_name`, patient)
+		 WHERE ($1 = 0 OR v.patient_id = $1)
+		   AND ($2 = 0 OR p.family_id = $2)
+		 ORDER BY v.days_left NULLS LAST, p.birth_date, v.product_name`, patient, c.FamilyID)
 	if err != nil {
 		dbError(w, err)
 		return
@@ -295,7 +296,7 @@ func (s *Server) Checkout(w http.ResponseWriter, r *http.Request) {
 
 var orderSort = map[string]string{"date": "o.created_at", "total": "o.total_amount", "status": "o.status", "topay": "o.to_pay"}
 
-// ListOrders — история заказов (глава семьи — все, член семьи — оформленные им или для него).
+// ListOrders — история заказов (глава семьи — все в своей семье, член семьи — оформленные им или для него).
 func (s *Server) ListOrders(w http.ResponseWriter, r *http.Request) {
 	c := claimsOf(r)
 	user, pid := 0, 0
@@ -304,9 +305,10 @@ func (s *Server) ListOrders(w http.ResponseWriter, r *http.Request) {
 	}
 	rows, err := s.DB.QueryContext(r.Context(), orderSelect+`
 		 WHERE o.status <> 'CART'
-		   AND ($1 = 0 OR o.created_by = $1 OR EXISTS (SELECT 1 FROM pharmacy_order_items i WHERE i.order_id = o.id AND i.patient_id = $3))
+		   AND (($1 = 0 AND u.family_id = $4)
+		        OR ($1 <> 0 AND (o.created_by = $1 OR EXISTS (SELECT 1 FROM pharmacy_order_items i WHERE i.order_id = o.id AND i.patient_id = $3))))
 		   AND ($2 = '' OR o.status::text = $2)
-		 ORDER BY `+orderBy(r, orderSort, "date")+` LIMIT 200`, user, r.URL.Query().Get("status"), pid)
+		 ORDER BY `+orderBy(r, orderSort, "date")+` LIMIT 200`, user, r.URL.Query().Get("status"), pid, c.FamilyID)
 	if err != nil {
 		dbError(w, err)
 		return
@@ -318,7 +320,9 @@ func (s *Server) ListOrders(w http.ResponseWriter, r *http.Request) {
 func (s *Server) SubmitCart(w http.ResponseWriter, r *http.Request) {
 	c := claimsOf(r)
 	var adminID int
-	if err := s.DB.QueryRowContext(r.Context(), `SELECT id FROM users WHERE role = 'ADMIN' AND is_active ORDER BY id LIMIT 1`).Scan(&adminID); err != nil {
+	if err := s.DB.QueryRowContext(r.Context(),
+		`SELECT id FROM users WHERE role = 'ADMIN' AND is_active AND family_id = $1 ORDER BY id LIMIT 1`,
+		c.FamilyID).Scan(&adminID); err != nil {
 		writeError(w, http.StatusConflict, "не найден активный глава семьи для оформления заказа")
 		return
 	}
@@ -377,8 +381,10 @@ func (s *Server) SetOrderStatus(w http.ResponseWriter, r *http.Request) {
 	res, err := s.DB.ExecContext(r.Context(), `
 		UPDATE pharmacy_orders SET status = $2::order_status,
 		       received_at = CASE WHEN $2 = 'RECEIVED' THEN LOCALTIMESTAMP(0) END
-		 WHERE id = $1 AND status = 'PLACED' AND ($3 = 'ADMIN' OR created_by = $4)`,
-		id, q.Status, c.Role, c.UserID)
+		 WHERE id = $1 AND status = 'PLACED'
+		   AND (($3 = 'ADMIN' AND EXISTS (SELECT 1 FROM users u WHERE u.id = pharmacy_orders.created_by AND u.family_id = $5))
+		        OR created_by = $4)`,
+		id, q.Status, c.Role, c.UserID, c.FamilyID)
 	if err != nil {
 		dbError(w, err)
 		return

@@ -28,7 +28,8 @@ func (s *Server) ListDevices(w http.ResponseWriter, r *http.Request) {
 		       (SELECT count(*) FROM iot_logs l WHERE l.device_id = d.device_uid)
 		     + (SELECT count(*) FROM vital_signs v WHERE v.device_id = d.device_uid)
 		  FROM wearable_devices d JOIN patients p ON p.id = d.patient_id
-		 ORDER BY d.registered_at DESC`)
+		 WHERE p.family_id = $1
+		 ORDER BY d.registered_at DESC`, claimsOf(r).FamilyID)
 	if err != nil {
 		dbError(w, err)
 		return

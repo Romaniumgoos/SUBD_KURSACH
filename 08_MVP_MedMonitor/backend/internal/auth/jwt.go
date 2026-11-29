@@ -18,6 +18,7 @@ type Claims struct {
 	Username  string `json:"name"`
 	Role      string `json:"role"`
 	ProfileID int    `json:"pid,omitempty"` // id в таблице patients/doctors/lab_technicians
+	FamilyID  int    `json:"fid,omitempty"` // id семьи в таблице families
 	ExpiresAt int64  `json:"exp"`
 }
 

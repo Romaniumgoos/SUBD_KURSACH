@@ -14,7 +14,7 @@ type loginRequest struct {
 // идентификатор профиля здоровья и личные контакты.
 func (s *Server) Me(w http.ResponseWriter, r *http.Request) {
 	c := claimsOf(r)
-	var name, relation, phone, address, notes string
+	var name, relation, phone, address, notes, familyName, familyCode string
 	var memberID int
 	s.DB.QueryRowContext(r.Context(), `
 		SELECT COALESCE((SELECT last_name || ' ' || first_name FROM patients WHERE user_id = $1),
@@ -22,13 +22,19 @@ func (s *Server) Me(w http.ResponseWriter, r *http.Request) {
 		       COALESCE((SELECT relation FROM patients WHERE user_id = $1),
 		                CASE WHEN $2 = 'DOCTOR' THEN 'семейный врач' ELSE '' END),
 		       COALESCE((SELECT id FROM patients WHERE user_id = $1), 0),
-		       COALESCE((SELECT phone FROM users WHERE id = $1), ''),
+		       COALESCE(u.phone, ''),
 		       COALESCE((SELECT address FROM patients WHERE user_id = $1), ''),
-		       COALESCE((SELECT notes FROM patients WHERE user_id = $1), '')`, c.UserID, c.Role).
-		Scan(&name, &relation, &memberID, &phone, &address, &notes)
+		       COALESCE((SELECT notes FROM patients WHERE user_id = $1), ''),
+		       COALESCE(f.name, ''),
+		       CASE WHEN $2 = 'ADMIN' THEN COALESCE(f.invite_code, '') ELSE '' END
+		  FROM users u
+		  LEFT JOIN families f ON f.id = u.family_id
+		 WHERE u.id = $1`, c.UserID, c.Role).
+		Scan(&name, &relation, &memberID, &phone, &address, &notes, &familyName, &familyCode)
 	writeJSON(w, http.StatusOK, map[string]any{
 		"user": c, "fullName": name, "relation": relation, "memberId": memberID,
 		"phone": phone, "address": address, "notes": notes,
+		"familyName": familyName, "familyCode": familyCode,
 	})
 }
 

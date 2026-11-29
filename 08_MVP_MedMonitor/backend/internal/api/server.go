@@ -292,7 +292,11 @@ func (s *Server) canAccessPatient(r *http.Request, patientID int) bool {
 	c := claimsOf(r)
 	switch c.Role {
 	case "ADMIN":
-		return true
+		var ok bool
+		s.DB.QueryRowContext(r.Context(),
+			`SELECT EXISTS (SELECT 1 FROM patients WHERE id = $1 AND family_id = $2)`,
+			patientID, c.FamilyID).Scan(&ok)
+		return ok
 	case "PATIENT":
 		return c.ProfileID == patientID
 	case "DOCTOR":

@@ -22,7 +22,7 @@ THEME = ["АИС управления процессом", "мониторинг
 GROUP = "гр. 420604"
 DEPT = "Кафедра ИТАС"
 PEOPLE = [("Разраб.", "Рогаль А. С."), ("Пров.", "Лаппо А. И."), ("Т.контр.", ""), ("Н.контр.", ""), ("Утв.", "")]
-NOTE_PAGES = int(sys.argv[1]) if len(sys.argv) > 1 else 85     # страниц в пояснительной записке
+NOTE_PAGES = int(sys.argv[1]) if len(sys.argv) > 1 else 86     # страниц в пояснительной записке
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(BASE_DIR, "src") + os.sep
 

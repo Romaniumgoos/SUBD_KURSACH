@@ -73,9 +73,10 @@ func (s *Server) ListInsights(w http.ResponseWriter, r *http.Request) {
 		  LEFT JOIN doctors d ON d.user_id = i.author_id
 		  LEFT JOIN users sb ON sb.id = i.status_by
 		 WHERE ($1 = 0 OR i.patient_id = $1) AND ($2 = FALSE OR i.status IN ('NEW', 'SEEN'))
+		   AND ($3 <> 'ADMIN' OR p.family_id = $5)
 		   AND ($3 <> 'DOCTOR' OR i.patient_id IN (SELECT patient_id FROM patient_doctor WHERE doctor_id = $4))
 		 ORDER BY i.status IN ('NEW', 'SEEN') DESC, i.level DESC, i.created_at DESC
-		 LIMIT 200`, patient, open, c.Role, c.ProfileID)
+		 LIMIT 200`, patient, open, c.Role, c.ProfileID, c.FamilyID)
 	if err != nil {
 		dbError(w, err)
 		return

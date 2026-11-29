@@ -213,9 +213,10 @@ func (s *Server) ListAlerts(w http.ResponseWriter, r *http.Request) {
 		  LEFT JOIN patients pa ON pa.user_id = a.acknowledged_by
 		 WHERE ($1 = 0 OR a.patient_id = $1) AND a.escalation_level >= $2
 		   AND ($3 = FALSE OR a.acknowledged_at IS NULL)
-		   AND ($4 <> 'DOCTOR' OR EXISTS (SELECT 1 FROM patient_doctor pd WHERE pd.patient_id = a.patient_id AND pd.doctor_id = $5))
+		   AND (($4 <> 'ADMIN' OR p.family_id = $6)
+		        AND ($4 <> 'DOCTOR' OR EXISTS (SELECT 1 FROM patient_doctor pd WHERE pd.patient_id = a.patient_id AND pd.doctor_id = $5)))
 		 ORDER BY a.acknowledged_at IS NULL DESC, a.level DESC, a.created_at DESC
-		 LIMIT 200`, patient, minEsc, q.Get("open") == "1", c.Role, c.ProfileID)
+		 LIMIT 200`, patient, minEsc, q.Get("open") == "1", c.Role, c.ProfileID, c.FamilyID)
 	if err != nil {
 		dbError(w, err)
 		return

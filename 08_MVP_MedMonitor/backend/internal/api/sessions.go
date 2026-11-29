@@ -52,11 +52,11 @@ func passwordPolicy(p string) error {
 func (s *Server) claimsFor(r *http.Request, userID int) (auth.Claims, error) {
 	var c auth.Claims
 	err := s.DB.QueryRowContext(r.Context(), `
-		SELECT u.id, u.username, u.role::text, COALESCE(p.id, d.id, 0)
+		SELECT u.id, u.username, u.role::text, COALESCE(p.id, d.id, 0), COALESCE(u.family_id, 0)
 		  FROM users u
 		  LEFT JOIN patients p ON p.user_id = u.id
 		  LEFT JOIN doctors d  ON d.user_id = u.id
-		 WHERE u.id = $1 AND u.is_active`, userID).Scan(&c.UserID, &c.Username, &c.Role, &c.ProfileID)
+		 WHERE u.id = $1 AND u.is_active`, userID).Scan(&c.UserID, &c.Username, &c.Role, &c.ProfileID, &c.FamilyID)
 	return c, err
 }
 

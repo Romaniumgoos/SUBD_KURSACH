@@ -993,11 +993,17 @@ func TestRolesRegistrationNormsAndCart(t *testing.T) {
 	if er.User.Sub != 1 || er.User.Role != "ADMIN" {
 		t.Fatalf("вход по e-mail: %+v", er.User)
 	}
-	// 2. Самостоятельная регистрация + подтверждение главой семьи
+	// 2. Самостоятельная регистрация по коду семьи + подтверждение главой семьи
 	anon := newClient(t)
+	anon.expect(404, "POST", "/api/auth/register", map[string]string{
+		"role": "PATIENT", "familyCode": "NO-SUCH-CODE",
+		"username": "bad.fam", "password": "SelfReg123", "email": "bad@test.by",
+		"lastName": "Тест", "firstName": "Иван", "birthDate": "2000-01-01", "gender": "M",
+	}, nil)
 	anon.expect(201, "POST", "/api/auth/register", map[string]string{
+		"role": "PATIENT", "familyCode": "ROGAL-2026",
 		"username": "self.reg", "password": "SelfReg123", "email": "self.reg@test.by",
-		"lastName": "Смирнова", "firstName": "Елена", "relation": "дочь", "birthDate": "2002-04-12", "gender": "F",
+		"lastName": "Смирнова", "firstName": "Елена", "birthDate": "2002-04-12", "gender": "F",
 	}, nil)
 	anon.expect(403, "POST", "/api/auth/login", map[string]string{"username": "self.reg", "password": "SelfReg123"}, nil)
 	var users []struct {
@@ -1039,6 +1045,52 @@ func TestRolesRegistrationNormsAndCart(t *testing.T) {
 	mem.expect(200, "POST", "/api/cart/items", map[string]any{"productId": prods[0].ID, "quantity": 1}, nil)
 	mem.expect(403, "POST", "/api/cart/checkout", map[string]string{"pharmacy": "Аптека №1"}, nil)
 	mem.expect(200, "POST", "/api/cart/submit", nil, nil)
+	// 6. Создание новой семьи (ADMIN) и регистрация врача (DOCTOR) по коду новой семьи
+	var famRes struct {
+		FamilyCode string `json:"familyCode"`
+	}
+	anon.expect(201, "POST", "/api/auth/register", map[string]string{
+		"role": "ADMIN", "familyName": "Семья Петровых",
+		"username": "petrov.head", "password": "SelfReg123", "email": "petrov@test.by",
+		"lastName": "Петров", "firstName": "Игорь", "birthDate": "1985-05-10", "gender": "M",
+	}, &famRes)
+	if famRes.FamilyCode == "" {
+		t.Fatal("не выдан код новой семьи")
+	}
+	newAdm, _ := login(t, "petrov.head", "SelfReg123")
+	var famCards struct {
+		Cards []any `json:"cards"`
+	}
+	newAdm.expect(200, "GET", "/api/family", nil, &famCards)
+	if len(famCards.Cards) != 0 {
+		t.Fatalf("новая семья без добавленных родственников не должна видеть чужую семью, получено %d", len(famCards.Cards))
+	}
+	anon.expect(201, "POST", "/api/auth/register", map[string]string{
+		"role": "DOCTOR", "familyCode": famRes.FamilyCode,
+		"username": "petrov.doc", "password": "SelfReg123", "email": "petrov.doc@test.by",
+		"lastName": "Соколова", "firstName": "Мария", "specialization": "Терапевт", "license": "BY-778899",
+	}, nil)
+	anon.expect(403, "POST", "/api/auth/login", map[string]string{"username": "petrov.doc", "password": "SelfReg123"}, nil)
+	// Старый глава семьи Рогаль НЕ видит заявку врача из семьи Петровых
+	adm.expect(200, "GET", "/api/users?status=pending", nil, &users)
+	for _, u := range users {
+		if u.Username == "petrov.doc" {
+			t.Fatal("чужой глава семьи не должен видеть заявку другой семьи")
+		}
+	}
+	newAdm.expect(200, "GET", "/api/users?status=pending", nil, &users)
+	var docUID int
+	for _, u := range users {
+		if u.Username == "petrov.doc" {
+			docUID = u.ID
+		}
+	}
+	if docUID == 0 {
+		t.Fatal("заявка врача не пришла главе новой семьи")
+	}
+	newAdm.expect(200, "POST", fmt.Sprintf("/api/users/%d/approve", docUID), nil, nil)
+	newDoc, _ := login(t, "petrov.doc", "SelfReg123")
+	newDoc.expect(200, "GET", "/api/family", nil, &famCards)
 }
 
 func abs(x float64) float64 {
