@@ -47,15 +47,17 @@ export function SosButton({ onDone }: { onDone?: () => void }) {
 }
 
 // ---------------------------------------------------------------- «Сегодня»
-export function PatientToday({ patientId, go, refresh }: { patientId: number; go: (page: string) => void; refresh: number }) {
+export function PatientToday({ patientId, go, refresh, onCart }: { patientId: number; go: (page: string) => void; refresh: number; onCart?: () => void }) {
   const [d, setD] = useState<any>(null);
   const [tele, setTele] = useState<any[]>([]);
+  const [latest, setLatest] = useState<any[]>([]);
   const [name, setName] = useState("");
   const [tick, setTick] = useState(0);
   const toast = useToast();
   const load = () => {
     api(`/me/today`).then(setD).catch(e => toast(e.message, true));
     api(`/patients/${patientId}/telemetry?hours=24`).then(setTele).catch(() => {});
+    api(`/patients/${patientId}/vitals/latest`).then(setLatest).catch(() => {});
   };
   useEffect(() => { api("/auth/me").then(m => setName((m.fullName || "").split(" ")[1] || "")).catch(() => {}); }, []);
   useEffect(load, [patientId, refresh, tick]);
@@ -71,17 +73,19 @@ export function PatientToday({ patientId, go, refresh }: { patientId: number; go
     catch (e: any) { toast(e.message, true); }
   };
   const toCart = async (s: any) => {
-    try { await api("/cart/items", { body: { productId: s.id, patientId, quantity: 1 } }); toast(t("«{0}» добавлено в корзину аптечки", s.title)); }
+    try { await api("/cart/items", { body: { productId: s.id, patientId, quantity: 1 } }); toast(t("«{0}» добавлено в корзину аптечки", s.title)); onCart?.(); }
     catch (e: any) { toast(e.message, true); }
   };
 
   const pulseBad = v.Pulse != null && (v.Pulse < v.PulseMin || v.Pulse > v.PulseMax);
   const spo2Bad = v.SpO2 != null && v.SpO2 < v.SpO2Min;
+  const sys = latest.find(x => x.Code === "BP_SYS"), dia = latest.find(x => x.Code === "BP_DIA");
+  const bpBad = sys?.InNorm === false || dia?.InNorm === false;
   const silentH = v.LastSeen ? (nowUtc() - new Date(v.LastSeen).getTime()) / 3600000 : null;
   const deviceSilent = v.HasDevice && (silentH == null || silentH > 12);
   const critical = d.alerts.some((a: any) => a.level === "CRITICAL");
   const status = critical ? { tone: "danger", text: t("Есть критическое уведомление — родные и врач уже оповещены. При ухудшении звоните 103") }
-    : pulseBad || spo2Bad ? { tone: "warn", text: t("Последнее измерение вне вашей нормы — помощник следит за ситуацией") }
+    : pulseBad || spo2Bad || bpBad ? { tone: "warn", text: t("Последнее измерение вне вашей нормы — помощник следит за ситуацией") }
     : deviceSilent ? { tone: "warn", text: t("Часы давно не передавали данные — наденьте их и проверьте подключение") }
     : { tone: "ok", text: t("Показатели в пределах нормы, помощник наблюдает за вами") };
 
@@ -108,8 +112,10 @@ export function PatientToday({ patientId, go, refresh }: { patientId: number; go
         <SosButton onDone={() => setTick(it => it + 1)} />
       </div>
       <div className="stats">
-        <Stat label={t("Пульс")} value={v.Pulse ? v.Pulse + t(" уд/мин") : "—"} tone={pulseBad ? "warn" : ""} hint={t("ваша норма {0}–{1}", v.PulseMin, v.PulseMax)} />
-        <Stat label={t("Сатурация SpO2")} value={v.SpO2 ? v.SpO2 + " %" : "—"} tone={spo2Bad ? "warn" : ""} hint={t("не ниже {0} %", v.SpO2Min)} />
+        <Stat label={t("Пульс")} value={v.Pulse ? v.Pulse + t(" уд/мин") : "—"} tone={pulseBad ? "warn" : ""} hint={v.SpO2 != null ? `SpO2 ${v.SpO2}% · ${t("ваша норма {0}–{1}", v.PulseMin, v.PulseMax)}` : t("ваша норма {0}–{1}", v.PulseMin, v.PulseMax)} />
+        {sys && dia
+          ? <Stat label={t("Давление")} value={`${sys.Value}/${dia.Value}`} tone={bpBad ? "warn" : ""} hint={ago(sys.At)} />
+          : <Stat label={t("Сатурация SpO2")} value={v.SpO2 ? v.SpO2 + " %" : "—"} tone={spo2Bad ? "warn" : ""} hint={t("не ниже {0} %", v.SpO2Min)} />}
         <Stat label={t("Шаги сегодня")} value={steps.toLocaleString(locale())} hint={<span className="progress"><i style={{ width: Math.min(100, 100 * steps / goal) + "%" }} /></span> as any} />
         <Stat label={t("Лекарства сегодня")} value={t("{0} из {1}", d.intakes.filter((i: any) => i.status === "TAKEN").length, d.intakes.length)} hint={t("принято по плану")} />
       </div>
@@ -147,14 +153,18 @@ export function PatientToday({ patientId, go, refresh }: { patientId: number; go
 export function IntakeList({ list, onMark }: { list: any[]; onMark?: (i: any, s: string) => void }) {
   if (!list.length) return <div className="muted">{t("На сегодня препараты не назначены")}</div>;
   return <ul className="intakes">{list.map(i => {
-    const late = i.status === "PLANNED" && new Date(i.scheduledAt).getTime() < nowUtc();
+    const sched = new Date(i.scheduledAt).getTime();
+    const now = nowUtc();
+    const late = i.status === "PLANNED" && sched < now;
+    const canMark = !!onMark && (i.status === "PLANNED" || i.status === "MISSED") && sched <= now + 3600000 && sched >= now - 24 * 3600000;
+    const soon = !!onMark && i.status === "PLANNED" && sched > now + 3600000;
     return <li key={i.id} className={"intake " + i.status.toLowerCase() + (late ? " late" : "")}>
       <span className="intake-time">{hm(i.scheduledAt)}</span>
       <div><b>{i.drugName}</b>, {i.dosage}<small>{i.instructions}</small></div>
       <span className="intake-status">{i.status === "TAKEN" && i.markedAt ? t("принят в {0}", hm(i.markedAt)) : late ? t("пора принять") : INTAKE_RU[i.status]}</span>
-      {onMark && (i.status === "PLANNED" || i.status === "MISSED") && new Date(i.scheduledAt).getTime() <= nowUtc() + 3600000 &&
-        <div className="row gap"><button className="btn small primary" onClick={() => onMark(i, "TAKEN")}>{t("Принял")}</button>
-          <button className="btn small" onClick={() => onMark(i, "SKIPPED")}>{t("Пропустить")}</button></div>}
+      {canMark ? <div className="row gap"><button className="btn small primary" onClick={() => onMark(i, "TAKEN")}>{t("Принял")}</button>
+        <button className="btn small" onClick={() => onMark(i, "SKIPPED")}>{t("Пропустить")}</button></div>
+        : soon ? <span className="muted small">{t("откроется за 1 ч")}</span> : null}
     </li>;
   })}</ul>;
 }

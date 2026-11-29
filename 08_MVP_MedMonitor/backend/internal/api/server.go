@@ -87,6 +87,9 @@ func (s *Server) Routes(mux *http.ServeMux) {
 	byDevice := func(r *http.Request) string { return "dev:" + r.Header.Get("X-Device-Id") }
 	mux.Handle("POST /api/telemetry", s.DeviceLimit.Middleware(http.HandlerFunc(s.IngestTelemetry), byDevice))
 	mux.Handle("GET /api/telemetry/ping", s.AuthLimit.Middleware(http.HandlerFunc(s.DevicePing), nil))
+	mux.Handle("GET /api/telemetry/companion", s.DeviceLimit.Middleware(http.HandlerFunc(s.DeviceCompanion), byDevice))
+	mux.Handle("POST /api/telemetry/intakes/{id}", s.DeviceLimit.Middleware(http.HandlerFunc(s.DeviceMarkIntake), byDevice))
+	mux.Handle("POST /api/telemetry/alerts/{id}/confirm", s.DeviceLimit.Middleware(http.HandlerFunc(s.DeviceConfirmAlert), byDevice))
 	h("GET /api/devices", s.ListDevices, "ADMIN")
 	h("POST /api/devices", s.RegisterDevice, "ADMIN")
 	h("PATCH /api/devices/{id}/active", s.SetDeviceActive, "ADMIN")

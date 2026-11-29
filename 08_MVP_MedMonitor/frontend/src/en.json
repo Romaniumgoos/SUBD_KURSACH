@@ -806,5 +806,15 @@
  "эскалировано за 30 сут: {0}": "escalated in 30 days: {0}",
  "этаж": "floors",
  "— ввести вручную —": "— enter manually —",
- "← Вернуться ко входу": "← Back to sign in"
+ "← Вернуться ко входу": "← Back to sign in",
+ "Live": "Live",
+ "К списку": "Back",
+ "Обновить": "Refresh",
+ "Курс валюты {0}": "Exchange rate {0}",
+ "Сколько BYN за {0} {1}": "BYN per {0} {1}",
+ "Удалить запись «{0}»?": "Delete entry \"{0}\"?",
+ "Пульс со смарт-часов": "Smartwatch heart rate",
+ "откроется за 1 ч": "opens 1h before",
+ "смарт-часы": "smartwatch",
+ "без часов": "no watch"
 }

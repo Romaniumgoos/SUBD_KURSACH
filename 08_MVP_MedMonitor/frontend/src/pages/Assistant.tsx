@@ -8,8 +8,8 @@ import { t, tLabel } from "../i18n";
 const LEVEL_RU: Record<string, string> = { LOW: t("Низкая"), MEDIUM: t("Средняя"), HIGH: t("Высокая"), CRITICAL: t("Критическая") };
 
 /** Лента советов. Для члена семьи — свои, для главы семьи и врача — по выбранному члену семьи или всем. */
-export function InsightList({ patientId, role, all = false, refresh = 0, compact = false }:
-  { patientId?: number; role: Role; all?: boolean; refresh?: number; compact?: boolean }) {
+export function InsightList({ patientId, role, all = false, refresh = 0, compact = false, onCart }:
+  { patientId?: number; role: Role; all?: boolean; refresh?: number; compact?: boolean; onCart?: () => void }) {
   const [list, setList] = useState<any[]>([]);
   const [tick, setTick] = useState(0);
   const toast = useToast();
@@ -21,7 +21,7 @@ export function InsightList({ patientId, role, all = false, refresh = 0, compact
     catch (e: any) { toast(e.message, true); }
   };
   const cart = async (i: any) => {
-    try { await api(`/insights/${i.id}/cart`, { method: "POST" }); toast(t("Лекарство добавлено в корзину аптечки")); setTick(it => it + 1); }
+    try { await api(`/insights/${i.id}/cart`, { method: "POST" }); toast(t("Лекарство добавлено в корзину аптечки")); setTick(it => it + 1); onCart?.(); }
     catch (e: any) { toast(e.message, true); }
   };
   if (!list.length) return <div className="muted">{t("Советов нет — показатели в норме, помощник продолжает наблюдение.")}</div>;
@@ -49,7 +49,7 @@ export function InsightList({ patientId, role, all = false, refresh = 0, compact
 }
 
 /** Раздел «Помощник» главы семьи и врача. */
-export function Assistant({ role, refresh }: { role: Role; refresh: number }) {
+export function Assistant({ role, refresh, onCart }: { role: Role; refresh: number; onCart?: () => void }) {
   const [members, setMembers] = useState<any[]>([]);
   const [pid, setPid] = useState(0);
   const [all, setAll] = useState(false);
@@ -79,7 +79,7 @@ export function Assistant({ role, refresh }: { role: Role; refresh: number }) {
       <select value={pid} onChange={e => setPid(+e.target.value)}><option value={0}>{t("Вся семья")}</option>
         {members.map(m => <option key={m.id} value={m.id}>{m.firstName} ({t(m.relation)})</option>)}</select>
       <label className="check"><input type="checkbox" checked={all} onChange={e => setAll(e.target.checked)} /> {t("С историей")}</label></>}>
-      <InsightList patientId={pid || undefined} role={role} all={all} refresh={refresh + tick} />
+      <InsightList patientId={pid || undefined} role={role} all={all} refresh={refresh + tick} onCart={onCart} />
     </Card>
     <Card title={t("Правила помощника")}>
       <DataTable rows={rules} cols={[
@@ -117,11 +117,11 @@ function RuleModal({ rule, onClose, onSaved }: { rule: any; onClose: () => void;
 }
 
 /** Раздел члена семьи «Советы». */
-export function Tips({ role, refresh }: { role: Role; refresh: number }) {
+export function Tips({ role, refresh, onCart }: { role: Role; refresh: number; onCart?: () => void }) {
   const [all, setAll] = useState(false);
   return <Card title={t("Советы помощника и рекомендации врача")} actions={
     <label className="check"><input type="checkbox" checked={all} onChange={e => setAll(e.target.checked)} /> {t("Показать выполненные")}</label>}>
-    <InsightList role={role} all={all} refresh={refresh} />
+    <InsightList role={role} all={all} refresh={refresh} onCart={onCart} />
     <p className="muted small">{t("Советы формирует помощник по вашим измерениям. Это не диагноз: при плохом самочувствии нажмите «Мне плохо» на главной странице или позвоните врачу.")}</p>
   </Card>;
 }

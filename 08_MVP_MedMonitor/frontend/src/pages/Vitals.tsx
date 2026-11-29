@@ -122,6 +122,7 @@ export function VitalsDiary({ patientId, role, refresh }: { patientId: number; r
   const toast = useToast();
   useEffect(() => { api(`/patients/${patientId}/vitals?limit=80`).then(setRows).catch(() => {}); }, [patientId, refresh, tick]);
   const del = async (r: any) => {
+    if (!window.confirm(t("Удалить запись «{0}»?", t(r.Name)))) return;
     try { await api(`/vitals/${r.ID}`, { method: "DELETE" }); toast(t("Запись удалена")); setTick(it => it + 1); }
     catch (e: any) { toast(e.message, true); }
   };
@@ -170,6 +171,7 @@ export function Labs({ patientId, role, refresh }: { patientId: number; role: Ro
   useEffect(() => { if (sel) api(`/patients/${patientId}/vitals/series?type=${sel}&days=365`).then(setSeries).catch(() => {}); }, [sel, patientId, tick]);
   const it = types.find(x => x.Code === sel);
   const del = async (r: any) => {
+    if (!window.confirm(t("Удалить запись «{0}»?", t(r.Name)))) return;
     try { await api(`/vitals/${r.ID}`, { method: "DELETE" }); toast(t("Запись удалена")); setTick(x => x + 1); } catch (e: any) { toast(e.message, true); }
   };
   return <div className="stack">

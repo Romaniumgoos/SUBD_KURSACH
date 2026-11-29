@@ -226,14 +226,17 @@ function CartView({ role, onChange, goOrders }: { role: Role; onChange: () => vo
 // ---------------------------------------------------------------- курсы валют (глава семьи)
 function Rates() {
   const [list, setList] = useState<any[]>([]);
+  const [editItem, setEditItem] = useState<any>(null);
+  const [rateVal, setRateVal] = useState("");
   const toast = useToast();
   const load = () => api("/currencies").then(setList).catch(e => toast(e.message, true));
   useEffect(() => { load(); }, []);
-  const edit = async (c: any) => {
-    const v = window.prompt(t("Курс: сколько BYN за {0} {1}?", c.scale, c.code), String(c.rate));
-    if (!v) return;
-    try { await api(`/currencies/${c.code}`, { method: "PUT", body: { rate: +v.replace(",", "."), scale: c.scale } }); toast(t("Курс сохранен")); load(); }
-    catch (e: any) { toast(e.message, true); }
+  const saveRate = async () => {
+    if (!editItem || !rateVal.trim()) return;
+    try {
+      await api(`/currencies/${editItem.code}`, { method: "PUT", body: { rate: +rateVal.replace(",", "."), scale: editItem.scale } });
+      toast(t("Курс сохранен")); setEditItem(null); load();
+    } catch (e: any) { toast(e.message, true); }
   };
   const refresh = async () => {
     try { const r = await api("/currencies/refresh", { body: {} }); toast(r.updated.length ? t("Курсы НБРБ загружены: {0}", r.updated.join(", ")) : t("Сайт НБРБ недоступен, курсы не изменились"), !r.updated.length); load(); }
@@ -244,7 +247,13 @@ function Rates() {
       { key: "c", title: t("Валюта"), render: c => <><b>{c.code}</b> {c.symbol} <span className="muted small">{lang === "en" ? c.nameEn : c.name}</span></> },
       { key: "r", title: t("Курс"), render: c => c.code === "BYN" ? t("базовая валюта") : `${c.scale} ${c.code} = ${c.rate} BYN` },
       { key: "u", title: t("Обновлен"), render: c => <span className="small">{fmtDate(c.updatedAt, true)} · {c.source === "nbrb" ? t("НБРБ") : c.source === "base" ? "—" : t("вручную")}</span> },
-      { key: "x", title: "", render: c => c.code !== "BYN" && <button className="btn small" onClick={() => edit(c)}>{t("Изменить")}</button> }]} />
+      { key: "x", title: "", render: c => c.code !== "BYN" && <button className="btn small" onClick={() => { setEditItem(c); setRateVal(String(c.rate)); }}>{t("Изменить")}</button> }]} />
+    {editItem && <Modal title={t("Курс валюты {0}", editItem.code)} onClose={() => setEditItem(null)}>
+      <Field label={t("Сколько BYN за {0} {1}", editItem.scale, editItem.code)}>
+        <input type="number" step="any" min="0.0001" value={rateVal} onChange={e => setRateVal(e.target.value)} autoFocus />
+      </Field>
+      <div className="row end gap"><button className="btn" onClick={() => setEditItem(null)}>{t("Отмена")}</button><button className="btn primary" onClick={saveRate}>{t("Сохранить")}</button></div>
+    </Modal>}
   </Card>;
 }
 

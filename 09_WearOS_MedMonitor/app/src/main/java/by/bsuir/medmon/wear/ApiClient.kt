@@ -14,6 +14,28 @@ sealed class ApiResult {
     data class Error(val message: String) : ApiResult()
 }
 
+data class WatchIntake(
+    val id: Long,
+    val drugName: String,
+    val dosage: String,
+    val instructions: String,
+    val scheduledAt: String,
+    val status: String,
+)
+
+data class WatchAlert(
+    val id: Long,
+    val level: String,
+    val message: String,
+    val createdAt: String,
+)
+
+data class CompanionData(
+    val patient: String,
+    val intakes: List<WatchIntake>,
+    val alerts: List<WatchAlert>,
+)
+
 /**
  * Клиент REST API АИС. Устройство аутентифицируется заголовками
  * X-Device-Id и X-Device-Key; ключ на сервере хранится в виде хэша BCrypt.
@@ -22,6 +44,51 @@ class ApiClient(private val settings: Settings) {
 
     /** Проверка регистрации часов: возвращает имя пациента. */
     fun ping(): ApiResult = request("GET", "/api/telemetry/ping", null)
+
+    /** Сводка для часов: имя владельца, приемы лекарств на сегодня и открытые оповещения. */
+    fun companion(): ApiResult = request("GET", "/api/telemetry/companion", null)
+
+    /** Отметка приема лекарства со смарт-часов (TAKEN / SKIPPED). */
+    fun markIntake(id: Long, status: String = "TAKEN"): ApiResult =
+        request("POST", "/api/telemetry/intakes/$id", JSONObject().put("status", status).toString())
+
+    /** Подтверждение прочтения оповещения на часах. */
+    fun confirmAlert(id: Long): ApiResult = request("POST", "/api/telemetry/alerts/$id/confirm", "{}")
+
+    /** Разбор ответа GET /api/telemetry/companion. */
+    fun parseCompanion(body: JSONObject): CompanionData {
+        val intakesArr = body.optJSONArray("intakes") ?: JSONArray()
+        val intakes = buildList {
+            for (i in 0 until intakesArr.length()) {
+                val o = intakesArr.getJSONObject(i)
+                add(
+                    WatchIntake(
+                        id = o.optLong("id"),
+                        drugName = o.optString("drugName"),
+                        dosage = o.optString("dosage"),
+                        instructions = o.optString("instructions"),
+                        scheduledAt = o.optString("scheduledAt"),
+                        status = o.optString("status"),
+                    )
+                )
+            }
+        }
+        val alertsArr = body.optJSONArray("alerts") ?: JSONArray()
+        val alerts = buildList {
+            for (i in 0 until alertsArr.length()) {
+                val o = alertsArr.getJSONObject(i)
+                add(
+                    WatchAlert(
+                        id = o.optLong("id"),
+                        level = o.optString("level"),
+                        message = o.optString("message"),
+                        createdAt = o.optString("createdAt"),
+                    )
+                )
+            }
+        }
+        return CompanionData(body.optString("patient"), intakes, alerts)
+    }
 
     /** Передача пакета измерений (POST /api/telemetry). */
     fun sendTelemetry(items: List<Measurement>): ApiResult {

@@ -44,11 +44,15 @@ data class Measurement(
  */
 class MeasurementStore(context: Context) {
     private val file = File(context.filesDir, "pending.jsonl")
+    private var cachedLen: Long = -1L
+    private var cachedMtime: Long = -1L
+    private var cachedSize: Int = 0
 
     @Synchronized
     fun add(items: List<Measurement>) {
         if (items.isEmpty()) return
         file.appendText(items.joinToString("") { it.toJson().toString() + "\n" })
+        invalidate()
         trim()
     }
 
@@ -58,19 +62,49 @@ class MeasurementStore(context: Context) {
 
     @Synchronized
     fun removeFirst(count: Int) {
-        file.writeText(readLines().drop(count).joinToString("") { it + "\n" })
+        val remaining = readLines().drop(count)
+        file.writeText(remaining.joinToString("") { it + "\n" })
+        updateCache(remaining.size)
     }
 
     @Synchronized
-    fun size(): Int = readLines().size
+    fun size(): Int {
+        if (!file.exists()) {
+            cachedLen = 0L
+            cachedMtime = 0L
+            cachedSize = 0
+            return 0
+        }
+        val len = file.length()
+        val mtime = file.lastModified()
+        if (len == cachedLen && mtime == cachedMtime) return cachedSize
+        return readLines().size.also { count ->
+            cachedLen = len
+            cachedMtime = mtime
+            cachedSize = count
+        }
+    }
+
+    private fun invalidate() {
+        cachedLen = -1L
+        cachedMtime = -1L
+    }
+
+    private fun updateCache(count: Int) {
+        cachedLen = if (file.exists()) file.length() else 0L
+        cachedMtime = if (file.exists()) file.lastModified() else 0L
+        cachedSize = count
+    }
 
     private fun readLines(): List<String> =
         if (file.exists()) file.readLines().filter { it.isNotBlank() } else emptyList()
 
     /** Хранится не более 7 суток показаний (при частоте раз в минуту). */
     private fun trim() {
-        val lines = readLines()
-        if (lines.size > MAX_ITEMS) file.writeText(lines.takeLast(MAX_ITEMS).joinToString("") { it + "\n" })
+        if (size() <= MAX_ITEMS) return
+        val kept = readLines().takeLast(MAX_ITEMS)
+        file.writeText(kept.joinToString("") { it + "\n" })
+        updateCache(kept.size)
     }
 
     companion object {

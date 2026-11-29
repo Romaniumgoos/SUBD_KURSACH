@@ -39,8 +39,11 @@ import java.util.Locale
 object Summary {
     fun pulse(s: Settings): String = s.lastPulse.takeIf { it > 0 }?.toString() ?: "--"
     fun steps(s: Settings): String = s.lastSteps.takeIf { it >= 0 }?.let { "%,d".format(Locale("ru"), it) } ?: "—"
-    fun sync(s: Settings): String =
-        if (s.lastSync > 0) "синхр. " + SimpleDateFormat("HH:mm", Locale("ru")).format(Date(s.lastSync)) else "нет синхронизации"
+    fun sync(s: Settings): String {
+        val en = s.language == "en"
+        return if (s.lastSync > 0) (if (en) "sync " else "синхр. ") + SimpleDateFormat("HH:mm", Locale.US).format(Date(s.lastSync))
+        else if (en) "not synced" else "нет синхронизации"
+    }
 }
 
 /**
@@ -52,6 +55,7 @@ class MedMonTile : TileService() {
     override fun onTileRequest(requestParams: RequestBuilders.TileRequest): ListenableFuture<TileBuilders.Tile> =
         CallbackToFutureAdapter.getFuture { done ->
             val s = Settings(this)
+            val en = s.language == "en"
             val pending = MeasurementStore(this).size()
             fun text(t: String, size: Float, color: Int) = LayoutElementBuilders.Text.Builder()
                 .setText(t)
@@ -65,12 +69,12 @@ class MedMonTile : TileService() {
             ).build()
             val column = LayoutElementBuilders.Column.Builder()
                 .setModifiers(ModifiersBuilders.Modifiers.Builder().setClickable(open).build())
-                .addContent(text("MedMonitor", 13f, 0xFF5EEAD4.toInt()))
-                .addContent(text("♥ ${Summary.pulse(s)}", 36f, 0xFFEF4444.toInt()))
-                .addContent(text("уд/мин", 12f, 0xFFBDBDBD.toInt()))
+                .addContent(text("MedMonitor", 13f, 0xFF14B8A6.toInt()))
+                .addContent(text("♥ ${Summary.pulse(s)}", 36f, 0xFFF87171.toInt()))
+                .addContent(text(if (en) "bpm" else "уд/мин", 12f, 0xFF9EB3BC.toInt()))
                 .addContent(LayoutElementBuilders.Spacer.Builder().setHeight(dp(6f)).build())
-                .addContent(text("Шаги: ${Summary.steps(s)}", 14f, 0xFFFFFFFF.toInt()))
-                .addContent(text(if (pending > 0) "в очереди: $pending" else Summary.sync(s), 12f, 0xFFBDBDBD.toInt()))
+                .addContent(text((if (en) "Steps: " else "Шаги: ") + Summary.steps(s), 14f, 0xFFF1F6F8.toInt()))
+                .addContent(text(if (pending > 0) (if (en) "queued: $pending" else "в очереди: $pending") else Summary.sync(s), 12f, 0xFF9EB3BC.toInt()))
                 .build()
             done.set(
                 TileBuilders.Tile.Builder()

@@ -48,6 +48,11 @@ class Settings(context: Context) {
         get() = prefs.getInt("last_steps", -1)
         set(v) = prefs.edit().putInt("last_steps", v).apply()
 
+    var language: String
+        get() = prefs.getString("lang", null)
+            ?: if (java.util.Locale.getDefault().language.startsWith("en")) "en" else "ru"
+        set(v) = prefs.edit().putString("lang", if (v == "en") "en" else "ru").apply()
+
     /** Содержимое QR-кода для регистрации часов администратором. */
     fun qrPayload(model: String = android.os.Build.MODEL ?: ""): String =
         org.json.JSONObject().put("uid", deviceUid).put("key", deviceKey).put("model", model).toString()

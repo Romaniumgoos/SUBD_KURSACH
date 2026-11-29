@@ -935,6 +935,48 @@ func TestDiscountAndCurrencyConversion(t *testing.T) {
 	mem.expect(403, "PUT", "/api/currencies/USD", map[string]any{"rate": 1}, nil)
 }
 
+func TestWearCompanionEndpoints(t *testing.T) {
+	adm, _ := login2(t, "alexey")
+	var reg struct {
+		DeviceUID, DeviceKey string
+	}
+	adm.expect(201, "POST", "/api/devices", map[string]any{
+		"patientId": 2, "deviceUid": "WEAR-990011", "model": "Pixel Watch 2",
+	}, &reg)
+	h := map[string]string{"X-Device-Id": reg.DeviceUID, "X-Device-Key": reg.DeviceKey}
+
+	var comp struct {
+		Patient string `json:"patient"`
+		Intakes []struct {
+			ID int64 `json:"id"`
+		} `json:"intakes"`
+	}
+	c := &client{h: adm.h}
+	_ = c
+	reqComp, _ := http.NewRequest("GET", testSrv.URL+"/api/telemetry/companion", nil)
+	for k, v := range h {
+		reqComp.Header.Set(k, v)
+	}
+	resp, err := http.DefaultClient.Do(reqComp)
+	if err != nil || resp.StatusCode != 200 {
+		t.Fatalf("companion status=%v err=%v", resp.StatusCode, err)
+	}
+	json.NewDecoder(resp.Body).Decode(&comp)
+	resp.Body.Close()
+	if comp.Patient == "" {
+		t.Fatalf("expected patient name in companion response: %+v", comp)
+	}
+
+	reqBad, _ := http.NewRequest("GET", testSrv.URL+"/api/telemetry/companion", nil)
+	reqBad.Header.Set("X-Device-Id", reg.DeviceUID)
+	reqBad.Header.Set("X-Device-Key", "wrong-key")
+	respBad, _ := http.DefaultClient.Do(reqBad)
+	if respBad.StatusCode != 401 {
+		t.Fatalf("expected 401 for wrong device key, got %d", respBad.StatusCode)
+	}
+	respBad.Body.Close()
+}
+
 func abs(x float64) float64 {
 	if x < 0 {
 		return -x

@@ -45,7 +45,7 @@ function FamilyCardView({ m, open }: { m: any; open: (id: number) => void }) {
       : <div className="muted small">{t("Отклонений нет")}</div>}
     <div className="fvitals">
       <div><span>{t("Давление")}</span><b>{m.bp || "—"}</b>{m.bpAt && <small>{ago(m.bpAt)}</small>}</div>
-      <div><span>{t("Пульс")}</span><b>{m.pulse ?? "—"}</b><small>SpO2 {m.spo2 ?? "—"}%</small></div>
+      <div><span>{t("Пульс")}</span><b>{m.pulse ?? "—"}</b><small>{m.spo2 != null ? `SpO2 ${m.spo2}%` : m.hasDevice ? t("смарт-часы") : t("без часов")}</small></div>
       <div><span>{m.glucose != null ? t("Глюкоза") : t("Шаги")}</span><b>{m.glucose != null ? m.glucose.toFixed(1) : m.steps != null ? m.steps.toLocaleString(locale()) : "—"}</b>
         <small>{m.glucose != null ? t("ммоль/л") : t("за сегодня")}</small></div>
       <div><span>{t("Лекарства")}</span><b>{m.dosesToday ? tServer(m.dosesToday) : "—"}</b><small>{m.adherence != null ? t("приверженность {0}%", m.adherence) : t("не назначены")}</small></div>
@@ -59,7 +59,7 @@ function FamilyCardView({ m, open }: { m: any; open: (id: number) => void }) {
 }
 
 // ---------------------------------------------------------------- карточка члена семьи
-export function MemberCard({ id, role, refresh }: { id: number; role: Role; refresh: number }) {
+export function MemberCard({ id, role, refresh, onCart }: { id: number; role: Role; refresh: number; onCart?: () => void }) {
   const [p, setP] = useState<any>(null);
   const [hours, setHours] = useState(24);
   const [tele, setTele] = useState<any[]>([]);
@@ -107,19 +107,22 @@ export function MemberCard({ id, role, refresh }: { id: number; role: Role; refr
         {open.length > 0 && <Card title={t("Открытые оповещения ({0})", open.length)}>
           <AlertTable rows={open} role={role} onAck={ack} />
         </Card>}
-        <Card title={t("Пульс и сатурация со смарт-часов")} actions={[6, 24, 72, 168].map(h =>
-          <button key={h} className={"btn small " + (hours === h ? "primary" : "")} onClick={() => setHours(h)}>{h < 48 ? h + t(" ч") : h / 24 + t(" сут")}</button>)}>
-          {tele.length === 0 ? <div className="muted">{t("Данных с часов за период нет")}</div> : <>
-            <LineChart labels={labels} series={[
-              { name: t("Пульс"), color: "#dc2626", values: tele.map(it => it.Pulse), band: [50, 100] },
-              { name: "SpO2", color: "#2563eb", values: tele.map(it => it.SpO2) }]} yMin={30} yMax={150} />
-            <div className="legend-inline"><span><i style={{ background: "#dc2626" }} />{t("Пульс, уд/мин")}</span><span><i style={{ background: "#2563eb" }} />SpO2, %</span></div></>}
-        </Card>
+        {(() => {
+          const hasSpo2 = tele.some(it => it.SpO2 != null);
+          return <Card title={hasSpo2 ? t("Пульс и сатурация со смарт-часов") : t("Пульс со смарт-часов")} actions={[6, 24, 72, 168].map(h =>
+            <button key={h} className={"btn small " + (hours === h ? "primary" : "")} onClick={() => setHours(h)}>{h < 48 ? h + t(" ч") : h / 24 + t(" сут")}</button>)}>
+            {tele.length === 0 ? <div className="muted">{t("Данных с часов за период нет")}</div> : <>
+              <LineChart labels={labels} series={[
+                { name: t("Пульс"), color: "#dc2626", values: tele.map(it => it.Pulse), band: [50, 100] },
+                ...(hasSpo2 ? [{ name: "SpO2", color: "#2563eb", values: tele.map(it => it.SpO2) }] : [])]} yMin={30} yMax={150} />
+              <div className="legend-inline"><span><i style={{ background: "#dc2626" }} />{t("Пульс, уд/мин")}</span>{hasSpo2 && <span><i style={{ background: "#2563eb" }} />SpO2, %</span>}</div></>}
+          </Card>;
+        })()}
         <VitalsOverview patientId={id} role={role} refresh={refresh + tick} />
         <ConditionsCard patientId={id} role={role} onChange={() => setTick(it => it + 1)} />
       </>}
       {tab === "meds" && <Medications patientId={id} role={role} refresh={refresh} />}
-      {tab === "tips" && <Card title={t("Советы помощника и рекомендации врача")}><InsightList patientId={id} role={role} all refresh={refresh + tick} /></Card>}
+      {tab === "tips" && <Card title={t("Советы помощника и рекомендации врача")}><InsightList patientId={id} role={role} all refresh={refresh + tick} onCart={onCart} /></Card>}
       {norm && <ThresholdModal patientId={id} onClose={() => setNorm(false)} />}
       {rec && <RecommendationModal patientId={id} onClose={() => setRec(false)} onSaved={() => { setTick(it => it + 1); setTab("tips"); }} />}
     </div>

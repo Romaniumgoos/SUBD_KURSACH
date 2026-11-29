@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { api, loadSession, logout, Session, Role, STATUS_RU, subscribeEvents } from "./api";
-import { ToastHost, useToast , LangSwitch } from "./ui";
+import { LangSwitch, NavIcon, ToastHost, useToast } from "./ui";
 import Login, { ResetPassword } from "./pages/Login";
 import { Outbox, Security } from "./pages/Extra";
 import { Medications, PatientToday } from "./pages/Care";
@@ -12,22 +12,22 @@ import { Audit, Devices, Users } from "./pages/Admin";
 import { Labs, VitalsDiary } from "./pages/Vitals";
 import { t, locale } from "./i18n";
 
-type Page = { id: string; title: string; icon: string };
+type Page = { id: string; title: string };
 // ADMIN — глава семьи, DOCTOR — семейный врач, PATIENT — член семьи
 const MENU: Record<Role, Page[]> = {
-  ADMIN: [{ id: "family", title: t("Семья"), icon: "⌂" }, { id: "assistant", title: t("Помощник"), icon: "✦" },
-    { id: "alerts", title: t("Оповещения"), icon: "!" }, { id: "pharmacy", title: t("Аптечка"), icon: "✚" },
-    { id: "analytics", title: t("Аналитика"), icon: "▦" }, { id: "members", title: t("Члены семьи"), icon: "☺" },
-    { id: "devices", title: t("Устройства"), icon: "⌚" }, { id: "products", title: t("Справочник лекарств"), icon: "☰" },
-    { id: "users", title: t("Пользователи"), icon: "⚙" }, { id: "audit", title: t("Журнал аудита"), icon: "⛨" }, { id: "outbox", title: t("Почта"), icon: "✉" }],
-  DOCTOR: [{ id: "family", title: t("Мои пациенты"), icon: "⌂" }, { id: "alerts", title: t("Оповещения"), icon: "!" },
-    { id: "assistant", title: t("Помощник"), icon: "✦" }, { id: "analytics", title: t("Аналитика"), icon: "▦" }],
-  PATIENT: [{ id: "today", title: t("Сегодня"), icon: "☀" }, { id: "diary", title: t("Дневник здоровья"), icon: "✎" },
-    { id: "meds", title: t("Лекарства"), icon: "℞" }, { id: "labs", title: t("Анализы"), icon: "⚗" },
-    { id: "tips", title: t("Советы"), icon: "✦" }, { id: "pharmacy", title: t("Аптечка"), icon: "✚" }],
+  ADMIN: [{ id: "family", title: t("Семья") }, { id: "assistant", title: t("Помощник") },
+    { id: "alerts", title: t("Оповещения") }, { id: "pharmacy", title: t("Аптечка") },
+    { id: "analytics", title: t("Аналитика") }, { id: "members", title: t("Члены семьи") },
+    { id: "devices", title: t("Устройства") }, { id: "products", title: t("Справочник лекарств") },
+    { id: "users", title: t("Пользователи") }, { id: "audit", title: t("Журнал аудита") }, { id: "outbox", title: t("Почта") }],
+  DOCTOR: [{ id: "family", title: t("Мои пациенты") }, { id: "alerts", title: t("Оповещения") },
+    { id: "assistant", title: t("Помощник") }, { id: "analytics", title: t("Аналитика") }],
+  PATIENT: [{ id: "today", title: t("Сегодня") }, { id: "diary", title: t("Дневник здоровья") },
+    { id: "meds", title: t("Лекарства") }, { id: "labs", title: t("Анализы") },
+    { id: "tips", title: t("Советы") }, { id: "pharmacy", title: t("Аптечка") }],
 };
-const MY: Page = { id: "mine", title: t("Мое здоровье"), icon: "♥" };
-const SECURITY: Page = { id: "security", title: t("Безопасность"), icon: "⚿" };
+const MY: Page = { id: "mine", title: t("Мое здоровье") };
+const SECURITY: Page = { id: "security", title: t("Безопасность") };
 
 export default function App() {
   const tokenFromHash = () => location.hash.startsWith("#/reset") ? new URLSearchParams(location.hash.split("?")[1] || "").get("token") : null;
@@ -82,10 +82,10 @@ function Main() {
   const pid = role === "PATIENT" ? session.user.pid! : me.memberId!;
 
   let content: React.ReactNode = null;
-  if (member) content = <MemberCard id={member} role={role} refresh={tick} />;
+  if (member) content = <MemberCard id={member} role={role} refresh={tick} onCart={refreshCart} />;
   else switch (page) {
     case "family": content = <FamilyBoard role={role} open={open} refresh={tick} />; break;
-    case "assistant": content = <Assistant role={role} refresh={tick} />; break;
+    case "assistant": content = <Assistant role={role} refresh={tick} onCart={refreshCart} />; break;
     case "alerts": content = <Alerts role={role} open={open} refresh={tick} />; break;
     case "pharmacy": content = <Pharmacy role={role} onCart={refreshCart} cartCount={cartCount} />; break;
     case "analytics": content = <Analytics role={role} />; break;
@@ -96,12 +96,12 @@ function Main() {
     case "audit": content = <Audit />; break;
     case "outbox": content = <Outbox />; break;
     case "security": content = <Security />; break;
-    case "mine": content = <MemberCard id={pid} role={role} refresh={tick} />; break;
-    case "today": content = <PatientToday patientId={pid} go={go} refresh={tick} />; break;
+    case "mine": content = <MemberCard id={pid} role={role} refresh={tick} onCart={refreshCart} />; break;
+    case "today": content = <PatientToday patientId={pid} go={go} refresh={tick} onCart={refreshCart} />; break;
     case "diary": content = <VitalsDiary patientId={pid} role={role} refresh={tick} />; break;
     case "meds": content = <Medications patientId={pid} role={role} refresh={tick} />; break;
     case "labs": content = <Labs patientId={pid} role={role} refresh={tick} />; break;
-    case "tips": content = <Tips role={role} refresh={tick} />; break;
+    case "tips": content = <Tips role={role} refresh={tick} onCart={refreshCart} />; break;
   }
 
   const alertsPage = role === "PATIENT" ? "today" : "alerts";
@@ -111,7 +111,7 @@ function Main() {
           <div className="brand"><div className="logo">♥</div><div><b>MedMonitor Home</b><small>{t("семейный помощник здоровья")}</small></div></div>
           <nav>{menu.map(p => (
             <button key={p.id} className={page === p.id && !member ? "active" : ""} onClick={() => go(p.id)}>
-              <span className="ico">{p.icon}</span>{p.title}{p.id === "pharmacy" && cartCount > 0 && <span className="pill">{cartCount}</span>}
+              <span className="ico"><NavIcon name={p.id} /></span>{p.title}{p.id === "pharmacy" && cartCount > 0 && <span className="pill">{cartCount}</span>}
               {p.id === alertsPage && unread > 0 && <span className="pill danger-pill">{unread}</span>}
             </button>))}
           </nav>
@@ -123,8 +123,15 @@ function Main() {
         </aside>
         <main>
           <header className="topbar">
-            <h2>{member ? <><a onClick={() => setMember(null)}>{current?.title}</a> {t("/ Карточка члена семьи")}</> : current?.title}</h2>
-            <div className="row gap center-v"><span className="muted small">{new Date().toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</span><LangSwitch /></div>
+            <div className="row gap center-v">
+              {member && <button className="btn small" onClick={() => setMember(null)}>← {t("К списку")}</button>}
+              <h2>{member ? <><a onClick={() => setMember(null)}>{current?.title}</a> {t("/ Карточка члена семьи")}</> : current?.title}</h2>
+            </div>
+            <div className="row gap center-v">
+              <span className="live-pill" title="Server-Sent Events"><i />{t("Live")}</span>
+              <span className="muted small topdate">{new Date().toLocaleDateString(locale(), { weekday: "short", day: "numeric", month: "long", year: "numeric" })}</span>
+              <LangSwitch />
+            </div>
           </header>
           <div className="content">{content}</div>
         </main>

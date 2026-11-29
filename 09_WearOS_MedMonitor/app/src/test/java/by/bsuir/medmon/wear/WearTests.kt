@@ -241,4 +241,39 @@ class WearTests {
         assertTrue(back.sos)
         assertEquals(false, Measurement(70, 97, t0).toJson().has("sos"))
     }
+
+    @Test
+    fun companionSyncsIntakesAndMarksTaken() {
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """{"patient":"Николай Рогаль","intakes":[{"id":12,"drugName":"Эналаприл","dosage":"5 мг","instructions":"после еды","scheduledAt":"2026-11-01T09:00:00Z","status":"PLANNED"}],"alerts":[{"id":5,"level":"HIGH","message":"Высокий пульс","createdAt":"2026-11-01T08:50:00Z"}]}"""
+            )
+        )
+        server.enqueue(MockResponse().setResponseCode(200).setBody("""{"ok":true,"status":"TAKEN"}"""))
+        server.enqueue(MockResponse().setResponseCode(200).setBody("""{"ok":true}"""))
+
+        val api = ApiClient(settings)
+        val res = api.companion() as ApiResult.Ok
+        val data = api.parseCompanion(res.body)
+        assertEquals("Николай Рогаль", data.patient)
+        assertEquals(1, data.intakes.size)
+        assertEquals("Эналаприл", data.intakes[0].drugName)
+        assertEquals(1, data.alerts.size)
+
+        assertTrue(api.markIntake(12, "TAKEN") is ApiResult.Ok)
+        assertTrue(api.confirmAlert(5) is ApiResult.Ok)
+        assertEquals("/api/telemetry/companion", server.takeRequest().path)
+        val markReq = server.takeRequest()
+        assertEquals("/api/telemetry/intakes/12", markReq.path)
+        assertEquals("TAKEN", JSONObject(markReq.body.readUtf8()).getString("status"))
+        assertEquals("/api/telemetry/alerts/5/confirm", server.takeRequest().path)
+    }
+
+    @Test
+    fun languagePreferencePersists() {
+        settings.language = "en"
+        assertEquals("en", Settings(ctx).language)
+        settings.language = "ru"
+        assertEquals("ru", Settings(ctx).language)
+    }
 }

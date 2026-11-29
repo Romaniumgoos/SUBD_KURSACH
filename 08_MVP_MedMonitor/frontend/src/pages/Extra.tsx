@@ -45,8 +45,10 @@ export function Security() {
 export function Outbox() {
   const [data, setData] = useState<any>({ items: [], smtpConfigured: false });
   const [open, setOpen] = useState<any>(null);
-  useEffect(() => { api("/admin/outbox").then(setData); }, []);
-  return <Card title={t("Исходящие письма")}>
+  const toast = useToast();
+  const load = () => api("/admin/outbox").then(setData).catch(e => toast(e.message, true));
+  useEffect(() => { load(); }, []);
+  return <Card title={t("Исходящие письма")} actions={<button className="btn small" onClick={load}>{t("Обновить")}</button>}>
     {!data.smtpConfigured && <div className="note">{t("Почтовый сервер не настроен (переменные SMTP_HOST, SMTP_USER, SMTP_PASSWORD): письма сохраняются в очереди и отображаются здесь. После настройки SMTP они будут отправлены автоматически.")}</div>}
     <DataTable<any> rows={data.items} cols={[
       { key: "t", title: t("Создано"), render: m => fmtDate(m.createdAt, true) },
