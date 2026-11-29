@@ -5,13 +5,21 @@ import { api, fmtDate } from "../api";
 import { Card, DataTable, Field, Modal, useToast } from "../ui";
 import { t } from "../i18n";
 
-// ---------------- Безопасность: смена пароля и активные сеансы ----------------
+// ---------------- Безопасность: личный профиль, смена пароля и активные сеансы ----------------
 export function Security() {
   const [f, setF] = useState({ oldPassword: "", newPassword: "", repeat: "" });
+  const [prof, setProf] = useState<{ memberId: number; phone: string; address: string; notes: string }>({ memberId: 0, phone: "", address: "", notes: "" });
   const [sessions, setSessions] = useState<any[]>([]);
   const toast = useToast();
-  const load = () => api("/auth/sessions").then(setSessions).catch(e => toast(e.message, true));
+  const load = () => {
+    api("/auth/sessions").then(setSessions).catch(e => toast(e.message, true));
+    api("/auth/me").then(m => setProf({ memberId: m.memberId || 0, phone: m.phone || "", address: m.address || "", notes: m.notes || "" })).catch(() => {});
+  };
   useEffect(() => { load(); }, []);
+  const saveProf = async () => {
+    try { await api("/me/profile", { method: "PUT", body: { phone: prof.phone, address: prof.address, notes: prof.notes } }); toast(t("Профиль обновлен")); }
+    catch (e: any) { toast(e.message, true); }
+  };
   const change = async () => {
     if (f.newPassword !== f.repeat) { toast(t("Пароли не совпадают"), true); return; }
     try {
@@ -23,7 +31,15 @@ export function Security() {
   const device = (ua: string) => /Android/.test(ua) ? "Android" : /iPhone|iPad/.test(ua) ? "iOS" : /Windows/.test(ua) ? "Windows"
     : /Mac OS/.test(ua) ? "macOS" : /Linux/.test(ua) ? "Linux" : t("Неизвестное устройство");
   const browser = (ua: string) => /Edg\//.test(ua) ? "Edge" : /Chrome\//.test(ua) ? "Chrome" : /Firefox\//.test(ua) ? "Firefox" : /Safari\//.test(ua) ? "Safari" : "";
-  return <div className="grid2 top">
+  return <div className="stack">
+    {prof.memberId > 0 && <Card title={t("Личные контакты и особенности ухода")} actions={<button className="btn small primary" onClick={saveProf}>{t("Сохранить профиль")}</button>}>
+      <div className="vgrid">
+        <Field label={t("Телефон")}><input value={prof.phone} onChange={e => setProf({ ...prof, phone: e.target.value })} placeholder="+375291234567" /></Field>
+        <Field label={t("Адрес")}><input value={prof.address} onChange={e => setProf({ ...prof, address: e.target.value })} /></Field>
+        <Field label={t("Заметки (аллергии, особенности)")}><input value={prof.notes} onChange={e => setProf({ ...prof, notes: e.target.value })} /></Field>
+      </div>
+    </Card>}
+    <div className="grid2 top">
     <Card title={t("Смена пароля")}>
       <Field label={t("Текущий пароль")}><input type="password" value={f.oldPassword} onChange={e => setF({ ...f, oldPassword: e.target.value })} /></Field>
       <Field label={t("Новый пароль")}><input type="password" value={f.newPassword} onChange={e => setF({ ...f, newPassword: e.target.value })} /></Field>
@@ -38,7 +54,7 @@ export function Security() {
         { key: "c", title: t("Вход"), render: s => fmtDate(s.createdAt, true) },
         { key: "a", title: "", render: s => !s.current && <button className="btn small danger" onClick={() => revoke(s)}>{t("Завершить")}</button> }]} />
     </Card>
-  </div>;
+  </div></div>;
 }
 
 // ---------------- Почтовая очередь (глава семьи) ----------------

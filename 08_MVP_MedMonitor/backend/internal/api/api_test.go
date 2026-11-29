@@ -178,18 +178,22 @@ func TestMembersAndPasswordPolicy(t *testing.T) {
 	if r.User.Role != "PATIENT" || r.User.Pid != out.ID {
 		t.Fatalf("создан не член семьи: %+v", r.User)
 	}
-	// семейный врач сразу получил доступ к новому члену семьи
+	// по умолчанию доступ врачам к новому члену семьи не открыт без явного согласия
 	var n int
 	testDB.QueryRow(`SELECT count(*) FROM patient_doctor WHERE patient_id = $1`, out.ID).Scan(&n)
-	if n != 1 {
-		t.Fatal("врач не получил доступ к новому члену семьи")
+	if n != 0 {
+		t.Fatal("врач не должен получать автоматический доступ к новому члену семьи")
 	}
-	// член семьи не может добавлять родственников
+	// член семьи не может добавлять родственников; диагноз ставит только врач
 	mem, _ := login(t, "new.member", "Secret123")
 	mem.expect(403, "POST", "/api/members", body, nil)
-	// заболевание: код не из МКБ-10 отклоняется
-	adm.expect(400, "POST", fmt.Sprintf("/api/members/%d/conditions", out.ID), map[string]string{"code": "Q99.9"}, nil)
-	adm.expect(201, "POST", fmt.Sprintf("/api/members/%d/conditions", out.ID), map[string]string{"code": "I10"}, nil)
+	adm.expect(403, "POST", fmt.Sprintf("/api/members/%d/conditions", out.ID), map[string]string{"code": "I10"}, nil)
+	var docID int
+	testDB.QueryRow(`SELECT id FROM doctors WHERE user_id = (SELECT id FROM users WHERE username = 'ivanova.doc')`).Scan(&docID)
+	adm.expect(200, "POST", fmt.Sprintf("/api/members/%d/doctor", out.ID), map[string]any{"doctorId": docID, "access": true}, nil)
+	doc, _ := login2(t, "ivanova.doc")
+	doc.expect(400, "POST", fmt.Sprintf("/api/members/%d/conditions", out.ID), map[string]string{"code": "Q99.9"}, nil)
+	doc.expect(201, "POST", fmt.Sprintf("/api/members/%d/conditions", out.ID), map[string]string{"code": "I10"}, nil)
 }
 
 func TestLoginLockoutAndUnblock(t *testing.T) {
@@ -308,6 +312,10 @@ func TestAccessControl(t *testing.T) {
 	privID := newMember(t, "private.member")
 	var docID int
 	testDB.QueryRow(`SELECT id FROM doctors WHERE user_id = (SELECT id FROM users WHERE username = 'ivanova.doc')`).Scan(&docID)
+	// без разрешения доступ врачу закрыт изначально, при открытии — работает, при отзыве — закрывается
+	doc.expect(403, "GET", fmt.Sprintf("/api/members/%d", privID), nil, nil)
+	adm.expect(200, "POST", fmt.Sprintf("/api/members/%d/doctor", privID), map[string]any{"doctorId": docID, "access": true}, nil)
+	doc.expect(200, "GET", fmt.Sprintf("/api/members/%d", privID), nil, nil)
 	adm.expect(200, "POST", fmt.Sprintf("/api/members/%d/doctor", privID), map[string]any{"doctorId": docID, "access": false}, nil)
 	doc.expect(403, "GET", fmt.Sprintf("/api/members/%d", privID), nil, nil)
 	doc.expect(403, "GET", fmt.Sprintf("/api/patients/%d/vitals/latest", privID), nil, nil)
@@ -973,6 +981,64 @@ func TestWearCompanionEndpoints(t *testing.T) {
 		t.Fatalf("expected 401 for wrong device key, got %d", respBad.StatusCode)
 	}
 	respBad.Body.Close()
+}
+
+func TestRolesRegistrationNormsAndCart(t *testing.T) {
+	adm, _ := login2(t, "alexey")
+	doc, _ := login2(t, "ivanova.doc")
+	// 1. Вход по e-mail
+	var admEmail string
+	must(testDB.QueryRow(`SELECT email FROM users WHERE username = 'alexey'`).Scan(&admEmail))
+	_, er := login(t, strings.ToUpper(admEmail), demoPass)
+	if er.User.Sub != 1 || er.User.Role != "ADMIN" {
+		t.Fatalf("вход по e-mail: %+v", er.User)
+	}
+	// 2. Самостоятельная регистрация + подтверждение главой семьи
+	anon := newClient(t)
+	anon.expect(201, "POST", "/api/auth/register", map[string]string{
+		"username": "self.reg", "password": "SelfReg123", "email": "self.reg@test.by",
+		"lastName": "Смирнова", "firstName": "Елена", "relation": "дочь", "birthDate": "2002-04-12", "gender": "F",
+	}, nil)
+	anon.expect(403, "POST", "/api/auth/login", map[string]string{"username": "self.reg", "password": "SelfReg123"}, nil)
+	var users []struct {
+		ID         int
+		Username   string
+		IsApproved bool
+	}
+	adm.expect(200, "GET", "/api/users?status=pending", nil, &users)
+	var selfID int
+	for _, u := range users {
+		if u.Username == "self.reg" && !u.IsApproved {
+			selfID = u.ID
+		}
+	}
+	if selfID == 0 {
+		t.Fatal("самостоятельно зарегистрированный пользователь не найден в списке ожидания")
+	}
+	adm.expect(200, "POST", fmt.Sprintf("/api/users/%d/approve", selfID), nil, nil)
+	mem, _ := login(t, "self.reg@test.by", "SelfReg123")
+	// 3. Редактирование собственного профиля и смена роли
+	mem.expect(200, "PUT", "/api/me/profile", map[string]string{"phone": "+375291112233", "address": "г. Минск", "notes": "аллергия на пенициллин"}, nil)
+	adm.expect(200, "PATCH", fmt.Sprintf("/api/users/%d/role", selfID), map[string]string{"role": "ADMIN"}, nil)
+	_, promoted := login(t, "self.reg", "SelfReg123")
+	if promoted.User.Role != "ADMIN" {
+		t.Fatalf("роль не обновлена: %+v", promoted.User)
+	}
+	adm.expect(200, "PATCH", fmt.Sprintf("/api/users/%d/role", selfID), map[string]string{"role": "PATIENT"}, nil)
+	mem, mr := login(t, "self.reg", "SelfReg123")
+	// 4. Валидация норм, сброс нормы и разграничение ADMIN vs DOCTOR
+	adm.expect(403, "POST", "/api/thresholds", map[string]any{"patientId": 2, "metric": "PULSE", "min": 55, "max": 95}, nil)
+	doc.expect(400, "POST", "/api/thresholds", map[string]any{"patientId": 2, "metric": "PULSE", "min": 5, "max": 95}, nil)
+	doc.expect(201, "POST", "/api/thresholds", map[string]any{"patientId": 2, "metric": "PULSE", "min": 55, "max": 95}, nil)
+	doc.expect(200, "DELETE", "/api/thresholds?patientId=2&metric=PULSE", nil, nil)
+	adm.expect(201, "POST", "/api/thresholds", map[string]any{"patientId": 0, "metric": "STEPS", "min": 4000, "max": 20000}, nil)
+	adm.expect(403, "POST", "/api/prescriptions", map[string]any{"patientId": mr.User.Pid, "drugName": "Аспирин", "dosage": "75 мг", "times": []string{"09:00"}}, nil)
+	// 5. Корзина пациента -> отправка главе семьи -> оформление заказа только у ADMIN
+	var prods []struct{ ID int }
+	mem.expect(200, "GET", "/api/products", nil, &prods)
+	mem.expect(200, "POST", "/api/cart/items", map[string]any{"productId": prods[0].ID, "quantity": 1}, nil)
+	mem.expect(403, "POST", "/api/cart/checkout", map[string]string{"pharmacy": "Аптека №1"}, nil)
+	mem.expect(200, "POST", "/api/cart/submit", nil, nil)
 }
 
 func abs(x float64) float64 {

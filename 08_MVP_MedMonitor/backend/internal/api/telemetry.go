@@ -1,6 +1,7 @@
 package api
 
 import (
+	"fmt"
 	"net/http"
 	"strings"
 	"time"
@@ -296,40 +297,49 @@ func (s *Server) raiseSOS(r *http.Request, patient int, comment, via string) err
 func (s *Server) ListThresholds(w http.ResponseWriter, r *http.Request) {
 	c := claimsOf(r)
 	pid := queryInt(r, "patientId", 0)
-	if pid != 0 && !s.canAccessPatient(r, pid) {
+	if c.Role == "PATIENT" {
+		pid = c.ProfileID
+	} else if pid != 0 && !s.canAccessPatient(r, pid) {
 		writeError(w, http.StatusForbidden, "доступ запрещен")
 		return
 	}
+	hist := queryInt(r, "history", 0) == 1
 	rows, err := s.DB.QueryContext(r.Context(), `
-		SELECT t.id, COALESCE(p.first_name || ' (' || p.relation || ')', 'Общая норма'), t.metric_code,
-		       t.min_value, t.max_value, COALESCE(u.username, '—'), t.valid_from
-		  FROM medical_thresholds t LEFT JOIN patients p ON p.id = t.patient_id
+		SELECT t.id, COALESCE(t.patient_id, 0), COALESCE(p.first_name || ' (' || p.relation || ')', 'Общая норма'),
+		       t.metric_code, vt.name, vt.unit, t.min_value, t.max_value, COALESCE(u.username, '—'), t.valid_from, t.valid_to
+		  FROM medical_thresholds t
+		  JOIN vital_types vt ON vt.code = t.metric_code
+		  LEFT JOIN patients p ON p.id = t.patient_id
 		  LEFT JOIN users u ON u.id = t.set_by
-		 WHERE t.valid_to IS NULL AND ($1 = 0 OR t.patient_id = $1 OR t.patient_id IS NULL)
+		 WHERE ($4 OR t.valid_to IS NULL) AND ($1 = 0 OR t.patient_id = $1 OR t.patient_id IS NULL)
 		   AND ($2 <> 'DOCTOR' OR t.patient_id IS NULL OR EXISTS (SELECT 1 FROM patient_doctor pd WHERE pd.patient_id = t.patient_id AND pd.doctor_id = $3))
-		 ORDER BY t.patient_id NULLS FIRST, t.metric_code`, pid, c.Role, c.ProfileID)
+		 ORDER BY t.patient_id NULLS FIRST, vt.sort_order, t.valid_from DESC`, pid, c.Role, c.ProfileID, hist)
 	if err != nil {
 		dbError(w, err)
 		return
 	}
 	defer rows.Close()
 	type th struct {
-		ID              int
-		Patient, Metric string
-		Min, Max        float64
-		Doctor          string
-		From            time.Time
+		ID, PatientID           int
+		Patient, Metric         string
+		MetricName, Unit        string
+		Min, Max                float64
+		Doctor                  string
+		From                    time.Time
+		To                      *time.Time
 	}
 	list := []th{}
 	for rows.Next() {
 		var t th
-		rows.Scan(&t.ID, &t.Patient, &t.Metric, &t.Min, &t.Max, &t.Doctor, &t.From)
+		rows.Scan(&t.ID, &t.PatientID, &t.Patient, &t.Metric, &t.MetricName, &t.Unit, &t.Min, &t.Max, &t.Doctor, &t.From, &t.To)
 		list = append(list, t)
 	}
 	writeJSON(w, http.StatusOK, list)
 }
 
-// SetThreshold — установка индивидуальной нормы с закрытием предыдущей версии.
+// SetThreshold — установка нормы с проверкой физиологического диапазона и ролей:
+// семейный врач (DOCTOR) задает индивидуальные нормы своим пациентам;
+// глава семьи (ADMIN) может корректировать только общие базовые нормы (patientId = 0).
 func (s *Server) SetThreshold(w http.ResponseWriter, r *http.Request) {
 	var q struct {
 		PatientID int
@@ -340,16 +350,36 @@ func (s *Server) SetThreshold(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "некорректный запрос")
 		return
 	}
-	if !s.canAccessPatient(r, q.PatientID) {
-		writeError(w, http.StatusForbidden, "член семьи не наблюдается у вас")
-		return
+	c := claimsOf(r)
+	if c.Role == "DOCTOR" {
+		if q.PatientID <= 0 {
+			writeError(w, http.StatusForbidden, "врач устанавливает индивидуальную норму конкретному пациенту")
+			return
+		}
+		if !s.canAccessPatient(r, q.PatientID) {
+			writeError(w, http.StatusForbidden, "член семьи не наблюдается у вас")
+			return
+		}
+	} else if c.Role == "ADMIN" {
+		if q.PatientID != 0 {
+			writeError(w, http.StatusForbidden, "индивидуальную медицинскую норму устанавливает семейный врач")
+			return
+		}
 	}
-	if known, err := s.vitalCodes(r); err != nil || !known[q.Metric] {
+	var name string
+	var vMin, vMax float64
+	err := s.DB.QueryRowContext(r.Context(), `SELECT name, valid_min, valid_max FROM vital_types WHERE code = $1`, q.Metric).
+		Scan(&name, &vMin, &vMax)
+	if err != nil {
 		writeError(w, http.StatusBadRequest, "неизвестный показатель "+q.Metric)
 		return
 	}
 	if q.Min >= q.Max {
 		writeError(w, http.StatusBadRequest, "нижняя граница нормы должна быть меньше верхней")
+		return
+	}
+	if q.Min < vMin || q.Max > vMax {
+		writeError(w, http.StatusBadRequest, fmt.Sprintf("границы для «%s» должны быть в диапазоне %g–%g", name, vMin, vMax))
 		return
 	}
 	tx, err := s.DB.BeginTx(r.Context(), nil)
@@ -358,14 +388,16 @@ func (s *Server) SetThreshold(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer tx.Rollback()
-	// новая норма действует с начала текущей минуты: измерения датируются с точностью
-	// до минуты (дневник пациента), и значение, внесенное сразу после назначения
-	// нормы, должно проверяться уже по ней
-	_, err = tx.Exec(`UPDATE medical_thresholds SET valid_to = GREATEST(LOCALTIMESTAMP, valid_from + interval '1 second')
-		 WHERE patient_id = $1 AND metric_code = $2 AND valid_to IS NULL`, q.PatientID, q.Metric)
+	if q.PatientID == 0 {
+		_, err = tx.Exec(`UPDATE medical_thresholds SET valid_to = GREATEST(LOCALTIMESTAMP, valid_from + interval '1 second')
+			 WHERE patient_id IS NULL AND metric_code = $1 AND valid_to IS NULL`, q.Metric)
+	} else {
+		_, err = tx.Exec(`UPDATE medical_thresholds SET valid_to = GREATEST(LOCALTIMESTAMP, valid_from + interval '1 second')
+			 WHERE patient_id = $1 AND metric_code = $2 AND valid_to IS NULL`, q.PatientID, q.Metric)
+	}
 	if err == nil {
 		_, err = tx.Exec(`INSERT INTO medical_thresholds(patient_id, metric_code, min_value, max_value, set_by, valid_from)
-			VALUES ($1, $2, $3, $4, $5, date_trunc('minute', LOCALTIMESTAMP))`, q.PatientID, q.Metric, q.Min, q.Max, claimsOf(r).UserID)
+			VALUES (NULLIF($1, 0), $2, $3, $4, $5, date_trunc('minute', LOCALTIMESTAMP))`, q.PatientID, q.Metric, q.Min, q.Max, c.UserID)
 	}
 	if err == nil {
 		err = tx.Commit()
@@ -376,4 +408,31 @@ func (s *Server) SetThreshold(w http.ResponseWriter, r *http.Request) {
 	}
 	s.auditBy(r, "SET_THRESHOLD", "medical_thresholds", q.PatientID, q.Metric)
 	writeJSON(w, http.StatusCreated, map[string]bool{"ok": true})
+}
+
+// ResetThreshold — сброс индивидуальной нормы пациента обратно к общей (доступно врачу).
+func (s *Server) ResetThreshold(w http.ResponseWriter, r *http.Request) {
+	pid := queryInt(r, "patientId", 0)
+	metric := strings.TrimSpace(r.URL.Query().Get("metric"))
+	if pid <= 0 || metric == "" {
+		writeError(w, http.StatusBadRequest, "укажите patientId и metric")
+		return
+	}
+	if !s.canAccessPatient(r, pid) {
+		writeError(w, http.StatusForbidden, "член семьи не наблюдается у вас")
+		return
+	}
+	res, err := s.DB.ExecContext(r.Context(), `
+		UPDATE medical_thresholds SET valid_to = GREATEST(LOCALTIMESTAMP, valid_from + interval '1 second')
+		 WHERE patient_id = $1 AND metric_code = $2 AND valid_to IS NULL`, pid, metric)
+	if err != nil {
+		dbError(w, err)
+		return
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		writeError(w, http.StatusNotFound, "активная индивидуальная норма не найдена")
+		return
+	}
+	s.auditBy(r, "RESET_THRESHOLD", "medical_thresholds", pid, metric)
+	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 }

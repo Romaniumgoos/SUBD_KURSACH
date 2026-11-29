@@ -86,7 +86,7 @@ export function MemberCard({ id, role, refresh, onCart }: { id: number; role: Ro
         <button className="btn small" onClick={() => report("pdf")}>{t("Сводка PDF")}</button>
         <button className="btn small" onClick={() => report("docx")}>Word</button>
         <button className="btn small" onClick={() => report("xlsx")}>Excel</button>
-        {role !== "PATIENT" && <button className="btn small" onClick={() => setNorm(true)}>{t("Индивидуальная норма")}</button>}
+        {role === "DOCTOR" && <button className="btn small" onClick={() => setNorm(true)}>{t("Индивидуальная норма")}</button>}
         {role === "DOCTOR" && <button className="btn small primary" onClick={() => setRec(true)}>{t("Рекомендация")}</button>}</>}>
         <div className="info-grid">
           <div><span>{t("Кем приходится")}</span>{t(p.relation)}</div>
@@ -123,7 +123,7 @@ export function MemberCard({ id, role, refresh, onCart }: { id: number; role: Ro
       </>}
       {tab === "meds" && <Medications patientId={id} role={role} refresh={refresh} />}
       {tab === "tips" && <Card title={t("Советы помощника и рекомендации врача")}><InsightList patientId={id} role={role} all refresh={refresh + tick} onCart={onCart} /></Card>}
-      {norm && <ThresholdModal patientId={id} onClose={() => setNorm(false)} />}
+      {norm && <ThresholdModal patientId={id} onClose={() => { setNorm(false); setTick(it => it + 1); }} />}
       {rec && <RecommendationModal patientId={id} onClose={() => setRec(false)} onSaved={() => { setTick(it => it + 1); setTab("tips"); }} />}
     </div>
   );
@@ -141,29 +141,54 @@ function AlertTable({ rows, role, onAck, open }: { rows: any[]; role: Role; onAc
     { key: "a", title: "", render: a => !a.acknowledgedAt && role !== "PATIENT" && <button className="btn small primary" onClick={() => onAck(a)}>{t("Обработано")}</button> }]} />;
 }
 
-function ThresholdModal({ patientId, onClose }: { patientId: number; onClose: () => void }) {
+export function ThresholdModal({ patientId, onClose }: { patientId: number; onClose: () => void }) {
   const [f, setF] = useState({ metric: "BP_SYS", min: 100, max: 140 });
   const [types, setTypes] = useState<any[]>([]);
+  const [activeNorms, setActiveNorms] = useState<any[]>([]);
   const toast = useToast();
-  useEffect(() => { api(`/vital-types?patientId=${patientId}`).then((it: any[]) => { setTypes(it); const x = it.find(v => v.Code === "BP_SYS"); if (x) setF({ metric: "BP_SYS", min: x.NormMin ?? 100, max: x.NormMax ?? 140 }); }).catch(() => {}); }, [patientId]);
+  const load = () => {
+    api(`/vital-types?patientId=${patientId}`).then((it: any[]) => {
+      setTypes(it);
+      const x = it.find(v => v.Code === f.metric) || it.find(v => v.Code === "BP_SYS");
+      if (x) setF(prev => ({ ...prev, metric: x.Code, min: x.NormMin ?? x.ValidMin ?? 0, max: x.NormMax ?? x.ValidMax ?? 100 }));
+    }).catch(() => {});
+    api(`/thresholds?patientId=${patientId}`).then(setActiveNorms).catch(() => {});
+  };
+  useEffect(load, [patientId]);
   const pick = (code: string) => {
     const it = types.find(x => x.Code === code);
     setF({ metric: code, min: it?.NormMin ?? it?.ValidMin ?? 0, max: it?.NormMax ?? it?.ValidMax ?? 0 });
   };
   const cur = types.find(x => x.Code === f.metric);
+  const custom = activeNorms.filter(n => patientId > 0 ? n.PatientID === patientId : n.PatientID === 0);
   const save = async () => {
-    try { await api("/thresholds", { body: { patientId, metric: f.metric, min: +f.min, max: +f.max } }); toast(t("Норма сохранена")); onClose(); }
+    if (cur && (+f.min < cur.ValidMin || +f.max > cur.ValidMax)) {
+      toast(t("Допустимый диапазон показателя: {0}–{1}", cur.ValidMin, cur.ValidMax), true); return;
+    }
+    try { await api("/thresholds", { body: { patientId, metric: f.metric, min: +f.min, max: +f.max } }); toast(t("Норма сохранена")); load(); }
     catch (e: any) { toast(e.message, true); }
   };
-  return <Modal title={t("Индивидуальная норма показателя")} onClose={onClose}>
+  const reset = async (metric: string) => {
+    try { await api(`/thresholds?patientId=${patientId}&metric=${metric}`, { method: "DELETE" }); toast(t("Возвращена общая норма")); load(); }
+    catch (e: any) { toast(e.message, true); }
+  };
+  return <Modal title={patientId > 0 ? t("Индивидуальная норма показателя") : t("Общие базовые нормы семьи")} onClose={onClose}>
     <div className="vgrid">
       <Field label={t("Показатель")}><select value={f.metric} onChange={e => pick(e.target.value)}>
         {types.filter(it => it.Category !== "ACTIVITY").map((it: any) => <option key={it.Code} value={it.Code}>{t(it.Name)}</option>)}</select></Field>
       <Field label={t("Минимум")}><input type="number" step="any" value={f.min} onChange={e => setF({ ...f, min: +e.target.value })} /></Field>
       <Field label={t("Максимум")}><input type="number" step="any" value={f.max} onChange={e => setF({ ...f, max: +e.target.value })} /></Field>
     </div>
-    {cur && <p className="muted small">{t("Единица:")} {t(cur.Unit)}{t("; код LOINC")} {cur.Loinc}{t(". Действующая норма:")} {cur.NormMin != null ? `${cur.NormMin}–${cur.NormMax}` : t("не задана")}{t(". Норму рекомендует врач: например, для пожилого человека верхнее давление до 150. Измерения вне нормы сразу создают оповещение.")}</p>}
-    <div className="row end gap"><button className="btn" onClick={onClose}>{t("Отмена")}</button><button className="btn primary" onClick={save}>{t("Сохранить")}</button></div>
+    {cur && <p className="muted small">{t("Единица:")} {t(cur.Unit)}{t("; код LOINC")} {cur.Loinc}. {t("Допустимые пределы:")} {cur.ValidMin}–{cur.ValidMax}. {t("Действующая норма:")} {cur.NormMin != null ? `${cur.NormMin}–${cur.NormMax}` : t("не задана")}.</p>}
+    {custom.length > 0 && <div style={{ margin: "10px 0" }}>
+      <h4 className="sub" style={{ marginTop: 4 }}>{patientId > 0 ? t("Назначенные индивидуальные нормы") : t("Действующие общие нормы")}</h4>
+      <DataTable rows={custom} cols={[
+        { key: "m", title: t("Показатель"), render: n => t(n.MetricName || n.Metric) },
+        { key: "r", title: t("Норма"), render: n => `${n.Min}–${n.Max} ${t(n.Unit || "")}` },
+        { key: "d", title: t("Задал"), render: n => n.Doctor },
+        ...(patientId > 0 ? [{ key: "x", title: "", render: (n: any) => <button className="btn small ghost" onClick={() => reset(n.Metric)}>{t("Сбросить к общей")}</button> }] : [])]} />
+    </div>}
+    <div className="row end gap"><button className="btn" onClick={onClose}>{t("Закрыть")}</button><button className="btn primary" onClick={save}>{t("Сохранить")}</button></div>
   </Modal>;
 }
 
@@ -193,7 +218,7 @@ export function ConditionsCard({ patientId, role, onChange }: { patientId: numbe
   const load = () => api(`/members/${patientId}/conditions`).then(setList).catch(() => {});
   useEffect(() => { load(); }, [patientId]);
   useEffect(() => { if (q.length < 2) { setFound([]); return; } api(`/icd10?q=${encodeURIComponent(q)}`).then(setFound).catch(() => {}); }, [q]);
-  const canEdit = role !== "PATIENT";
+  const canEdit = role === "DOCTOR";
   const add = async (code: string) => {
     try { await api(`/members/${patientId}/conditions`, { body: { code, note } }); toast(t("Заболевание добавлено")); setQ(""); setNote(""); load(); onChange?.(); }
     catch (e: any) { toast(e.message, true); }
@@ -283,6 +308,9 @@ function MemberModal({ m, onClose, onSaved }: { m: any; onClose: () => void; onS
   const toast = useToast();
   const set = (k: string) => (e: any) => setF({ ...f, [k]: e.target.value });
   const save = async () => {
+    if (!f.lastName?.trim() || !f.firstName?.trim() || !f.birthDate || !f.email?.trim() || (!m.id && !f.username?.trim())) {
+      toast(t("Заполните фамилию, имя, дату рождения, e-mail и логин"), true); return;
+    }
     try {
       if (m.id) await api(`/members/${m.id}`, { method: "PUT", body: f });
       else await api("/members", { body: f });
@@ -302,6 +330,7 @@ function MemberModal({ m, onClose, onSaved }: { m: any; onClose: () => void; onS
     {!m.id && <div className="grid2"><Field label={t("Логин")}><input value={f.username || ""} onChange={set("username")} /></Field>
       <Field label={t("Пароль (пусто — приглашение на e-mail)")}><input type="password" value={f.password || ""} onChange={set("password")} placeholder={t("от 8 символов, буквы и цифры")} /></Field></div>}
     {!m.id && <p className="muted small">{t("Если оставить пароль пустым, на указанный e-mail придет письмо со ссылкой: человек сам задаст пароль (ссылка действует 72 часа).")}</p>}
+    {!m.id && <label className="check" style={{ marginBottom: 8 }}><input type="checkbox" checked={!!f.grantDoctors} onChange={e => setF({ ...f, grantDoctors: e.target.checked })} /> {t("Сразу открыть доступ семейным врачам")}</label>}
     <Field label={t("Заметки (аллергии, особенности)")}><input value={f.notes || ""} onChange={set("notes")} /></Field>
     <div className="row end gap"><button className="btn" onClick={onClose}>{t("Отмена")}</button><button className="btn primary" onClick={save}>{t("Сохранить")}</button></div>
   </Modal>;

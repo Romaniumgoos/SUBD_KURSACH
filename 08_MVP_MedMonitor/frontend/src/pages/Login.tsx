@@ -3,14 +3,16 @@ import { api, saveSession, Session } from "../api";
 import { Field, LangSwitch } from "../ui";
 import { t } from "../i18n";
 
+const RELATIONS = ["член семьи", "супруг(а)", "отец", "мать", "сын", "дочь", "бабушка", "дедушка", "другое"];
+
 export default function Login({ onLogin }: { onLogin: (s: Session) => void }) {
-  const [mode, setMode] = useState<"login" | "forgot" | "setup">("login");
+  const [mode, setMode] = useState<"login" | "register" | "forgot" | "setup">("login");
   useEffect(() => { api<{ needed: boolean }>("/setup").then(r => { if (r.needed) setMode("setup"); }).catch(() => {}); }, []);
   const [info, setInfo] = useState("");
-  const [f, setF] = useState<Record<string, string>>({});
+  const [f, setF] = useState<Record<string, string>>({ relation: "член семьи" });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
+  const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -19,6 +21,14 @@ export default function Login({ onLogin }: { onLogin: (s: Session) => void }) {
       if (mode === "forgot") {
         const r = await api("/auth/forgot", { body: { email: f.email } });
         setInfo(r.message); return;
+      }
+      if (mode === "register") {
+        if (f.password !== f.password2) { setError(t("Пароли не совпадают")); return; }
+        const r = await api("/auth/register", { body: { ...f } });
+        setInfo(r.message);
+        setMode("login");
+        setF({ relation: "член семьи", username: f.username });
+        return;
       }
       if (mode === "setup") {
         if (f.password !== f.password2) { setError(t("Пароли не совпадают")); return; }
@@ -44,13 +54,31 @@ export default function Login({ onLogin }: { onLogin: (s: Session) => void }) {
       </div>
       <form className="login-card" onSubmit={submit}>
         <div className="lang-corner"><LangSwitch /></div>
-        <h2>{mode === "forgot" ? t("Восстановление пароля") : mode === "setup" ? t("Создание семьи") : t("Вход")}</h2>
+        {mode !== "setup" && mode !== "forgot" && (
+          <div className="tabs" style={{ marginTop: 18 }}>
+            <button type="button" className={mode === "login" ? "active" : ""} onClick={() => { setMode("login"); setError(""); }}>{t("Вход")}</button>
+            <button type="button" className={mode === "register" ? "active" : ""} onClick={() => { setMode("register"); setError(""); setInfo(""); }}>{t("Регистрация")}</button>
+          </div>
+        )}
+        <h2>{mode === "forgot" ? t("Восстановление пароля") : mode === "setup" ? t("Создание семьи") : mode === "register" ? t("Регистрация члена семьи") : t("Вход")}</h2>
         {mode === "setup" ? <>
           <p className="muted">{t("Первый запуск: в системе еще нет главы семьи. Создайте свою учетную запись — затем добавите родных и пригласите семейного врача по e-mail.")}</p>
           <div className="grid2"><Field label={t("Фамилия")}><input value={f.lastName || ""} onChange={set("lastName")} required /></Field>
             <Field label={t("Имя")}><input value={f.firstName || ""} onChange={set("firstName")} required /></Field>
             <Field label={t("Дата рождения")}><input type="date" value={f.birthDate || ""} onChange={set("birthDate")} required /></Field>
-            <Field label={t("Пол")}><select value={f.gender || ""} onChange={e => setF({ ...f, gender: e.target.value })} required><option value="">—</option><option value="F">{t("Женский")}</option><option value="M">{t("Мужской")}</option></select></Field>
+            <Field label={t("Пол")}><select value={f.gender || ""} onChange={set("gender")} required><option value="">—</option><option value="F">{t("Женский")}</option><option value="M">{t("Мужской")}</option></select></Field>
+            <Field label="E-mail"><input type="email" value={f.email || ""} onChange={set("email")} required /></Field>
+            <Field label={t("Логин")}><input value={f.username || ""} onChange={set("username")} required minLength={3} /></Field>
+            <Field label={t("Пароль")}><input type="password" value={f.password || ""} onChange={set("password")} required minLength={8} /></Field>
+            <Field label={t("Повторите пароль")}><input type="password" value={f.password2 || ""} onChange={set("password2")} required /></Field></div>
+        </> : mode === "register" ? <>
+          <p className="muted small">{t("Заявка на присоединение к семье. Вход откроется после подтверждения главой семьи.")}</p>
+          <div className="grid2"><Field label={t("Фамилия")}><input value={f.lastName || ""} onChange={set("lastName")} required /></Field>
+            <Field label={t("Имя")}><input value={f.firstName || ""} onChange={set("firstName")} required /></Field>
+            <Field label={t("Кем приходится")}><select value={f.relation || "член семьи"} onChange={set("relation")}>{RELATIONS.map(r => <option key={r} value={r}>{t(r)}</option>)}</select></Field>
+            <Field label={t("Пол")}><select value={f.gender || ""} onChange={set("gender")} required><option value="">—</option><option value="F">{t("Женский")}</option><option value="M">{t("Мужской")}</option></select></Field>
+            <Field label={t("Дата рождения")}><input type="date" value={f.birthDate || ""} onChange={set("birthDate")} required /></Field>
+            <Field label={t("Телефон")}><input value={f.phone || ""} onChange={set("phone")} placeholder="+375291234567" /></Field>
             <Field label="E-mail"><input type="email" value={f.email || ""} onChange={set("email")} required /></Field>
             <Field label={t("Логин")}><input value={f.username || ""} onChange={set("username")} required minLength={3} /></Field>
             <Field label={t("Пароль")}><input type="password" value={f.password || ""} onChange={set("password")} required minLength={8} /></Field>
@@ -59,15 +87,15 @@ export default function Login({ onLogin }: { onLogin: (s: Session) => void }) {
           <p className="muted">{t("Укажите адрес электронной почты учетной записи. Мы отправим ссылку для установки нового пароля (действует 30 минут).")}</p>
           <Field label={t("Электронная почта")}><input type="email" value={f.email || ""} onChange={set("email")} required autoFocus /></Field>
         </> : <>
-          <Field label={t("Логин")}><input value={f.username || ""} onChange={set("username")} required autoFocus /></Field>
+          <Field label={t("Логин или e-mail")}><input value={f.username || ""} onChange={set("username")} required autoFocus /></Field>
           <Field label={t("Пароль")}><input type="password" value={f.password || ""} onChange={set("password")} required /></Field>
         </>}
         {error && <div className="alert-box">{error}</div>}
         {info && <div className="ok-box">{info}</div>}
-        <button className="btn primary wide" disabled={busy}>{mode === "login" ? t("Войти") : mode === "setup" ? t("Создать семью и войти") : t("Отправить ссылку")}</button>
+        <button className="btn primary wide" disabled={busy}>{mode === "login" ? t("Войти") : mode === "setup" ? t("Создать семью и войти") : mode === "register" ? t("Отправить заявку") : t("Отправить ссылку")}</button>
         {mode === "login" && <a className="small center block" onClick={() => { setMode("forgot"); setError(""); }}>{t("Забыли пароль?")}</a>}
         {mode === "forgot" && <a className="small center block" onClick={() => { setMode("login"); setInfo(""); }}>{t("← Вернуться ко входу")}</a>}
-        <p className="muted small center">{t("Учетные записи членов семьи и врача создает глава семьи — приглашение приходит на e-mail. Медицинские данные защищены в соответствии с Законом Республики Беларусь «О защите персональных данных»")}</p>
+        <p className="muted small center">{t("Медицинские данные защищены в соответствии с Законом Республики Беларусь «О защите персональных данных»")}</p>
       </form>
     </div>
   );

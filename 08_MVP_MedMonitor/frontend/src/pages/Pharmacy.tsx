@@ -192,6 +192,13 @@ function CartView({ role, onChange, goOrders }: { role: Role; onChange: () => vo
       onChange(); goOrders();
     } catch (e: any) { toast(e.message, true); }
   };
+  const submitToAdmin = async () => {
+    try {
+      await api("/cart/submit", { method: "POST" });
+      toast(t("Список лекарств отправлен главе семьи на оформление"));
+      load(); onChange();
+    } catch (e: any) { toast(e.message, true); }
+  };
   if (!cart) return <div className="muted pad">{t("Загрузка…")}</div>;
   const cur = currencies.find(c => c.code === currency);
   return <Card title={t("Корзина")}>
@@ -202,7 +209,7 @@ function CartView({ role, onChange, goOrders }: { role: Role; onChange: () => vo
       { key: "u", title: t("Цена"), render: i => money(i.unitPrice) },
       { key: "s", title: t("Сумма"), render: i => money(i.unitPrice * i.quantity) },
       { key: "x", title: "", render: i => <button className="btn small ghost" onClick={() => qty(i, 0)}>{t("Удалить")}</button> }]} />
-    {cart.items.length > 0 && <div className="checkout pay">
+    {cart.items.length > 0 && (role === "ADMIN" ? <div className="checkout pay">
       <div className="pay-grid">
         <Field label={t("Аптека")}><input value={pharmacy} onChange={e => setPharmacy(e.target.value)} /></Field>
         <Field label={t("Валюта оплаты")}><select value={currency} onChange={e => setCurrency(e.target.value)}>
@@ -219,7 +226,10 @@ function CartView({ role, onChange, goOrders }: { role: Role; onChange: () => vo
         <p className="muted small">{t("Скидка: 3 % от 50 BYN, 5 % от 100 BYN, +2 % при трех и более полученных заказах за 90 дней (не более 7 %).")}</p>
       </div>
       <button className="btn primary" onClick={checkout}>{t("Оформить заказ")}</button>
-    </div>}
+    </div> : <div className="row between" style={{ marginTop: 14, gap: 12 }}>
+      <p className="muted small" style={{ margin: 0 }}>{t("Сумма: {0}. Заказ в аптеке оформляет и оплачивает глава семьи.", money(cart.total))}</p>
+      <button className="btn primary" onClick={submitToAdmin}>{t("Отправить список главе семьи")}</button>
+    </div>)}
   </Card>;
 }
 
@@ -281,7 +291,7 @@ function Orders({ role }: { role: Role }) {
       { key: "pay", title: t("К оплате"), render: o => <><b>{money(o.toPay)}</b>{o.currency !== "BYN" && <div className="small">{fmtCur(o.toPayCurrency, o.currency)} <span className="muted">{t("по курсу")} {o.rate}{o.rateScale > 1 ? t(" за {0}", o.rateScale) : ""}</span></div>}
         <div className="muted small">{METHODS[o.paymentMethod] || o.paymentMethod}</div></> },
       { key: "st", title: t("Статус"), render: o => <><Badge value={o.status} />{o.receivedAt && <div className="muted small">{fmtDate(o.receivedAt, true)}</div>}</> },
-      { key: "x", title: "", render: o => o.status === "PLACED" && <div className="row gap"><button className="btn small primary" onClick={() => status(o, "RECEIVED")}>{t("Получен")}</button>
+      { key: "x", title: "", render: o => role === "ADMIN" && o.status === "PLACED" && <div className="row gap"><button className="btn small primary" onClick={() => status(o, "RECEIVED")}>{t("Получен")}</button>
         <button className="btn small ghost" onClick={() => status(o, "CANCELLED")}>{t("Отменить")}</button></div> }]} />
   </Card>;
 }

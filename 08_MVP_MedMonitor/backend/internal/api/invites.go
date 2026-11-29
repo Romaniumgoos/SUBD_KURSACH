@@ -121,3 +121,63 @@ func (s *Server) Setup(w http.ResponseWriter, r *http.Request) {
 	s.audit(r, &userID, "SETUP", "users", userID, "создана семья и учетная запись главы семьи")
 	writeJSON(w, http.StatusCreated, map[string]int{"id": userID})
 }
+
+// Register — самостоятельная регистрация нового члена семьи: учетная запись создается
+// с ролью PATIENT в статусе ожидания подтверждения главой семьи (is_approved = false).
+func (s *Server) Register(w http.ResponseWriter, r *http.Request) {
+	var q memberRequest
+	if err := decode(r, &q); err != nil {
+		writeError(w, http.StatusBadRequest, "некорректный запрос")
+		return
+	}
+	if err := validateMemberFields(q); err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	if err := passwordPolicy(q.Password); err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	tx, err := s.DB.BeginTx(r.Context(), nil)
+	if err != nil {
+		dbError(w, err)
+		return
+	}
+	defer tx.Rollback()
+	var hasAdmin bool
+	tx.QueryRow(`SELECT EXISTS (SELECT 1 FROM users WHERE role = 'ADMIN' AND is_active)`).Scan(&hasAdmin)
+	if !hasAdmin {
+		writeError(w, http.StatusConflict, "семья еще не создана, выполните первичную настройку")
+		return
+	}
+	var userID, id int
+	err = tx.QueryRow(`INSERT INTO users(username, password_hash, email, phone, role, is_active, is_approved)
+		VALUES (btrim($1), crypt($2, gen_salt('bf', 10)), btrim($3), NULLIF(btrim($4), ''), 'PATIENT', FALSE, FALSE) RETURNING id`,
+		q.Username, q.Password, q.Email, q.Phone).Scan(&userID)
+	if err == nil {
+		err = tx.QueryRow(`INSERT INTO patients(user_id, last_name, first_name, middle_name, relation, birth_date, gender, address, notes)
+			VALUES ($1, btrim($2), btrim($3), NULLIF(btrim($4), ''), COALESCE(NULLIF(btrim($5), ''), 'член семьи'),
+			        $6::date, $7, NULLIF(btrim($8), ''), btrim($9)) RETURNING id`,
+			userID, q.LastName, q.FirstName, q.MiddleName, q.Relation, q.BirthDate, q.Gender, q.Address, q.Notes).Scan(&id)
+	}
+	if err == nil {
+		err = tx.Commit()
+	}
+	if err != nil {
+		dbError(w, err)
+		return
+	}
+	var adminEmail string
+	s.DB.QueryRowContext(r.Context(), `SELECT email FROM users WHERE role = 'ADMIN' AND is_active ORDER BY id LIMIT 1`).Scan(&adminEmail)
+	if adminEmail != "" {
+		s.enqueueMail(r, adminEmail, "MedMonitor: новая заявка на регистрацию", fmt.Sprintf(
+			"Пользователь %s %s (%s, %s) подал заявку на присоединение к семье.\nПодтвердите или отклоните заявку в разделе «Пользователи».",
+			strings.TrimSpace(q.LastName), strings.TrimSpace(q.FirstName), strings.TrimSpace(q.Username), strings.TrimSpace(q.Email)))
+	}
+	s.audit(r, &userID, "REGISTER_REQUEST", "users", userID, strings.TrimSpace(q.Email))
+	writeJSON(w, http.StatusCreated, map[string]any{
+		"ok":      true,
+		"pending": true,
+		"message": "Заявка на регистрацию отправлена главе семьи. Вы сможете войти после подтверждения.",
+	})
+}

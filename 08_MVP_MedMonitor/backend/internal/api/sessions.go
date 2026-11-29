@@ -86,19 +86,28 @@ func (s *Server) setRefreshCookie(w http.ResponseWriter, value string, ttl time.
 // пяти неудачных попыток и открывает сессию.
 func (s *Server) Login(w http.ResponseWriter, r *http.Request) {
 	var req loginRequest
-	if err := decode(r, &req); err != nil || req.Username == "" {
-		writeError(w, http.StatusBadRequest, "укажите логин и пароль")
+	if err := decode(r, &req); err != nil || strings.TrimSpace(req.Username) == "" {
+		writeError(w, http.StatusBadRequest, "укажите логин или e-mail и пароль")
 		return
 	}
+	login := strings.TrimSpace(req.Username)
 	var userID int
 	err := s.DB.QueryRowContext(r.Context(), `SELECT id FROM check_password($1, $2)`,
-		req.Username, req.Password).Scan(&userID)
+		login, req.Password).Scan(&userID)
 	if err != nil {
-		s.DB.ExecContext(r.Context(), `SELECT register_failed_login($1)`, req.Username)
-		s.audit(r, nil, "LOGIN_FAILED", "users", 0, "username="+req.Username)
+		var pendingApproval bool
+		s.DB.QueryRowContext(r.Context(), `SELECT EXISTS (
+			SELECT 1 FROM users WHERE (username = btrim($1) OR lower(email) = lower(btrim($1))) AND NOT is_approved)`,
+			login).Scan(&pendingApproval)
+		if pendingApproval {
+			writeError(w, http.StatusForbidden, "заявка на регистрацию ожидает подтверждения главы семьи")
+			return
+		}
+		s.DB.ExecContext(r.Context(), `SELECT register_failed_login($1)`, login)
+		s.audit(r, nil, "LOGIN_FAILED", "users", 0, "login="+login)
 		var locked bool
 		s.DB.QueryRowContext(r.Context(), `SELECT COALESCE(locked_until > now(), false)
-			  FROM users WHERE username = $1`, req.Username).Scan(&locked)
+			  FROM users WHERE username = btrim($1) OR lower(email) = lower(btrim($1))`, login).Scan(&locked)
 		if locked {
 			writeError(w, http.StatusTooManyRequests,
 				"учетная запись временно заблокирована после 5 неудачных попыток входа, повторите через 15 минут")
@@ -308,7 +317,7 @@ func (s *Server) ResetPassword(w http.ResponseWriter, r *http.Request) {
 	}
 	tx.Exec(`UPDATE password_resets SET used_at = now() WHERE id = $1`, resetID)
 	tx.Exec(`UPDATE users SET password_hash = crypt($2, gen_salt('bf', 10)), password_changed_at = now(),
-	                          failed_logins = 0, locked_until = NULL WHERE id = $1`, userID, q.Password)
+	                          invite_pending = FALSE, failed_logins = 0, locked_until = NULL WHERE id = $1`, userID, q.Password)
 	tx.Exec(`UPDATE auth_sessions SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL`, userID)
 	if err = tx.Commit(); err != nil {
 		dbError(w, err)

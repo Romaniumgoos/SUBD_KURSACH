@@ -1,7 +1,9 @@
 package api
 
 import (
+	"errors"
 	"net/http"
+	"regexp"
 	"strings"
 	"time"
 )
@@ -102,27 +104,45 @@ type memberRequest struct {
 	LastName, FirstName, MiddleName  string
 	Relation, BirthDate, Gender      string
 	Address, Notes                   string
+	GrantDoctors                     bool
+}
+
+var dateRe = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}$`)
+
+func validateMemberFields(q memberRequest) error {
+	if strings.TrimSpace(q.LastName) == "" || strings.TrimSpace(q.FirstName) == "" {
+		return errors.New("фамилия и имя обязательны")
+	}
+	if len([]rune(strings.TrimSpace(q.Username))) < 3 {
+		return errors.New("логин должен содержать не менее 3 символов")
+	}
+	if !strings.Contains(q.Email, "@") {
+		return errors.New("укажите корректный адрес e-mail")
+	}
+	if !dateRe.MatchString(strings.TrimSpace(q.BirthDate)) {
+		return errors.New("укажите дату рождения")
+	}
+	if q.Gender != "M" && q.Gender != "F" {
+		return errors.New("укажите пол (M или F)")
+	}
+	return nil
 }
 
 // CreateMember — глава семьи добавляет родственника: учетная запись и профиль
-// здоровья создаются в одной транзакции.
+// здоровья создаются в одной транзакции. Доступ врачу открывается отдельно (или по флагу grantDoctors).
 func (s *Server) CreateMember(w http.ResponseWriter, r *http.Request) {
 	var q memberRequest
 	if err := decode(r, &q); err != nil {
 		writeError(w, http.StatusBadRequest, "некорректный запрос")
 		return
 	}
-	if strings.TrimSpace(q.LastName) == "" || strings.TrimSpace(q.FirstName) == "" {
-		writeError(w, http.StatusBadRequest, "фамилия и имя обязательны")
+	if err := validateMemberFields(q); err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
 	// без пароля — приглашение на e-mail: член семьи сам задаст пароль по ссылке
 	invite := q.Password == ""
 	if invite {
-		if !strings.Contains(q.Email, "@") {
-			writeError(w, http.StatusBadRequest, "для приглашения укажите e-mail или задайте пароль")
-			return
-		}
 		q.Password = randomPassword()
 	} else if err := passwordPolicy(q.Password); err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
@@ -135,17 +155,16 @@ func (s *Server) CreateMember(w http.ResponseWriter, r *http.Request) {
 	}
 	defer tx.Rollback()
 	var userID, id int
-	err = tx.QueryRow(`INSERT INTO users(username, password_hash, email, phone, role)
-		VALUES (btrim($1), crypt($2, gen_salt('bf', 10)), btrim($3), NULLIF(btrim($4), ''), 'PATIENT') RETURNING id`,
-		q.Username, q.Password, q.Email, q.Phone).Scan(&userID)
+	err = tx.QueryRow(`INSERT INTO users(username, password_hash, email, phone, role, invite_pending)
+		VALUES (btrim($1), crypt($2, gen_salt('bf', 10)), btrim($3), NULLIF(btrim($4), ''), 'PATIENT', $5) RETURNING id`,
+		q.Username, q.Password, q.Email, q.Phone, invite).Scan(&userID)
 	if err == nil {
 		err = tx.QueryRow(`INSERT INTO patients(user_id, last_name, first_name, middle_name, relation, birth_date, gender, address, notes)
 			VALUES ($1, btrim($2), btrim($3), NULLIF(btrim($4), ''), COALESCE(NULLIF(btrim($5), ''), 'член семьи'),
 			        $6::date, $7, NULLIF(btrim($8), ''), btrim($9)) RETURNING id`,
 			userID, q.LastName, q.FirstName, q.MiddleName, q.Relation, q.BirthDate, q.Gender, q.Address, q.Notes).Scan(&id)
 	}
-	// семейный врач сразу получает доступ к новому члену семьи
-	if err == nil {
+	if err == nil && q.GrantDoctors {
 		_, err = tx.Exec(`INSERT INTO patient_doctor(patient_id, doctor_id) SELECT $1, id FROM doctors`, id)
 	}
 	if err == nil {
@@ -315,12 +334,17 @@ func (s *Server) DeleteCondition(w http.ResponseWriter, r *http.Request) {
 
 // ---------------------------------------------------------------- семейный врач
 
-// ListDoctors — врачи, приглашенные семьей.
+// ListDoctors — врачи, приглашенные семьей; член семьи видит только своих лечащих врачей без служебных контактов.
 func (s *Server) ListDoctors(w http.ResponseWriter, r *http.Request) {
+	c := claimsOf(r)
 	rows, err := s.DB.QueryContext(r.Context(), `SELECT d.id, d.user_id, d.last_name || ' ' || d.first_name,
-		       d.specialization, d.workplace, COALESCE(u.phone, ''), u.email,
-		       (SELECT count(*) FROM patient_doctor pd WHERE pd.doctor_id = d.id)
-		  FROM doctors d JOIN users u ON u.id = d.user_id ORDER BY d.last_name`)
+		       d.specialization, d.workplace,
+		       CASE WHEN $1 = 'PATIENT' THEN '' ELSE COALESCE(u.phone, '') END,
+		       CASE WHEN $1 = 'PATIENT' THEN '' ELSE u.email END,
+		       CASE WHEN $1 = 'PATIENT' THEN 0 ELSE (SELECT count(*) FROM patient_doctor pd WHERE pd.doctor_id = d.id) END
+		  FROM doctors d JOIN users u ON u.id = d.user_id
+		 WHERE ($1 <> 'PATIENT' OR EXISTS (SELECT 1 FROM patient_doctor pd WHERE pd.patient_id = $2 AND pd.doctor_id = d.id))
+		 ORDER BY d.last_name`, c.Role, c.ProfileID)
 	if err != nil {
 		dbError(w, err)
 		return

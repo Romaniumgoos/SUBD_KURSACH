@@ -118,16 +118,28 @@ export function AddVitalsModal({ patientId, onClose, onSaved }: { patientId: num
 /** Раздел пациента «Дневник здоровья»: показатели и журнал измерений. */
 export function VitalsDiary({ patientId, role, refresh }: { patientId: number; role: Role; refresh: number }) {
   const [rows, setRows] = useState<any[]>([]);
+  const [norms, setNorms] = useState<any[]>([]);
   const [tick, setTick] = useState(0);
   const toast = useToast();
-  useEffect(() => { api(`/patients/${patientId}/vitals?limit=80`).then(setRows).catch(() => {}); }, [patientId, refresh, tick]);
+  useEffect(() => {
+    api(`/patients/${patientId}/vitals?limit=80`).then(setRows).catch(() => {});
+    api(`/thresholds?patientId=${patientId}`).then(setNorms).catch(() => {});
+  }, [patientId, refresh, tick]);
   const del = async (r: any) => {
     if (!window.confirm(t("Удалить запись «{0}»?", t(r.Name)))) return;
     try { await api(`/vitals/${r.ID}`, { method: "DELETE" }); toast(t("Запись удалена")); setTick(it => it + 1); }
     catch (e: any) { toast(e.message, true); }
   };
+  const custom = norms.filter(n => n.PatientID === patientId);
   return <div className="stack">
     <VitalsOverview patientId={patientId} role={role} refresh={refresh + tick} onAdded={() => setTick(it => it + 1)} />
+    {custom.length > 0 && <Card title={t("Ваши индивидуальные нормы (назначены врачом)")}>
+      <DataTable rows={custom} cols={[
+        { key: "m", title: t("Показатель"), render: n => t(n.MetricName || n.Metric) },
+        { key: "r", title: t("Границы"), render: n => <b>{n.Min}–{n.Max} {t(n.Unit || "")}</b> },
+        { key: "d", title: t("Врач"), render: n => n.Doctor },
+        { key: "f", title: t("Действует с"), render: n => fmtDate(n.From) }]} />
+    </Card>}
     <Card title={t("Журнал измерений (дневник и медицинские приборы)")}>
       <DataTable rows={rows} empty={t("Записей пока нет")} cols={[
         { key: "d", title: t("Время"), render: r => fmtDate(r.At, true) },

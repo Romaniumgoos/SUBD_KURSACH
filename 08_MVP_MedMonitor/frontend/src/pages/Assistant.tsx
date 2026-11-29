@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { api, fmtDate, Role } from "../api";
 import { Badge, Card, DataTable, Field, Modal, Stat, useToast } from "../ui";
+import { ThresholdModal } from "./Family";
 import { t, tLabel } from "../i18n";
 
 const LEVEL_RU: Record<string, string> = { LOW: t("Низкая"), MEDIUM: t("Средняя"), HIGH: t("Высокая"), CRITICAL: t("Критическая") };
@@ -56,6 +57,7 @@ export function Assistant({ role, refresh, onCart }: { role: Role; refresh: numb
   const [rules, setRules] = useState<any[]>([]);
   const [tick, setTick] = useState(0);
   const [edit, setEdit] = useState<any>(null);
+  const [norms, setNorms] = useState(false);
   const toast = useToast();
   useEffect(() => { api("/members").then(setMembers).catch(() => {}); }, []);
   useEffect(() => { api("/assistant/rules").then(setRules).catch(() => {}); }, [tick]);
@@ -81,7 +83,7 @@ export function Assistant({ role, refresh, onCart }: { role: Role; refresh: numb
       <label className="check"><input type="checkbox" checked={all} onChange={e => setAll(e.target.checked)} /> {t("С историей")}</label></>}>
       <InsightList patientId={pid || undefined} role={role} all={all} refresh={refresh + tick} onCart={onCart} />
     </Card>
-    <Card title={t("Правила помощника")}>
+    <Card title={t("Правила помощника")} actions={role === "ADMIN" && <button className="btn small" onClick={() => setNorms(true)}>{t("Общие базовые нормы")}</button>}>
       <DataTable rows={rules} cols={[
         { key: "t", title: t("Правило"), render: r => <><b>{t(r.title)}</b><div className="muted small">{r.description}</div></> },
         { key: "p", title: t("Порог"), render: r => r.threshold },
@@ -93,6 +95,7 @@ export function Assistant({ role, refresh, onCart }: { role: Role; refresh: numb
       <p className="muted small">{t("Пороги хранятся в таблице assistant_rules и меняются без изменения программы.")}</p>
     </Card>
     {edit && <RuleModal rule={edit} onClose={() => setEdit(null)} onSaved={() => setTick(it => it + 1)} />}
+    {norms && <ThresholdModal patientId={0} onClose={() => setNorms(false)} />}
   </div>;
 }
 

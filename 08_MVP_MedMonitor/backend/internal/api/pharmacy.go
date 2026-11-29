@@ -295,22 +295,75 @@ func (s *Server) Checkout(w http.ResponseWriter, r *http.Request) {
 
 var orderSort = map[string]string{"date": "o.created_at", "total": "o.total_amount", "status": "o.status", "topay": "o.to_pay"}
 
-// ListOrders — история заказов (глава семьи — все, остальные — свои).
+// ListOrders — история заказов (глава семьи — все, член семьи — оформленные им или для него).
 func (s *Server) ListOrders(w http.ResponseWriter, r *http.Request) {
 	c := claimsOf(r)
-	user := 0
+	user, pid := 0, 0
 	if c.Role != "ADMIN" {
-		user = c.UserID
+		user, pid = c.UserID, c.ProfileID
 	}
 	rows, err := s.DB.QueryContext(r.Context(), orderSelect+`
-		 WHERE o.status <> 'CART' AND ($1 = 0 OR o.created_by = $1)
+		 WHERE o.status <> 'CART'
+		   AND ($1 = 0 OR o.created_by = $1 OR EXISTS (SELECT 1 FROM pharmacy_order_items i WHERE i.order_id = o.id AND i.patient_id = $3))
 		   AND ($2 = '' OR o.status::text = $2)
-		 ORDER BY `+orderBy(r, orderSort, "date")+` LIMIT 200`, user, r.URL.Query().Get("status"))
+		 ORDER BY `+orderBy(r, orderSort, "date")+` LIMIT 200`, user, r.URL.Query().Get("status"), pid)
 	if err != nil {
 		dbError(w, err)
 		return
 	}
 	writeJSON(w, http.StatusOK, scanOrders(rows))
+}
+
+// SubmitCart — отправка корзины члена семьи главе семьи на оформление и оплату.
+func (s *Server) SubmitCart(w http.ResponseWriter, r *http.Request) {
+	c := claimsOf(r)
+	var adminID int
+	if err := s.DB.QueryRowContext(r.Context(), `SELECT id FROM users WHERE role = 'ADMIN' AND is_active ORDER BY id LIMIT 1`).Scan(&adminID); err != nil {
+		writeError(w, http.StatusConflict, "не найден активный глава семьи для оформления заказа")
+		return
+	}
+	srcID, err := cartID(r.Context(), s.DB, c.UserID)
+	if err != nil {
+		dbError(w, err)
+		return
+	}
+	dstID, err := cartID(r.Context(), s.DB, adminID)
+	if err != nil {
+		dbError(w, err)
+		return
+	}
+	tx, err := s.DB.BeginTx(r.Context(), nil)
+	if err != nil {
+		dbError(w, err)
+		return
+	}
+	defer tx.Rollback()
+	res, err := tx.Exec(`
+		INSERT INTO pharmacy_order_items(order_id, product_id, patient_id, quantity, unit_price)
+		SELECT $2, product_id, COALESCE(patient_id, $3), quantity, unit_price
+		  FROM pharmacy_order_items WHERE order_id = $1
+		ON CONFLICT (order_id, product_id)
+		DO UPDATE SET quantity = LEAST(pharmacy_order_items.quantity + EXCLUDED.quantity, 20),
+		              patient_id = COALESCE(pharmacy_order_items.patient_id, EXCLUDED.patient_id)`, srcID, dstID, c.ProfileID)
+	if err != nil {
+		dbError(w, err)
+		return
+	}
+	moved, _ := res.RowsAffected()
+	if moved == 0 {
+		writeError(w, http.StatusBadRequest, "корзина пуста")
+		return
+	}
+	if _, err = tx.Exec(`DELETE FROM pharmacy_order_items WHERE order_id = $1`, srcID); err != nil {
+		dbError(w, err)
+		return
+	}
+	if err = tx.Commit(); err != nil {
+		dbError(w, err)
+		return
+	}
+	s.auditBy(r, "CART_SUBMIT", "pharmacy_orders", dstID, fmt.Sprintf("позиций: %d", moved))
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "submitted": moved})
 }
 
 // SetOrderStatus — «Получен» (триггер пополняет аптечку) или «Отменен».

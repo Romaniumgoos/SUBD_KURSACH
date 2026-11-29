@@ -8,17 +8,30 @@ export function Users() {
   const [list, setList] = useState<any[]>([]);
   const [q, setQ] = useState("");
   const [role, setRole] = useState("");
+  const [stFilter, setStFilter] = useState("");
   const [adding, setAdding] = useState(false);
+  const [myId, setMyId] = useState(0);
   const { sort, toggle, qs } = useSort("created", "desc");
   const toast = useToast();
-  const load = () => api(`/users?q=${encodeURIComponent(q)}&role=${role}&${qs}`).then(setList).catch(e => toast(e.message, true));
-  useEffect(() => { load(); }, [q, role, qs]);
+  const load = () => api(`/users?q=${encodeURIComponent(q)}&role=${role}&status=${stFilter}&${qs}`).then(setList).catch(e => toast(e.message, true));
+  useEffect(() => { api("/auth/me").then(m => setMyId(m.user?.sub || 0)).catch(() => {}); }, []);
+  useEffect(() => { load(); }, [q, role, stFilter, qs]);
   const setActive = async (u: any) => {
     try { await api(`/users/${u.id}/active`, { method: "PATCH", body: { active: !u.isActive } }); toast(u.isActive ? t("Учетная запись заблокирована") : t("Учетная запись разблокирована")); load(); }
     catch (e: any) { toast(e.message, true); }
   };
+  const approve = async (u: any) => {
+    try { await api(`/users/${u.id}/approve`, { method: "POST" }); toast(t("Заявка подтверждена: {0} может войти в систему", u.username)); load(); }
+    catch (e: any) { toast(e.message, true); }
+  };
+  const toggleRole = async (u: any) => {
+    const next = u.role === "ADMIN" ? "PATIENT" : "ADMIN";
+    if (!window.confirm(t("Изменить роль {0} на «{1}»?", u.username, next === "ADMIN" ? t("Глава семьи") : t("Член семьи")))) return;
+    try { await api(`/users/${u.id}/role`, { method: "PATCH", body: { role: next } }); toast(t("Роль обновлена")); load(); }
+    catch (e: any) { toast(e.message, true); }
+  };
   const invite = async (u: any) => {
-    try { const r = await api(`/users/${u.id}/invite`, { body: {} }); toast(r.message); } catch (e: any) { toast(e.message, true); }
+    try { const r = await api(`/users/${u.id}/invite`, { body: {} }); toast(r.message); load(); } catch (e: any) { toast(e.message, true); }
   };
   const remove = async (u: any) => {
     if (!window.confirm(t("Удалить учетную запись {0}? Связанные данные будут удалены.", u.username))) return;
@@ -29,30 +42,39 @@ export function Users() {
       <input className="search" placeholder={t("Логин или e-mail")} value={q} onChange={e => setQ(e.target.value)} />
       <select value={role} onChange={e => setRole(e.target.value)}><option value="">{t("Все роли")}</option>
         <option value="ADMIN">{t("Глава семьи")}</option><option value="DOCTOR">{t("Семейный врач")}</option><option value="PATIENT">{t("Члены семьи")}</option></select>
+      <select value={stFilter} onChange={e => setStFilter(e.target.value)}><option value="">{t("Все статусы")}</option>
+        <option value="pending">{t("Ожидают одобрения")}</option></select>
       <button className="btn small primary" onClick={() => setAdding(true)}>{t("+ Пригласить врача")}</button></>}>
       <DataTable sort={sort} onSort={toggle} rows={list} cols={[
-        { key: "u", title: t("Логин"), sort: "username", render: u => u.username },
+        { key: "u", title: t("Логин"), sort: "username", render: u => <><b>{u.username}</b><div className="muted small">{u.email}</div></> },
         { key: "n", title: t("Кто это"), sort: "name", render: u => u.fullName },
-        { key: "e", title: "E-mail", render: u => u.email },
         { key: "r", title: t("Роль"), sort: "role", render: u => <Badge value={u.role} /> },
         { key: "c", title: t("Создан"), sort: "created", render: u => fmtDate(u.createdAt) },
-        { key: "s", title: t("Состояние"), render: u => u.isActive ? <span className="ok">{t("активен")}</span> : <span className="abn">{t("заблокирован")}</span> },
-        { key: "a", title: "", render: u => u.role !== "ADMIN" && <div className="row gap">
-          <button className="btn small" onClick={() => invite(u)} title={t("Письмо со ссылкой для установки пароля")}>{t("Приглашение")}</button>
-          <button className="btn small" onClick={() => setActive(u)}>{u.isActive ? t("Заблокировать") : t("Разблокировать")}</button>
+        { key: "s", title: t("Состояние"), render: u => !u.isApproved ? <span className="badge b-medium">{t("Ожидает одобрения")}</span>
+          : u.invitePending ? <span className="badge b-new">{t("Ожидает активации")}</span>
+          : u.isActive ? <span className="ok">{t("активен")}</span> : <span className="abn">{t("заблокирован")}</span> },
+        { key: "a", title: "", render: u => u.id !== myId && <div className="row gap" style={{ flexWrap: "wrap" }}>
+          {!u.isApproved ? <button className="btn small primary" onClick={() => approve(u)}>{t("Одобрить")}</button> : <>
+            {u.role !== "DOCTOR" && <button className="btn small" onClick={() => toggleRole(u)}>{u.role === "ADMIN" ? t("Сделать членом семьи") : t("Сделать главой семьи")}</button>}
+            <button className="btn small" onClick={() => invite(u)} title={t("Письмо со ссылкой для установки пароля")}>{t("Приглашение")}</button>
+            <button className="btn small" onClick={() => setActive(u)}>{u.isActive ? t("Заблокировать") : t("Разблокировать")}</button>
+          </>}
           <button className="btn small danger" onClick={() => remove(u)}>{t("Удалить")}</button></div> }]} />
       {adding && <DoctorForm onClose={() => setAdding(false)} onSaved={load} />}
     </Card>
   );
 }
 
-// Приглашение семейного врача: учетная запись с доступом к данным семьи
+// Приглашение семейного врача: учетная запись врача
 function DoctorForm({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
-  const [f, setF] = useState<any>({ specialization: t("Врач общей практики") });
+  const [f, setF] = useState<any>({ specialization: t("Врач общей практики"), grantAll: false });
   const toast = useToast();
   const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
   const save = async () => {
-    try { await api("/doctors", { body: f }); toast(f.password ? t("Врач добавлен и получил доступ к данным семьи") : t("Приглашение отправлено на {0}", f.email)); onSaved(); onClose(); } catch (e: any) { toast(e.message, true); }
+    if (!f.lastName?.trim() || !f.firstName?.trim() || !f.license?.trim() || !f.username?.trim() || !f.email?.trim()) {
+      toast(t("Заполните ФИО, лицензию, логин и e-mail врача"), true); return;
+    }
+    try { await api("/doctors", { body: f }); toast(f.password ? t("Врач добавлен") : t("Приглашение отправлено на {0}", f.email)); onSaved(); onClose(); } catch (e: any) { toast(e.message, true); }
   };
   return <Modal title={t("Пригласить семейного врача")} onClose={onClose}>
     <div className="grid2">
@@ -66,7 +88,8 @@ function DoctorForm({ onClose, onSaved }: { onClose: () => void; onSaved: () => 
       <Field label={t("Пароль (пусто — приглашение на e-mail)")}><input type="password" onChange={set("password")} /></Field>
       <Field label="E-mail"><input onChange={set("email")} /></Field>
     </div>
-    <p className="muted small">{t("Удобнее оставить пароль пустым: врачу придет письмо со ссылкой, по которой он сам задаст пароль. Врач увидит показатели, назначения и выводы помощника только членов вашей семьи и будет получать критические оповещения. Доступ к отдельному члену семьи можно закрыть в его карточке.")}</p>
+    <label className="check" style={{ marginBottom: 8 }}><input type="checkbox" checked={!!f.grantAll} onChange={e => setF({ ...f, grantAll: e.target.checked })} /> {t("Сразу открыть доступ ко всем членам семьи")}</label>
+    <p className="muted small">{t("Удобнее оставить пароль пустым: врачу придет письмо со ссылкой, по которой он сам задаст пароль. Доступ к конкретному члену семьи открывается в разделе «Члены семьи».")}</p>
     <div className="row end gap"><button className="btn" onClick={onClose}>{t("Отмена")}</button><button className="btn primary" onClick={save}>{t("Пригласить")}</button></div>
   </Modal>;
 }

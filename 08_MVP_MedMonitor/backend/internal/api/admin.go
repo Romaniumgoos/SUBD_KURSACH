@@ -7,30 +7,33 @@ import (
 )
 
 type User struct {
-	ID        int       `json:"id"`
-	Username  string    `json:"username"`
-	FullName  string    `json:"fullName"`
-	Email     string    `json:"email"`
-	Phone     string    `json:"phone"`
-	Role      string    `json:"role"`
-	IsActive  bool      `json:"isActive"`
-	CreatedAt time.Time `json:"createdAt"`
+	ID            int       `json:"id"`
+	Username      string    `json:"username"`
+	FullName      string    `json:"fullName"`
+	Email         string    `json:"email"`
+	Phone         string    `json:"phone"`
+	Role          string    `json:"role"`
+	IsActive      bool      `json:"isActive"`
+	IsApproved    bool      `json:"isApproved"`
+	InvitePending bool      `json:"invitePending"`
+	CreatedAt     time.Time `json:"createdAt"`
 }
 
 var userSort = map[string]string{"username": "u.username", "role": "u.role", "created": "u.created_at", "name": "full_name"}
 
-// ListUsers — учетные записи с поиском, фильтром по роли и сортировкой.
+// ListUsers — учетные записи с поиском, фильтром по роли, статусом ожидания и сортировкой.
 func (s *Server) ListUsers(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	rows, err := s.DB.QueryContext(r.Context(), `
 		SELECT u.id, u.username, COALESCE(p.last_name || ' ' || p.first_name || ' (' || p.relation || ')',
 		       d.last_name || ' ' || d.first_name || ' (семейный врач)', 'Глава семьи') AS full_name,
-		       u.email, COALESCE(u.phone, ''), u.role::text, u.is_active, u.created_at
+		       u.email, COALESCE(u.phone, ''), u.role::text, u.is_active, u.is_approved, u.invite_pending, u.created_at
 		  FROM users u
 		  LEFT JOIN patients p ON p.user_id = u.id LEFT JOIN doctors d ON d.user_id = u.id
 		 WHERE ($1 = '' OR u.role::text = $1)
+		   AND ($3 <> 'pending' OR NOT u.is_approved)
 		   AND (u.username ILIKE '%' || $2 || '%' OR u.email ILIKE '%' || $2 || '%')
-		 ORDER BY `+orderBy(r, userSort, "created"), q.Get("role"), q.Get("q"))
+		 ORDER BY u.is_approved ASC, `+orderBy(r, userSort, "created"), q.Get("role"), q.Get("q"), q.Get("status"))
 	if err != nil {
 		dbError(w, err)
 		return
@@ -39,31 +42,36 @@ func (s *Server) ListUsers(w http.ResponseWriter, r *http.Request) {
 	list := []User{}
 	for rows.Next() {
 		var u User
-		rows.Scan(&u.ID, &u.Username, &u.FullName, &u.Email, &u.Phone, &u.Role, &u.IsActive, &u.CreatedAt)
+		rows.Scan(&u.ID, &u.Username, &u.FullName, &u.Email, &u.Phone, &u.Role, &u.IsActive, &u.IsApproved, &u.InvitePending, &u.CreatedAt)
 		list = append(list, u)
 	}
 	writeJSON(w, http.StatusOK, list)
 }
 
-// CreateDoctor — глава семьи приглашает семейного врача: учетная запись врача
-// получает доступ к данным всех членов семьи (доступ можно ограничить).
+// CreateDoctor — глава семьи приглашает семейного врача.
+// Доступ к отдельным членам семьи открывается точечно (или флагом grantAll).
 func (s *Server) CreateDoctor(w http.ResponseWriter, r *http.Request) {
 	var q struct {
 		Username, Password, Email, Phone    string
 		FirstName, LastName, Specialization string
 		Workplace, License                  string
+		GrantAll                            bool
 	}
 	if err := decode(r, &q); err != nil {
 		writeError(w, http.StatusBadRequest, "некорректный запрос")
 		return
 	}
+	if strings.TrimSpace(q.LastName) == "" || strings.TrimSpace(q.FirstName) == "" || strings.TrimSpace(q.Specialization) == "" || strings.TrimSpace(q.License) == "" {
+		writeError(w, http.StatusBadRequest, "укажите ФИО, специализацию и номер лицензии врача")
+		return
+	}
+	if len([]rune(strings.TrimSpace(q.Username))) < 3 || !strings.Contains(q.Email, "@") {
+		writeError(w, http.StatusBadRequest, "укажите корректный логин (от 3 символов) и e-mail врача")
+		return
+	}
 	// без пароля — приглашение на e-mail: врач сам задаст пароль по ссылке
 	invite := q.Password == ""
 	if invite {
-		if !strings.Contains(q.Email, "@") {
-			writeError(w, http.StatusBadRequest, "для приглашения укажите e-mail врача или задайте пароль")
-			return
-		}
 		q.Password = randomPassword()
 	} else if err := passwordPolicy(q.Password); err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
@@ -77,15 +85,15 @@ func (s *Server) CreateDoctor(w http.ResponseWriter, r *http.Request) {
 	}
 	defer tx.Rollback()
 	var id, doctor int
-	err = tx.QueryRow(`INSERT INTO users(username, password_hash, email, phone, role)
-		VALUES ($1, crypt($2, gen_salt('bf', 10)), $3, NULLIF($4, ''), 'DOCTOR') RETURNING id`,
-		q.Username, q.Password, q.Email, q.Phone).Scan(&id)
+	err = tx.QueryRow(`INSERT INTO users(username, password_hash, email, phone, role, invite_pending)
+		VALUES ($1, crypt($2, gen_salt('bf', 10)), $3, NULLIF($4, ''), 'DOCTOR', $5) RETURNING id`,
+		q.Username, q.Password, q.Email, q.Phone, invite).Scan(&id)
 	if err == nil {
 		err = tx.QueryRow(`INSERT INTO doctors(user_id, first_name, last_name, specialization, workplace, license_number)
-			VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+			VALUES ($1, btrim($2), btrim($3), btrim($4), btrim($5), btrim($6)) RETURNING id`,
 			id, q.FirstName, q.LastName, q.Specialization, q.Workplace, q.License).Scan(&doctor)
 	}
-	if err == nil {
+	if err == nil && q.GrantAll {
 		_, err = tx.Exec(`INSERT INTO patient_doctor(patient_id, doctor_id) SELECT id, $1 FROM patients`, doctor)
 	}
 	if err == nil {
@@ -128,6 +136,54 @@ func (s *Server) SetUserActive(w http.ResponseWriter, r *http.Request) {
 	}
 	s.auditBy(r, map[bool]string{true: "UNBLOCK", false: "BLOCK"}[q.Active], "users", id, "")
 	writeJSON(w, http.StatusOK, map[string]bool{"active": q.Active})
+}
+
+// ApproveUser — подтверждение заявки самостоятельно зарегистрированного члена семьи.
+func (s *Server) ApproveUser(w http.ResponseWriter, r *http.Request) {
+	id := pathID(r, "id")
+	var email, username string
+	err := s.DB.QueryRowContext(r.Context(), `
+		UPDATE users SET is_approved = TRUE, is_active = TRUE
+		 WHERE id = $1 AND NOT is_approved
+		 RETURNING email, username`, id).Scan(&email, &username)
+	if err != nil {
+		writeError(w, http.StatusNotFound, "заявка не найдена или уже подтверждена")
+		return
+	}
+	s.enqueueMail(r, email, "MedMonitor: регистрация подтверждена",
+		"Здравствуйте!\n\nГлава семьи подтвердил вашу учетную запись ("+username+").\nТеперь вы можете войти в MedMonitor Home под своим логином или e-mail.")
+	s.auditBy(r, "APPROVE_USER", "users", id, email)
+	writeJSON(w, http.StatusOK, map[string]bool{"approved": true})
+}
+
+// SetUserRole — изменение роли члена семьи между ADMIN (глава семьи) и PATIENT.
+func (s *Server) SetUserRole(w http.ResponseWriter, r *http.Request) {
+	var q struct{ Role string }
+	if err := decode(r, &q); err != nil || (q.Role != "ADMIN" && q.Role != "PATIENT") {
+		writeError(w, http.StatusBadRequest, "допустимы роли ADMIN или PATIENT")
+		return
+	}
+	id := pathID(r, "id")
+	if id == claimsOf(r).UserID {
+		writeError(w, http.StatusBadRequest, "нельзя изменить собственную роль")
+		return
+	}
+	var curRole string
+	if err := s.DB.QueryRowContext(r.Context(), `SELECT role::text FROM users WHERE id = $1`, id).Scan(&curRole); err != nil {
+		writeError(w, http.StatusNotFound, "пользователь не найден")
+		return
+	}
+	if curRole == "DOCTOR" {
+		writeError(w, http.StatusBadRequest, "нельзя изменить роль врача")
+		return
+	}
+	if _, err := s.DB.ExecContext(r.Context(), `UPDATE users SET role = $2::user_role WHERE id = $1`, id, q.Role); err != nil {
+		dbError(w, err)
+		return
+	}
+	s.revokeAll(r, id)
+	s.auditBy(r, "SET_ROLE", "users", id, q.Role)
+	writeJSON(w, http.StatusOK, map[string]string{"role": q.Role})
 }
 
 // ListAudit — журнал аудита действий пользователей.

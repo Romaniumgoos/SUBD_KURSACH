@@ -229,7 +229,7 @@ export function PrescriptionsCard({ patientId, role, onChange }: { patientId: nu
   const toast = useToast();
   const load = () => api(`/patients/${patientId}/prescriptions`).then(setList).catch(() => {});
   useEffect(() => { load(); }, [patientId]);
-  const canEdit = role === "DOCTOR" || role === "ADMIN";
+  const canEdit = role === "DOCTOR";
   const cancel = async (p: any) => {
     if (!window.confirm(t("Отменить назначение «{0}»? Будущие приемы будут удалены из плана.", p.drugName))) return;
     try { await api(`/prescriptions/${p.id}/cancel`, { method: "POST" }); toast(t("Назначение отменено")); load(); onChange?.(); } catch (e: any) { toast(e.message, true); }

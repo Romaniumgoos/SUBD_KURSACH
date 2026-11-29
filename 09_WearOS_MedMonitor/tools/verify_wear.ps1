@@ -1,4 +1,4 @@
-﻿# Автоматическая проверка приложения MedMonitor на эмуляторе Wear OS.
+# Автоматическая проверка приложения MedMonitor на эмуляторе Wear OS.
 # Запуск (PowerShell, из папки tools):
 #   powershell -ExecutionPolicy Bypass -File .\verify_wear.ps1
 # Что делает: запускает эмулятор часов (если не запущен), устанавливает APK,
