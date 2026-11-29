@@ -85,7 +85,7 @@ func (s *Server) ListMembers(w http.ResponseWriter, r *http.Request) {
 // GetMember — профиль члена семьи (член семьи — только свой).
 func (s *Server) GetMember(w http.ResponseWriter, r *http.Request) {
 	id := pathID(r, "id")
-	if !canSeeVitals(r, id) {
+	if !s.canAccessPatient(r, id) {
 		writeError(w, http.StatusForbidden, "доступ только к собственным данным")
 		return
 	}
@@ -250,7 +250,7 @@ type Condition struct {
 // ListConditions — хронические заболевания члена семьи (основание наблюдения).
 func (s *Server) ListConditions(w http.ResponseWriter, r *http.Request) {
 	id := pathID(r, "id")
-	if !canSeeVitals(r, id) {
+	if !s.canAccessPatient(r, id) {
 		writeError(w, http.StatusForbidden, "доступ только к собственным данным")
 		return
 	}
@@ -278,6 +278,10 @@ func (s *Server) AddCondition(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	id := pathID(r, "id")
+	if !s.canAccessPatient(r, id) {
+		writeError(w, http.StatusForbidden, "член семьи не наблюдается у вас")
+		return
+	}
 	_, err := s.DB.ExecContext(r.Context(), `INSERT INTO patient_conditions(patient_id, icd10_code, note, onset_date)
 		VALUES ($1, upper(btrim($2)), btrim($3), NULLIF($4, '')::date)`, id, q.Code, q.Note, q.OnsetDate)
 	if err != nil {
@@ -294,8 +298,13 @@ func (s *Server) AddCondition(w http.ResponseWriter, r *http.Request) {
 
 // DeleteCondition — удаление ошибочно внесенного заболевания.
 func (s *Server) DeleteCondition(w http.ResponseWriter, r *http.Request) {
+	id := pathID(r, "id")
+	if !s.canAccessPatient(r, id) {
+		writeError(w, http.StatusForbidden, "член семьи не наблюдается у вас")
+		return
+	}
 	_, err := s.DB.ExecContext(r.Context(), `DELETE FROM patient_conditions WHERE id = $1 AND patient_id = $2`,
-		pathID(r, "cid"), pathID(r, "id"))
+		pathID(r, "cid"), id)
 	if err != nil {
 		dbError(w, err)
 		return

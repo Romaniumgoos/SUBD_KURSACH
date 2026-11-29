@@ -276,17 +276,20 @@ func (s *Server) auditBy(r *http.Request, action, entity string, id int, details
 	s.audit(r, &uid, action, entity, id, details)
 }
 
-// canSeePatient — пациент видит только свои данные, персонал — всех.
-func canSeePatient(r *http.Request, patientID int) bool {
+// canAccessPatient — права на просмотр и ведение медицинских данных члена семьи:
+// глава семьи видит всех, член семьи — только себя, семейный врач — только
+// тех членов семьи, к которым ему открыт доступ (таблица patient_doctor).
+func (s *Server) canAccessPatient(r *http.Request, patientID int) bool {
 	c := claimsOf(r)
-	return c.Role != "PATIENT" || c.ProfileID == patientID
-}
-
-// canSeeVitals — телеметрия и клинические отчеты: врач, администратор
-// и сам пациент (лаборанту показатели смарт-часов не требуются).
-func canSeeVitals(r *http.Request, patientID int) bool {
-	c := claimsOf(r)
-	return c.Role == "ADMIN" || c.Role == "DOCTOR" || (c.Role == "PATIENT" && c.ProfileID == patientID)
+	switch c.Role {
+	case "ADMIN":
+		return true
+	case "PATIENT":
+		return c.ProfileID == patientID
+	case "DOCTOR":
+		return s.isTreatingDoctor(r, patientID, c.ProfileID)
+	}
+	return false
 }
 
 // orderBy возвращает безопасное выражение сортировки из белого списка.

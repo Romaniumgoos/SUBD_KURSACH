@@ -134,7 +134,7 @@ func (s *Server) IngestTelemetry(w http.ResponseWriter, r *http.Request) {
 // значения агрегируются по часам средствами СУБД.
 func (s *Server) GetTelemetry(w http.ResponseWriter, r *http.Request) {
 	id := pathID(r, "id")
-	if !canSeeVitals(r, id) {
+	if !s.canAccessPatient(r, id) {
 		writeError(w, http.StatusForbidden, "доступ запрещен")
 		return
 	}
@@ -193,8 +193,14 @@ func (s *Server) ListAlerts(w http.ResponseWriter, r *http.Request) {
 	patient, minEsc := queryInt(r, "patientId", 0), 0
 	if c.Role == "PATIENT" {
 		patient = c.ProfileID
-	} else if c.Role == "DOCTOR" && patient == 0 && q.Get("all") != "1" {
-		minEsc = 2
+	} else if c.Role == "DOCTOR" {
+		if patient != 0 && !s.isTreatingDoctor(r, patient, c.ProfileID) {
+			writeError(w, http.StatusForbidden, "доступ запрещен")
+			return
+		}
+		if patient == 0 && q.Get("all") != "1" {
+			minEsc = 2
+		}
 	}
 	rows, err := s.DB.QueryContext(r.Context(), `
 		SELECT a.id, a.patient_id, p.first_name || ' (' || p.relation || ')', a.level::text, a.message,
@@ -206,8 +212,9 @@ func (s *Server) ListAlerts(w http.ResponseWriter, r *http.Request) {
 		  LEFT JOIN patients pa ON pa.user_id = a.acknowledged_by
 		 WHERE ($1 = 0 OR a.patient_id = $1) AND a.escalation_level >= $2
 		   AND ($3 = FALSE OR a.acknowledged_at IS NULL)
+		   AND ($4 <> 'DOCTOR' OR EXISTS (SELECT 1 FROM patient_doctor pd WHERE pd.patient_id = a.patient_id AND pd.doctor_id = $5))
 		 ORDER BY a.acknowledged_at IS NULL DESC, a.level DESC, a.created_at DESC
-		 LIMIT 200`, patient, minEsc, q.Get("open") == "1")
+		 LIMIT 200`, patient, minEsc, q.Get("open") == "1", c.Role, c.ProfileID)
 	if err != nil {
 		dbError(w, err)
 		return
@@ -225,9 +232,12 @@ func (s *Server) ListAlerts(w http.ResponseWriter, r *http.Request) {
 
 // AckAlert — глава семьи или врач отмечает, что меры приняты.
 func (s *Server) AckAlert(w http.ResponseWriter, r *http.Request) {
+	c := claimsOf(r)
 	res, err := s.DB.ExecContext(r.Context(), `
 		UPDATE alerts SET acknowledged_by = $2, acknowledged_at = LOCALTIMESTAMP(0)
-		 WHERE id = $1 AND acknowledged_at IS NULL`, pathID(r, "id"), claimsOf(r).UserID)
+		 WHERE id = $1 AND acknowledged_at IS NULL
+		   AND ($3 <> 'DOCTOR' OR EXISTS (SELECT 1 FROM patient_doctor pd WHERE pd.patient_id = alerts.patient_id AND pd.doctor_id = $4))`,
+		pathID(r, "id"), c.UserID, c.Role, c.ProfileID)
 	if err != nil {
 		dbError(w, err)
 		return
@@ -284,13 +294,20 @@ func (s *Server) raiseSOS(r *http.Request, patient int, comment, via string) err
 }
 
 func (s *Server) ListThresholds(w http.ResponseWriter, r *http.Request) {
+	c := claimsOf(r)
+	pid := queryInt(r, "patientId", 0)
+	if pid != 0 && !s.canAccessPatient(r, pid) {
+		writeError(w, http.StatusForbidden, "доступ запрещен")
+		return
+	}
 	rows, err := s.DB.QueryContext(r.Context(), `
 		SELECT t.id, COALESCE(p.first_name || ' (' || p.relation || ')', 'Общая норма'), t.metric_code,
 		       t.min_value, t.max_value, COALESCE(u.username, '—'), t.valid_from
 		  FROM medical_thresholds t LEFT JOIN patients p ON p.id = t.patient_id
 		  LEFT JOIN users u ON u.id = t.set_by
 		 WHERE t.valid_to IS NULL AND ($1 = 0 OR t.patient_id = $1 OR t.patient_id IS NULL)
-		 ORDER BY t.patient_id NULLS FIRST, t.metric_code`, queryInt(r, "patientId", 0))
+		   AND ($2 <> 'DOCTOR' OR t.patient_id IS NULL OR EXISTS (SELECT 1 FROM patient_doctor pd WHERE pd.patient_id = t.patient_id AND pd.doctor_id = $3))
+		 ORDER BY t.patient_id NULLS FIRST, t.metric_code`, pid, c.Role, c.ProfileID)
 	if err != nil {
 		dbError(w, err)
 		return
@@ -321,6 +338,10 @@ func (s *Server) SetThreshold(w http.ResponseWriter, r *http.Request) {
 	}
 	if err := decode(r, &q); err != nil {
 		writeError(w, http.StatusBadRequest, "некорректный запрос")
+		return
+	}
+	if !s.canAccessPatient(r, q.PatientID) {
+		writeError(w, http.StatusForbidden, "член семьи не наблюдается у вас")
 		return
 	}
 	if known, err := s.vitalCodes(r); err != nil || !known[q.Metric] {

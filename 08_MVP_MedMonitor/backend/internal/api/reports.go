@@ -36,7 +36,7 @@ func footer(r *http.Request) string {
 // назначения с приверженностью, заболевания, выводы помощника, оповещения.
 func (s *Server) MemberReport(w http.ResponseWriter, r *http.Request) {
 	id := pathID(r, "id")
-	if !canSeeVitals(r, id) {
+	if !s.canAccessPatient(r, id) {
 		writeError(w, http.StatusForbidden, "доступ запрещен")
 		return
 	}

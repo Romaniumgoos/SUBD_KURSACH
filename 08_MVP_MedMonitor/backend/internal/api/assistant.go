@@ -105,8 +105,10 @@ func (s *Server) SetInsightStatus(w http.ResponseWriter, r *http.Request) {
 	c := claimsOf(r)
 	res, err := s.DB.ExecContext(r.Context(), `
 		UPDATE assistant_insights SET status = $2::insight_status, status_at = LOCALTIMESTAMP(0), status_by = $3
-		 WHERE id = $1 AND status IN ('NEW', 'SEEN') AND ($4 <> 'PATIENT' OR patient_id = $5)`,
-		pathID(r, "id"), q.Status, c.UserID, c.Role, c.ProfileID)
+		 WHERE id = $1 AND status IN ('NEW', 'SEEN')
+		   AND ($4 <> 'PATIENT' OR patient_id = $5)
+		   AND ($4 <> 'DOCTOR' OR patient_id IN (SELECT patient_id FROM patient_doctor WHERE doctor_id = $6))`,
+		pathID(r, "id"), q.Status, c.UserID, c.Role, c.ProfileID, c.ProfileID)
 	if err != nil {
 		dbError(w, err)
 		return
@@ -127,6 +129,10 @@ func (s *Server) InsightToCart(w http.ResponseWriter, r *http.Request) {
 		pathID(r, "id")).Scan(&product, &patient)
 	if err != nil || product == nil {
 		writeError(w, http.StatusBadRequest, "у вывода нет связанного лекарства")
+		return
+	}
+	if c.Role == "PATIENT" && (patient == nil || *patient != c.ProfileID) {
+		writeError(w, http.StatusForbidden, "доступ только к собственным данным")
 		return
 	}
 	id, err := cartID(r.Context(), s.DB, c.UserID)

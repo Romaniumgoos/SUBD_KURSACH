@@ -9,14 +9,12 @@
 Обозначения документов и состав комиссии задаются константами ниже –
 перед печатью проверьте их у консультанта.
 """
-import sys
+import os, sys
 from reportlab.pdfgen import canvas
 from reportlab.lib.units import mm
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.graphics import renderPDF
-from svglib.svglib import svg2rlg
 
 # ------------------------------------------------------------------ исходные данные
 CODE = "БГУИР КП 6-05-0612-03 090"
@@ -24,12 +22,28 @@ THEME = ["АИС управления процессом", "мониторинг
 GROUP = "гр. 420604"
 DEPT = "Кафедра ИТАС"
 PEOPLE = [("Разраб.", "Рогаль А. С."), ("Пров.", "Лаппо А. И."), ("Т.контр.", ""), ("Н.контр.", ""), ("Утв.", "")]
-NOTE_PAGES = int(sys.argv[1]) if len(sys.argv) > 1 else 64     # страниц в пояснительной записке
-SRC = "src/"
+NOTE_PAGES = int(sys.argv[1]) if len(sys.argv) > 1 else 78     # страниц в пояснительной записке
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+SRC = os.path.join(BASE_DIR, "src") + os.sep
 
-FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Oblique.ttf"
-pdfmetrics.registerFont(TTFont("G", FONT))          # курсивный узкий шрифт, близкий к ГОСТ 2.304
-pdfmetrics.registerFont(TTFont("GB", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"))
+def _pick_font(candidates):
+    for p in candidates:
+        if os.path.exists(p):
+            return p
+    raise FileNotFoundError(f"TTF font not found in {candidates}")
+
+FONT = _pick_font([
+    "/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Oblique.ttf",
+    r"C:\Windows\Fonts\ariali.ttf",
+    r"C:\Windows\Fonts\timesi.ttf",
+])
+FONT_BOLD = _pick_font([
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+    r"C:\Windows\Fonts\arialbd.ttf",
+    r"C:\Windows\Fonts\timesbd.ttf",
+])
+pdfmetrics.registerFont(TTFont("G", FONT))
+pdfmetrics.registerFont(TTFont("GB", FONT_BOLD))
 
 THICK, THIN = 0.7 * mm, 0.25 * mm
 
@@ -285,6 +299,6 @@ def vedomost(path):
 
 
 if __name__ == "__main__":
-    poster("Лист_графики_A1.pdf")
-    vedomost("Ведомость_документов.pdf")
-    print("готово")
+    poster(os.path.join(BASE_DIR, "Лист_графики_A1.pdf"))
+    vedomost(os.path.join(BASE_DIR, "Ведомость_документов.pdf"))
+    print("готово, листов ПЗ:", NOTE_PAGES)

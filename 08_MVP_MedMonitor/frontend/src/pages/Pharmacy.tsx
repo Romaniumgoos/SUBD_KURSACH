@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { api, download, fmtDate, money, Role } from "../api";
 import { Badge, Card, DataTable, Field, Modal, Stat, useSort, useToast } from "../ui";
-import { t, locale, tLabel } from "../i18n";
+import { t, locale, tLabel, lang } from "../i18n";
 
 type Tab = "stock" | "catalog" | "cart" | "orders";
 
@@ -206,7 +206,7 @@ function CartView({ role, onChange, goOrders }: { role: Role; onChange: () => vo
       <div className="pay-grid">
         <Field label={t("Аптека")}><input value={pharmacy} onChange={e => setPharmacy(e.target.value)} /></Field>
         <Field label={t("Валюта оплаты")}><select value={currency} onChange={e => setCurrency(e.target.value)}>
-          {currencies.map(c => <option key={c.code} value={c.code}>{c.code} — {c.name}</option>)}</select></Field>
+          {currencies.map(c => <option key={c.code} value={c.code}>{c.code} — {lang === "en" ? c.nameEn : c.name}</option>)}</select></Field>
         <Field label={t("Способ оплаты")}><select value={method} onChange={e => setMethod(e.target.value)}>
           {Object.entries(METHODS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>
       </div>
@@ -241,7 +241,7 @@ function Rates() {
   };
   return <Card title={t("Курсы валют для оплаты")} actions={<button className="btn small" onClick={refresh}>{t("Загрузить курсы НБРБ")}</button>}>
     <DataTable rows={list} cols={[
-      { key: "c", title: t("Валюта"), render: c => <><b>{c.code}</b> {c.symbol} <span className="muted small">{c.name}</span></> },
+      { key: "c", title: t("Валюта"), render: c => <><b>{c.code}</b> {c.symbol} <span className="muted small">{lang === "en" ? c.nameEn : c.name}</span></> },
       { key: "r", title: t("Курс"), render: c => c.code === "BYN" ? t("базовая валюта") : `${c.scale} ${c.code} = ${c.rate} BYN` },
       { key: "u", title: t("Обновлен"), render: c => <span className="small">{fmtDate(c.updatedAt, true)} · {c.source === "nbrb" ? t("НБРБ") : c.source === "base" ? "—" : t("вручную")}</span> },
       { key: "x", title: "", render: c => c.code !== "BYN" && <button className="btn small" onClick={() => edit(c)}>{t("Изменить")}</button> }]} />

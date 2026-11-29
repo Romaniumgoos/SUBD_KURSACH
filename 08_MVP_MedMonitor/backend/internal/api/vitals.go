@@ -28,7 +28,7 @@ type vitalType struct {
 // или, при указании patientId, индивидуальной нормой пациента.
 func (s *Server) VitalTypes(w http.ResponseWriter, r *http.Request) {
 	pid := queryInt(r, "patientId", 0)
-	if pid != 0 && !canSeeVitals(r, pid) {
+	if pid != 0 && !s.canAccessPatient(r, pid) {
 		writeError(w, http.StatusForbidden, "доступ запрещен")
 		return
 	}
@@ -55,7 +55,7 @@ func (s *Server) VitalTypes(w http.ResponseWriter, r *http.Request) {
 // и признаком выхода за нее (функция latest_vitals).
 func (s *Server) LatestVitals(w http.ResponseWriter, r *http.Request) {
 	id := pathID(r, "id")
-	if !canSeeVitals(r, id) {
+	if !s.canAccessPatient(r, id) {
 		writeError(w, http.StatusForbidden, "доступ запрещен")
 		return
 	}
@@ -87,7 +87,7 @@ func (s *Server) LatestVitals(w http.ResponseWriter, r *http.Request) {
 // (пульс, SpO2) при периоде больше двух суток усредняется по часам.
 func (s *Server) VitalSeries(w http.ResponseWriter, r *http.Request) {
 	id := pathID(r, "id")
-	if !canSeeVitals(r, id) {
+	if !s.canAccessPatient(r, id) {
 		writeError(w, http.StatusForbidden, "доступ запрещен")
 		return
 	}
@@ -127,7 +127,7 @@ func (s *Server) VitalSeries(w http.ResponseWriter, r *http.Request) {
 // VitalEntries — журнал измерений дневника и приборов (без потока часов).
 func (s *Server) VitalEntries(w http.ResponseWriter, r *http.Request) {
 	id := pathID(r, "id")
-	if !canSeeVitals(r, id) {
+	if !s.canAccessPatient(r, id) {
 		writeError(w, http.StatusForbidden, "доступ запрещен")
 		return
 	}
@@ -168,7 +168,7 @@ func (s *Server) VitalEntries(w http.ResponseWriter, r *http.Request) {
 func (s *Server) AddVitals(w http.ResponseWriter, r *http.Request) {
 	id := pathID(r, "id")
 	c := claimsOf(r)
-	if !canSeeVitals(r, id) {
+	if !s.canAccessPatient(r, id) {
 		writeError(w, http.StatusForbidden, "доступ запрещен")
 		return
 	}

@@ -67,7 +67,7 @@ type Prescription struct {
 // ListPrescriptions — назначения члена семьи с приверженностью и остатком в аптечке.
 func (s *Server) ListPrescriptions(w http.ResponseWriter, r *http.Request) {
 	id := pathID(r, "id")
-	if !canSeeVitals(r, id) {
+	if !s.canAccessPatient(r, id) {
 		writeError(w, http.StatusForbidden, "доступ только к собственным данным")
 		return
 	}
@@ -235,7 +235,7 @@ func (s *Server) ListIntakes(w http.ResponseWriter, r *http.Request) {
 	if c.Role == "PATIENT" || patient == 0 {
 		patient = c.ProfileID
 	}
-	if !canSeeVitals(r, patient) {
+	if !s.canAccessPatient(r, patient) {
 		writeError(w, http.StatusForbidden, "доступ только к собственным данным")
 		return
 	}
@@ -302,6 +302,10 @@ func (s *Server) Today(w http.ResponseWriter, r *http.Request) {
 	ctx, pid := r.Context(), claimsOf(r).ProfileID
 	if p := queryInt(r, "patientId", 0); p != 0 && claimsOf(r).Role != "PATIENT" {
 		pid = p
+	}
+	if !s.canAccessPatient(r, pid) {
+		writeError(w, http.StatusForbidden, "доступ запрещен")
+		return
 	}
 	out := map[string]any{}
 	var v struct {

@@ -303,6 +303,24 @@ func TestAccessControl(t *testing.T) {
 	forged := newClient(t)
 	forged.token = mem.token[:len(mem.token)-4] + "AAAA"
 	forged.expect(401, "GET", "/api/auth/me", nil, nil)
+	// закрытие доступа врача к отдельному члену семьи действует на все маршруты
+	adm, _ := login2(t, "alexey")
+	privID := newMember(t, "private.member")
+	var docID int
+	testDB.QueryRow(`SELECT id FROM doctors WHERE user_id = (SELECT id FROM users WHERE username = 'ivanova.doc')`).Scan(&docID)
+	adm.expect(200, "POST", fmt.Sprintf("/api/members/%d/doctor", privID), map[string]any{"doctorId": docID, "access": false}, nil)
+	doc.expect(403, "GET", fmt.Sprintf("/api/members/%d", privID), nil, nil)
+	doc.expect(403, "GET", fmt.Sprintf("/api/patients/%d/vitals/latest", privID), nil, nil)
+	doc.expect(403, "GET", fmt.Sprintf("/api/patients/%d/telemetry", privID), nil, nil)
+	doc.expect(403, "GET", fmt.Sprintf("/api/reports/member/%d?format=pdf", privID), nil, nil)
+	doc.expect(403, "GET", fmt.Sprintf("/api/alerts?patientId=%d", privID), nil, nil)
+	doc.expect(403, "POST", "/api/thresholds", map[string]any{"patientId": privID, "metric": "PULSE", "min": 55, "max": 95}, nil)
+	// чужой вывод помощника нельзя положить в корзину от имени другого члена семьи
+	var otherIns int
+	testDB.QueryRow(`SELECT id FROM assistant_insights WHERE patient_id = $1 AND product_id IS NOT NULL LIMIT 1`, other).Scan(&otherIns)
+	if otherIns > 0 {
+		mem.expect(403, "POST", fmt.Sprintf("/api/insights/%d/cart", otherIns), nil, nil)
+	}
 }
 
 func TestSQLInjectionIsHarmless(t *testing.T) {

@@ -174,7 +174,12 @@ func (s *Server) GetCart(w http.ResponseWriter, r *http.Request) {
 		dbError(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, scanOrders(rows)[0])
+	list := scanOrders(rows)
+	if len(list) == 0 {
+		writeError(w, http.StatusNotFound, "корзина не найдена")
+		return
+	}
+	writeJSON(w, http.StatusOK, list[0])
 }
 
 // AddCartItem — добавление лекарства в корзину по цене справочника; если
