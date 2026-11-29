@@ -72,14 +72,18 @@ Log "Синтетические датчики Health Services включены 
 & $adb logcat -c
 & $adb shell am force-stop $pkg
 & $adb shell am start -n "$pkg/.MainActivity" --ez print_device true | Out-Null
-Start-Sleep -Seconds 4
-$devLine = (& $adb logcat -d -s MedMon:V) | Select-String "DEVICE uid=(\S+) key=(\S+)" | Select-Object -Last 1
 $uid = $null; $key = $null
-if ($devLine) { $uid = $devLine.Matches[0].Groups[1].Value; $key = $devLine.Matches[0].Groups[2].Value; Log "Часы: $uid" }
+for ($i = 0; $i -lt 10; $i++) {
+    Start-Sleep -Seconds 2
+    $devLine = (& $adb logcat -d -s MedMon:V) | Select-String "DEVICE uid=(\S+) key=(\S+)" | Select-Object -Last 1
+    if ($devLine) { $uid = $devLine.Matches[0].Groups[1].Value; $key = $devLine.Matches[0].Groups[2].Value; break }
+}
+if ($uid) { Log "Часы: $uid" }
 
 # ---- режим проверки: настоящий сервер MedMonitor или тестовый приемник
 $real = $false
 try { $real = ((Invoke-WebRequest -UseBasicParsing -TimeoutSec 3 "$Server/readyz").Content -match "ready") } catch {}
+if ($real -and -not $uid) { Log "ПРЕДУПРЕЖДЕНИЕ: идентификатор часов не получен из logcat — используется приемник"; $real = $false }
 $recv = $null
 if ($real -and $uid) {
     $hostPort = ([uri]$Server).Port

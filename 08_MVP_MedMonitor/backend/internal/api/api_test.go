@@ -951,9 +951,7 @@ func TestWearCompanionEndpoints(t *testing.T) {
 			ID int64 `json:"id"`
 		} `json:"intakes"`
 	}
-	c := &client{h: adm.h}
-	_ = c
-	reqComp, _ := http.NewRequest("GET", testSrv.URL+"/api/telemetry/companion", nil)
+	reqComp, _ := http.NewRequest("GET", ts.URL+"/api/telemetry/companion", nil)
 	for k, v := range h {
 		reqComp.Header.Set(k, v)
 	}
@@ -967,7 +965,7 @@ func TestWearCompanionEndpoints(t *testing.T) {
 		t.Fatalf("expected patient name in companion response: %+v", comp)
 	}
 
-	reqBad, _ := http.NewRequest("GET", testSrv.URL+"/api/telemetry/companion", nil)
+	reqBad, _ := http.NewRequest("GET", ts.URL+"/api/telemetry/companion", nil)
 	reqBad.Header.Set("X-Device-Id", reg.DeviceUID)
 	reqBad.Header.Set("X-Device-Key", "wrong-key")
 	respBad, _ := http.DefaultClient.Do(reqBad)

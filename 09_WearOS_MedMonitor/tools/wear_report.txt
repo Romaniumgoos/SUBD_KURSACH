@@ -1,24 +1,22 @@
 ﻿
-[15:17:54] SDK: C:\Users\leshk\AppData\Local\Android\Sdk
-[15:17:56] Запуск эмулятора: Wear_OS_Large_Round
-[15:18:04] Устройство: sdk_gwear_x86_64, Android 13
-[15:18:12] Установка APK…
-[15:18:13] adb install: Performing Streamed Install Success
-[15:18:15] Синтетические датчики Health Services включены (ходьба)
-[15:18:19] Часы: WEAR-121510
-[15:18:19] Найден сервер MedMonitor (http://127.0.0.1:8080) – проверка на настоящем сервере
-[15:18:20] Часы зарегистрированы за пациентом №1
-[15:18:20] Доступ из эмулятора к компьютеру (10.0.2.2:8080): закрыт
-[15:18:20] Приложение запущено (сервер http://10.0.2.2:8080), ожидание передачи данных до 240 с…
-[15:18:31] --- журнал приложения (logcat MedMon) ---
+[17:57:05] SDK: C:\Users\leshk\AppData\Local\Android\Sdk
+[17:57:07] Запуск эмулятора: Wear_OS_Large_Round
+[17:57:07] Устройство: sdk_gwear_x86_64, Android 13
+[17:57:10] Установка APK…
+[17:57:19] adb install: Performing Streamed Install Success
+[17:57:25] Синтетические датчики Health Services включены (ходьба)
+[17:57:31] Часы: WEAR-856617
+[17:57:31] Найден сервер MedMonitor (http://127.0.0.1:8080) – проверка на настоящем сервере
+[17:57:32] Часы зарегистрированы за членом семьи №1
+[17:57:32] Приложение запущено (сервер http://10.0.2.2:8080), ожидание передачи данных до 150 с…
+[17:58:18] --- журнал приложения (logcat MedMon) ---
 --------- beginning of main
-11-04 12:18:16.283  3948  3948 I MedMon  : DEVICE uid=WEAR-121510 key=7fcezmvxp4jk
-11-04 12:18:18.318  3948  3994 I MedMon  : UPLOAD start pending=1 server=http://10.0.2.2:8080
-11-04 12:18:18.935  3948  3994 W MedMon  : UPLOAD UNAUTHORIZED device=WEAR-121510
-11-04 12:18:19.430  3948  3948 I MedMon  : server_url=http://10.0.2.2:8080
-11-04 12:18:19.492  3948  3948 I MedMon  : monitoring=true
-11-04 12:18:19.547  3948  3994 I MedMon  : UPLOAD start pending=1 server=http://10.0.2.2:8080
-11-04 12:18:19.578  3948  3994 I MedMon  : UPLOAD OK sent=1 accepted=1 alerts=0
-[15:18:31] --- сервер MedMonitor: измерений от часов WEAR-121510 – 1 ---
-[15:18:33] РЕЗУЛЬТАТ: PASS – часы измерили пульс и передали данные на сервер MedMonitor (пациент №1, раздел «Смарт-часы» у администратора)
-[15:18:33] Отчет: D:\Rabochiy stol\BSUIR\projects\tppo_project\09_WearOS_MedMonitor\tools\wear_report.txt; снимок экрана: D:\Rabochiy stol\BSUIR\projects\tppo_project\09_WearOS_MedMonitor\tools\wear_screen.png
+11-29 14:57:29.578  3595  3595 I MedMon  : DEVICE uid=WEAR-856617 key=f9ehrq8dzfwu
+11-29 14:57:37.121  3595  3595 I MedMon  : server_url=http://10.0.2.2:8080
+11-29 14:57:38.372  3595  3595 I MedMon  : monitoring=true
+11-29 14:57:39.035  3595  3647 I MedMon  : UPLOAD start pending=0 server=http://10.0.2.2:8080
+11-29 14:57:39.959  3595  3647 I MedMon  : UPLOAD start pending=1 server=http://10.0.2.2:8080
+11-29 14:57:40.019  3595  3647 I MedMon  : UPLOAD OK sent=1 accepted=1 alerts=0
+[17:58:18] --- сервер MedMonitor: измерений от часов WEAR-856617 – 1 ---
+[17:58:20] РЕЗУЛЬТАТ: PASS – часы измерили пульс и передали данные на сервер MedMonitor (член семьи №1, раздел «Устройства» у главы семьи)
+[17:58:20] Отчет: D:\Rabochiy stol\BSUIR\projects\tppo_project\09_WearOS_MedMonitor\tools\wear_report.txt; снимок экрана: D:\Rabochiy stol\BSUIR\projects\tppo_project\09_WearOS_MedMonitor\tools\wear_screen.png
