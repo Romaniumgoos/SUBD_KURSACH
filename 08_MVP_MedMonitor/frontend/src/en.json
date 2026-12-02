@@ -866,5 +866,10 @@
  "Терапевт": "General practitioner",
  "Семья «{0}» · Код семьи для регистрации родных и врача:": "Family «{0}» · Family code for relatives and doctor:",
  "Копировать": "Copy",
- "Код семьи скопирован": "Family code copied"
+ "Код семьи скопирован": "Family code copied",
+ "Валюта:": "Currency:",
+ "Сумма: {0}": "Total: {0}",
+ "Заказ в аптеке оформляет и оплачивает глава семьи.": "The family head places and pays for the pharmacy order.",
+ "Курсы валют и конвертер": "Exchange rates & converter",
+ "Быстрый пересчет:": "Quick convert:"
 }

@@ -15,7 +15,7 @@ export function Users() {
   const { sort, toggle, qs } = useSort("created", "desc");
   const toast = useToast();
   const load = () => api(`/users?q=${encodeURIComponent(q)}&role=${role}&status=${stFilter}&${qs}`).then(setList).catch(e => toast(e.message, true));
-  useEffect(() => { api("/auth/me").then(m => { setMyId(m.user?.sub || 0); setFam({ name: m.familyName || "", code: m.familyCode || "" }); }).catch(() => {}); }, []);
+  useEffect(() => { api("/auth/me").then(m => { setMyId(m.user?.sub || 0); setFam({ name: m.familyName || "", code: m.familyCode || "" }); }).catch(() => { }); }, []);
   useEffect(() => { load(); }, [q, role, stFilter, qs]);
   const setActive = async (u: any) => {
     try { await api(`/users/${u.id}/active`, { method: "PATCH", body: { active: !u.isActive } }); toast(u.isActive ? t("Учетная запись заблокирована") : t("Учетная запись разблокирована")); load(); }

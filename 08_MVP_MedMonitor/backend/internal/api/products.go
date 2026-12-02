@@ -200,16 +200,27 @@ func (s *Server) ImportProducts(w http.ResponseWriter, r *http.Request) {
 
 func parseProducts(r io.Reader, name string) ([]Product, error) {
 	var items []Product
+	low := strings.ToLower(name)
 	switch {
-	case strings.HasSuffix(name, ".json"):
+	case strings.HasSuffix(low, ".json"):
 		return items, json.NewDecoder(r).Decode(&items)
-	case strings.HasSuffix(name, ".xml"):
+	case strings.HasSuffix(low, ".xml"):
 		var doc productsXML
 		err := xml.NewDecoder(r).Decode(&doc)
 		return doc.Items, err
-	case strings.HasSuffix(name, ".csv"):
-		cr := csv.NewReader(r)
-		cr.Comma = ';'
+	case strings.HasSuffix(low, ".csv"):
+		raw, err := io.ReadAll(r)
+		if err != nil {
+			return nil, err
+		}
+		txt := strings.TrimPrefix(string(raw), "\uFEFF")
+		firstLine, _, _ := strings.Cut(txt, "\n")
+		cr := csv.NewReader(strings.NewReader(txt))
+		if strings.Count(firstLine, ";") >= strings.Count(firstLine, ",") {
+			cr.Comma = ';'
+		} else {
+			cr.Comma = ','
+		}
 		recs, err := cr.ReadAll()
 		if err != nil || len(recs) < 1 {
 			return nil, fmt.Errorf("пустой или поврежденный CSV")
