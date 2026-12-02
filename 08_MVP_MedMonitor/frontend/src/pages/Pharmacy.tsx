@@ -120,7 +120,7 @@ export function Products({ role, onCart, shop = false, cur }: { role: Role; onCa
   const { sort, toggle, qs } = useSort("name");
   const file = useRef<HTMLInputElement>(null);
   const toast = useToast();
-  const admin = role === "ADMIN" && !shop;
+  const admin = (role === "ADMIN" || role === "SUPERADMIN") && !shop;
   const activeCur = cur || currencies.find(c => c.code === localCur);
   const load = () => api(`/products?q=${encodeURIComponent(q)}&category=${encodeURIComponent(cat)}&${qs}`).then(setList).catch(e => toast(e.message, true));
   useEffect(() => { load(); }, [q, cat, qs]);
@@ -267,8 +267,8 @@ function CartView({ role, onChange, goOrders, currencies, currency, setCurrency 
   </Card>;
 }
 
-// ---------------------------------------------------------------- курсы валют (глава семьи)
-function Rates({ onUpdated }: { onUpdated?: () => void }) {
+// ---------------------------------------------------------------- курсы валют (глава семьи / суперадмин)
+export function Rates({ onUpdated }: { onUpdated?: () => void }) {
   const [list, setList] = useState<any[]>([]);
   const [editItem, setEditItem] = useState<any>(null);
   const [rateVal, setRateVal] = useState("");

@@ -4,7 +4,7 @@ import { api, fmtDate } from "../api";
 import { Badge, Card, DataTable, Field, Modal, useSort, useToast } from "../ui";
 import { t, tLabel } from "../i18n";
 
-export function Users() {
+export function Users({ isSuper = false }: { isSuper?: boolean }) {
   const [list, setList] = useState<any[]>([]);
   const [q, setQ] = useState("");
   const [role, setRole] = useState("");
@@ -42,17 +42,18 @@ export function Users() {
     <Card title={t("Учетные записи пользователей")} actions={<>
       <input className="search" placeholder={t("Логин или e-mail")} value={q} onChange={e => setQ(e.target.value)} />
       <select value={role} onChange={e => setRole(e.target.value)}><option value="">{t("Все роли")}</option>
+        {isSuper && <option value="SUPERADMIN">{t("Системный админ")}</option>}
         <option value="ADMIN">{t("Глава семьи")}</option><option value="DOCTOR">{t("Семейный врач")}</option><option value="PATIENT">{t("Члены семьи")}</option></select>
       <select value={stFilter} onChange={e => setStFilter(e.target.value)}><option value="">{t("Все статусы")}</option>
         <option value="pending">{t("Ожидают одобрения")}</option></select>
-      <button className="btn small primary" onClick={() => setAdding(true)}>{t("+ Пригласить врача")}</button></>}>
+      {!isSuper && <button className="btn small primary" onClick={() => setAdding(true)}>{t("+ Пригласить врача")}</button>}</>}>
       {fam.code && <div className="ok-box" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 12 }}>
         <span>{t("Семья «{0}» · Код семьи для регистрации родных и врача:", fam.name || "—")} <b>{fam.code}</b></span>
         <button className="btn small" onClick={() => { navigator.clipboard?.writeText(fam.code); toast(t("Код семьи скопирован")); }}>{t("Копировать")}</button>
       </div>}
       <DataTable sort={sort} onSort={toggle} rows={list} cols={[
         { key: "u", title: t("Логин"), sort: "username", render: u => <><b>{u.username}</b><div className="muted small">{u.email}</div></> },
-        { key: "n", title: t("Кто это"), sort: "name", render: u => u.fullName },
+        { key: "n", title: t("Кто это"), sort: "name", render: u => <>{u.fullName}{isSuper && u.familyName && <div className="muted small">{u.familyName}</div>}</> },
         { key: "r", title: t("Роль"), sort: "role", render: u => <Badge value={u.role} /> },
         { key: "c", title: t("Создан"), sort: "created", render: u => fmtDate(u.createdAt) },
         {
@@ -61,7 +62,7 @@ export function Users() {
               : u.isActive ? <span className="ok">{t("активен")}</span> : <span className="abn">{t("заблокирован")}</span>
         },
         {
-          key: "a", title: "", render: u => u.id !== myId && <div className="row gap" style={{ flexWrap: "wrap" }}>
+          key: "a", title: "", render: u => u.id !== myId && u.role !== "SUPERADMIN" && <div className="row gap" style={{ flexWrap: "wrap" }}>
             {!u.isApproved ? <button className="btn small primary" onClick={() => approve(u)}>{t("Одобрить")}</button> : <>
               {u.role !== "DOCTOR" && <button className="btn small" onClick={() => toggleRole(u)}>{u.role === "ADMIN" ? t("Сделать членом семьи") : t("Сделать главой семьи")}</button>}
               <button className="btn small" onClick={() => invite(u)} title={t("Письмо со ссылкой для установки пароля")}>{t("Приглашение")}</button>
@@ -185,4 +186,32 @@ export function Devices() {
       <div className="row end"><button className="btn primary" onClick={() => setIssued(null)}>{t("Готово")}</button></div>
     </Modal>}
   </div>;
+}
+
+// Все семьи системы (SUPERADMIN)
+export function Families() {
+  const [list, setList] = useState<any[]>([]);
+  const [q, setQ] = useState("");
+  const toast = useToast();
+  const load = () => api("/families").then(setList).catch(e => toast(e.message, true));
+  useEffect(() => { load(); }, []);
+  const remove = async (f: any) => {
+    if (!window.confirm(t("Удалить семью «{0}» и все её учётные записи и медицинские данные?", f.name))) return;
+    try { await api(`/families/${f.id}`, { method: "DELETE" }); toast(t("Семья удалена")); load(); }
+    catch (e: any) { toast(e.message, true); }
+  };
+  const filtered = list.filter(f => !q.trim() || [f.name, f.inviteCode, f.headName, f.headEmail].some(v => (v || "").toLowerCase().includes(q.trim().toLowerCase())));
+  return (
+    <Card title={t("Семьи системы")} actions={<input className="search" placeholder={t("Поиск семьи, кода или главы")} value={q} onChange={e => setQ(e.target.value)} />}>
+      <DataTable rows={filtered} empty={t("Семей нет")} cols={[
+        { key: "n", title: t("Семья"), render: f => <><b>{f.name}</b><div className="muted small">ID #{f.id} · {fmtDate(f.createdAt)}</div></> },
+        { key: "c", title: t("Код семьи"), render: f => <div className="row gap"><code>{f.inviteCode}</code>
+          <button className="btn small" onClick={() => { navigator.clipboard?.writeText(f.inviteCode); toast(t("Код семьи скопирован")); }}>{t("Копировать")}</button></div> },
+        { key: "h", title: t("Глава семьи"), render: f => <>{f.headName}<div className="muted small">{f.headEmail}</div></> },
+        { key: "m", title: t("Профили / Учетки"), render: f => <>{f.members} / {f.users}{f.pending > 0 && <div className="abn small">{t("Заявок:")} {f.pending}</div>}</> },
+        { key: "d", title: t("Устройства"), render: f => f.devices },
+        { key: "a", title: t("Оповещения"), render: f => f.openAlerts > 0 ? <span className="abn">{f.openAlerts}</span> : 0 },
+        { key: "x", title: "", render: f => <button className="btn small danger" onClick={() => remove(f)}>{t("Удалить")}</button> }]} />
+    </Card>
+  );
 }

@@ -225,7 +225,7 @@ func (s *Server) DeleteUser(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "нельзя удалить собственную учетную запись")
 		return
 	}
-	res, err := s.DB.ExecContext(r.Context(), `DELETE FROM users WHERE id = $1 AND family_id = $2`, id, c.FamilyID)
+	res, err := s.DB.ExecContext(r.Context(), `DELETE FROM users WHERE id = $1 AND role <> 'SUPERADMIN' AND ($3 = 'SUPERADMIN' OR family_id = $2)`, id, c.FamilyID, c.Role)
 	if err != nil {
 		dbError(w, err)
 		return

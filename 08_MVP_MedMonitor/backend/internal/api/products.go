@@ -59,7 +59,7 @@ func (s *Server) ListProducts(w http.ResponseWriter, r *http.Request) {
 		 WHERE (name ILIKE '%' || $1 || '%' OR code ILIKE '%' || $1 || '%' OR atc_code ILIKE $1 || '%')
 		   AND ($2 = '' OR category = $2) AND (is_active OR $3)
 		 ORDER BY `+orderBy(r, productSort, "name"),
-		q.Get("q"), q.Get("category"), claimsOf(r).Role == "ADMIN")
+		q.Get("q"), q.Get("category"), claimsOf(r).Role == "ADMIN" || claimsOf(r).Role == "SUPERADMIN")
 	if err != nil {
 		dbError(w, err)
 		return

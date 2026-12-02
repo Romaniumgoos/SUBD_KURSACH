@@ -1,7 +1,7 @@
 // Клиент REST API MedMonitor Home
-// ADMIN – глава семьи, DOCTOR – семейный врач, PATIENT – член семьи
+// SUPERADMIN – администратор системы, ADMIN – глава семьи, DOCTOR – семейный врач, PATIENT – член семьи
 import { t, tServer, lang } from "./i18n";
-export type Role = "ADMIN" | "DOCTOR" | "PATIENT";
+export type Role = "SUPERADMIN" | "ADMIN" | "DOCTOR" | "PATIENT";
 export interface Session { token: string; user: { sub: number; name: string; role: Role; pid?: number } }
 
 const KEY = "medmon.session";
@@ -125,6 +125,6 @@ export const STATUS_RU: Record<string, string> = {
   LOW: t("Низкий"), MEDIUM: t("Средний"), HIGH: t("Высокий"), CRITICAL: t("Критический"),
   RED: t("Нужно внимание"), YELLOW: t("Наблюдать"), GREEN: t("Все хорошо"),
   RX_ACTIVE: t("Действует"), RX_COMPLETED: t("Курс завершен"), RX_CANCELLED: t("Отменено"),
-  ADMIN: t("Глава семьи"), DOCTOR: t("Семейный врач"), PATIENT: t("Член семьи"),
+  SUPERADMIN: t("Системный админ"), ADMIN: t("Глава семьи"), DOCTOR: t("Семейный врач"), PATIENT: t("Член семьи"),
 };
 

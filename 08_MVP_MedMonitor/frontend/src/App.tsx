@@ -6,15 +6,18 @@ import { Outbox, Security } from "./pages/Extra";
 import { Medications, PatientToday } from "./pages/Care";
 import { Alerts, FamilyBoard, MemberCard, Members } from "./pages/Family";
 import { Assistant, Tips } from "./pages/Assistant";
-import { Pharmacy, Products } from "./pages/Pharmacy";
+import { Pharmacy, Products, Rates } from "./pages/Pharmacy";
 import { Analytics } from "./pages/Analytics";
-import { Audit, Devices, Users } from "./pages/Admin";
+import { Audit, Devices, Families, Users } from "./pages/Admin";
 import { Labs, VitalsDiary } from "./pages/Vitals";
 import { t, locale } from "./i18n";
 
 type Page = { id: string; title: string };
-// ADMIN — глава семьи, DOCTOR — семейный врач, PATIENT — член семьи
+// SUPERADMIN — администратор системы, ADMIN — глава семьи, DOCTOR — семейный врач, PATIENT — член семьи
 const MENU: Record<Role, Page[]> = {
+  SUPERADMIN: [{ id: "families", title: t("Семьи") }, { id: "users", title: t("Пользователи") },
+    { id: "products", title: t("Справочник лекарств") }, { id: "rates", title: t("Курсы валют") },
+    { id: "audit", title: t("Журнал аудита") }, { id: "outbox", title: t("Почта") }],
   ADMIN: [{ id: "family", title: t("Семья") }, { id: "assistant", title: t("Помощник") },
     { id: "alerts", title: t("Оповещения") }, { id: "pharmacy", title: t("Аптечка") },
     { id: "analytics", title: t("Аналитика") }, { id: "members", title: t("Члены семьи") },
@@ -92,7 +95,9 @@ function Main() {
     case "members": content = <Members open={open} />; break;
     case "devices": content = <Devices />; break;
     case "products": content = <Products role={role} />; break;
-    case "users": content = <Users />; break;
+    case "families": content = <Families />; break;
+    case "rates": content = <Rates />; break;
+    case "users": content = <Users isSuper={role === "SUPERADMIN"} />; break;
     case "audit": content = <Audit />; break;
     case "outbox": content = <Outbox />; break;
     case "security": content = <Security />; break;

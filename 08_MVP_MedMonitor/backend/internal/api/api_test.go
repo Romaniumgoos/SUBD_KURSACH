@@ -1091,6 +1091,23 @@ func TestRolesRegistrationNormsAndCart(t *testing.T) {
 	newAdm.expect(200, "POST", fmt.Sprintf("/api/users/%d/approve", docUID), nil, nil)
 	newDoc, _ := login(t, "petrov.doc", "SelfReg123")
 	newDoc.expect(200, "GET", "/api/family", nil, &famCards)
+
+	// 7. Глобальный администратор системы (SUPERADMIN) видит все семьи и всех пользователей
+	sa, sr := login2(t, "sysadmin")
+	if sr.User.Role != "SUPERADMIN" {
+		t.Fatalf("ожидалась роль SUPERADMIN, получено %s", sr.User.Role)
+	}
+	var allFams []struct {
+		ID   int
+		Name string
+	}
+	sa.expect(200, "GET", "/api/families", nil, &allFams)
+	if len(allFams) < 2 {
+		t.Fatalf("SUPERADMIN должен видеть все семьи (>= 2), получено %d", len(allFams))
+	}
+	sa.expect(200, "GET", "/api/users", nil, &users)
+	// обычный ADMIN не имеет доступа к /api/families
+	adm.expect(403, "GET", "/api/families", nil, nil)
 }
 
 func abs(x float64) float64 {

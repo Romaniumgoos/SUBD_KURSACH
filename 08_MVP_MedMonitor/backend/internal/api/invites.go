@@ -59,7 +59,7 @@ func (s *Server) InviteUser(w http.ResponseWriter, r *http.Request) {
 	id, c := pathID(r, "id"), claimsOf(r)
 	var email, username string
 	var role string
-	err := s.DB.QueryRowContext(r.Context(), `SELECT email, username, role::text FROM users WHERE id = $1 AND is_active AND family_id = $2`, id, c.FamilyID).
+	err := s.DB.QueryRowContext(r.Context(), `SELECT email, username, role::text FROM users WHERE id = $1 AND is_active AND ($3 = 'SUPERADMIN' OR family_id = $2)`, id, c.FamilyID, c.Role).
 		Scan(&email, &username, &role)
 	if err != nil {
 		writeError(w, http.StatusNotFound, "активный пользователь не найден")

@@ -871,5 +871,15 @@
  "Сумма: {0}": "Total: {0}",
  "Заказ в аптеке оформляет и оплачивает глава семьи.": "The family head places and pays for the pharmacy order.",
  "Курсы валют и конвертер": "Exchange rates & converter",
- "Быстрый пересчет:": "Quick convert:"
+ "Быстрый пересчет:": "Quick convert:",
+ "Системный админ": "System admin",
+ "Семьи": "Families",
+ "Семьи системы": "System families",
+ "Курсы валют": "Exchange rates",
+ "Поиск семьи, кода или главы": "Search family, code or head",
+ "Семей нет": "No families",
+ "Профили / Учетки": "Profiles / Accounts",
+ "Заявок:": "Pending:",
+ "Семья удалена": "Family deleted",
+ "Удалить семью «{0}» и все её учётные записи и медицинские данные?": "Delete family «{0}» and all its accounts and medical data?"
 }

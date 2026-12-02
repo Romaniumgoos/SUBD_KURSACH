@@ -13,6 +13,7 @@ type User struct {
 	Email         string    `json:"email"`
 	Phone         string    `json:"phone"`
 	Role          string    `json:"role"`
+	FamilyName    string    `json:"familyName"`
 	IsActive      bool      `json:"isActive"`
 	IsApproved    bool      `json:"isApproved"`
 	InvitePending bool      `json:"invitePending"`
@@ -26,15 +27,19 @@ func (s *Server) ListUsers(w http.ResponseWriter, r *http.Request) {
 	q, c := r.URL.Query(), claimsOf(r)
 	rows, err := s.DB.QueryContext(r.Context(), `
 		SELECT u.id, u.username, COALESCE(p.last_name || ' ' || p.first_name || ' (' || p.relation || ')',
-		       d.last_name || ' ' || d.first_name || ' (семейный врач)', 'Глава семьи') AS full_name,
-		       u.email, COALESCE(u.phone, ''), u.role::text, u.is_active, u.is_approved, u.invite_pending, u.created_at
+		       d.last_name || ' ' || d.first_name || ' (семейный врач)',
+		       CASE WHEN u.role = 'SUPERADMIN' THEN 'Системный администратор' ELSE 'Глава семьи' END) AS full_name,
+		       u.email, COALESCE(u.phone, ''), u.role::text, COALESCE(f.name, 'Система'),
+		       u.is_active, u.is_approved, u.invite_pending, u.created_at
 		  FROM users u
-		  LEFT JOIN patients p ON p.user_id = u.id LEFT JOIN doctors d ON d.user_id = u.id
-		 WHERE u.family_id = $4
+		  LEFT JOIN patients p ON p.user_id = u.id
+		  LEFT JOIN doctors d ON d.user_id = u.id
+		  LEFT JOIN families f ON f.id = u.family_id
+		 WHERE ($5 = 'SUPERADMIN' OR u.family_id = $4)
 		   AND ($1 = '' OR u.role::text = $1)
 		   AND ($3 <> 'pending' OR NOT u.is_approved)
 		   AND (u.username ILIKE '%' || $2 || '%' OR u.email ILIKE '%' || $2 || '%')
-		 ORDER BY u.is_approved ASC, `+orderBy(r, userSort, "created"), q.Get("role"), q.Get("q"), q.Get("status"), c.FamilyID)
+		 ORDER BY u.is_approved ASC, `+orderBy(r, userSort, "created"), q.Get("role"), q.Get("q"), q.Get("status"), c.FamilyID, c.Role)
 	if err != nil {
 		dbError(w, err)
 		return
@@ -43,7 +48,7 @@ func (s *Server) ListUsers(w http.ResponseWriter, r *http.Request) {
 	list := []User{}
 	for rows.Next() {
 		var u User
-		rows.Scan(&u.ID, &u.Username, &u.FullName, &u.Email, &u.Phone, &u.Role, &u.IsActive, &u.IsApproved, &u.InvitePending, &u.CreatedAt)
+		rows.Scan(&u.ID, &u.Username, &u.FullName, &u.Email, &u.Phone, &u.Role, &u.FamilyName, &u.IsActive, &u.IsApproved, &u.InvitePending, &u.CreatedAt)
 		list = append(list, u)
 	}
 	writeJSON(w, http.StatusOK, list)
@@ -129,7 +134,7 @@ func (s *Server) SetUserActive(w http.ResponseWriter, r *http.Request) {
 	}
 	// разблокировка также снимает временную блокировку после подбора пароля
 	if _, err := s.DB.ExecContext(r.Context(), `UPDATE users SET is_active = $2,
-		       failed_logins = 0, locked_until = NULL WHERE id = $1 AND family_id = $3`, id, q.Active, c.FamilyID); err != nil {
+		       failed_logins = 0, locked_until = NULL WHERE id = $1 AND role <> 'SUPERADMIN' AND ($4 = 'SUPERADMIN' OR family_id = $3)`, id, q.Active, c.FamilyID, c.Role); err != nil {
 		dbError(w, err)
 		return
 	}
@@ -146,8 +151,8 @@ func (s *Server) ApproveUser(w http.ResponseWriter, r *http.Request) {
 	var email, username string
 	err := s.DB.QueryRowContext(r.Context(), `
 		UPDATE users SET is_approved = TRUE, is_active = TRUE
-		 WHERE id = $1 AND family_id = $2 AND NOT is_approved
-		 RETURNING email, username`, id, c.FamilyID).Scan(&email, &username)
+		 WHERE id = $1 AND ($3 = 'SUPERADMIN' OR family_id = $2) AND NOT is_approved
+		 RETURNING email, username`, id, c.FamilyID, c.Role).Scan(&email, &username)
 	if err != nil {
 		writeError(w, http.StatusNotFound, "заявка не найдена или уже подтверждена")
 		return
@@ -171,12 +176,12 @@ func (s *Server) SetUserRole(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var curRole string
-	if err := s.DB.QueryRowContext(r.Context(), `SELECT role::text FROM users WHERE id = $1 AND family_id = $2`, id, c.FamilyID).Scan(&curRole); err != nil {
+	if err := s.DB.QueryRowContext(r.Context(), `SELECT role::text FROM users WHERE id = $1 AND ($3 = 'SUPERADMIN' OR family_id = $2)`, id, c.FamilyID, c.Role).Scan(&curRole); err != nil {
 		writeError(w, http.StatusNotFound, "пользователь не найден")
 		return
 	}
-	if curRole == "DOCTOR" {
-		writeError(w, http.StatusBadRequest, "нельзя изменить роль врача")
+	if curRole == "DOCTOR" || curRole == "SUPERADMIN" {
+		writeError(w, http.StatusBadRequest, "нельзя изменить роль врача или системного администратора")
 		return
 	}
 	if _, err := s.DB.ExecContext(r.Context(), `UPDATE users SET role = $2::user_role WHERE id = $1`, id, q.Role); err != nil {
@@ -190,12 +195,13 @@ func (s *Server) SetUserRole(w http.ResponseWriter, r *http.Request) {
 
 // ListAudit — журнал аудита действий пользователей.
 func (s *Server) ListAudit(w http.ResponseWriter, r *http.Request) {
+	c := claimsOf(r)
 	rows, err := s.DB.QueryContext(r.Context(), `
 		SELECT a.id, a.created_at, COALESCE(u.username, '—'), a.action, a.entity,
 		       COALESCE(a.entity_id, 0), COALESCE(a.details, ''), COALESCE(a.ip_address, '')
 		  FROM audit_log a LEFT JOIN users u ON u.id = a.user_id
-		 WHERE u.family_id = $2 AND ($1 = '' OR a.action = $1)
-		 ORDER BY a.created_at DESC LIMIT 200`, r.URL.Query().Get("action"), claimsOf(r).FamilyID)
+		 WHERE ($3 = 'SUPERADMIN' OR u.family_id = $2) AND ($1 = '' OR a.action = $1)
+		 ORDER BY a.created_at DESC LIMIT 200`, r.URL.Query().Get("action"), c.FamilyID, c.Role)
 	if err != nil {
 		dbError(w, err)
 		return
@@ -215,4 +221,57 @@ func (s *Server) ListAudit(w http.ResponseWriter, r *http.Request) {
 		list = append(list, e)
 	}
 	writeJSON(w, http.StatusOK, list)
+}
+
+// ListFamilies — список всех семей системы для глобального администратора (SUPERADMIN).
+func (s *Server) ListFamilies(w http.ResponseWriter, r *http.Request) {
+	rows, err := s.DB.QueryContext(r.Context(), `
+		SELECT f.id, f.name, f.invite_code, f.created_at,
+		       COALESCE((SELECT p.last_name || ' ' || p.first_name FROM users u LEFT JOIN patients p ON p.user_id = u.id
+		                  WHERE u.family_id = f.id AND u.role = 'ADMIN' ORDER BY u.id LIMIT 1), '—'),
+		       COALESCE((SELECT u.email FROM users u WHERE u.family_id = f.id AND u.role = 'ADMIN' ORDER BY u.id LIMIT 1), '—'),
+		       (SELECT count(*) FROM patients p WHERE p.family_id = f.id),
+		       (SELECT count(*) FROM users u WHERE u.family_id = f.id),
+		       (SELECT count(*) FROM users u WHERE u.family_id = f.id AND NOT u.is_approved),
+		       (SELECT count(*) FROM wearable_devices d JOIN patients p ON p.id = d.patient_id WHERE p.family_id = f.id AND d.is_active),
+		       (SELECT count(*) FROM alerts a JOIN patients p ON p.id = a.patient_id WHERE p.family_id = f.id AND a.acknowledged_at IS NULL)
+		  FROM families f
+		 ORDER BY f.id`)
+	if err != nil {
+		dbError(w, err)
+		return
+	}
+	defer rows.Close()
+	type fam struct {
+		ID         int       `json:"id"`
+		Name       string    `json:"name"`
+		InviteCode string    `json:"inviteCode"`
+		CreatedAt  time.Time `json:"createdAt"`
+		HeadName   string    `json:"headName"`
+		HeadEmail  string    `json:"headEmail"`
+		Members    int       `json:"members"`
+		Users      int       `json:"users"`
+		Pending    int       `json:"pending"`
+		Devices    int       `json:"devices"`
+		OpenAlerts int       `json:"openAlerts"`
+	}
+	list := []fam{}
+	for rows.Next() {
+		var x fam
+		rows.Scan(&x.ID, &x.Name, &x.InviteCode, &x.CreatedAt, &x.HeadName, &x.HeadEmail, &x.Members, &x.Users, &x.Pending, &x.Devices, &x.OpenAlerts)
+		list = append(list, x)
+	}
+	writeJSON(w, http.StatusOK, list)
+}
+
+// DeleteFamily — удаление семьи (каскадно удаляет пользователей, профили и данные этой семьи).
+func (s *Server) DeleteFamily(w http.ResponseWriter, r *http.Request) {
+	id := pathID(r, "id")
+	var name string
+	if err := s.DB.QueryRowContext(r.Context(), `DELETE FROM families WHERE id = $1 RETURNING name`, id).Scan(&name); err != nil {
+		writeError(w, http.StatusNotFound, "семья не найдена")
+		return
+	}
+	s.auditBy(r, "DELETE_FAMILY", "families", id, name)
+	w.WriteHeader(http.StatusNoContent)
 }

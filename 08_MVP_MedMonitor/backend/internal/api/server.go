@@ -35,10 +35,11 @@ type Server struct {
 }
 
 // Routes регистрирует маршруты REST API (шаблоны маршрутизации Go 1.22+).
-// Роли: ADMIN – глава семьи, DOCTOR – семейный врач, PATIENT – член семьи.
+// Роли: SUPERADMIN – администратор системы, ADMIN – глава семьи, DOCTOR – семейный врач, PATIENT – член семьи.
 func (s *Server) Routes(mux *http.ServeMux) {
-	any := []string{"ADMIN", "DOCTOR", "PATIENT"}
+	any := []string{"SUPERADMIN", "ADMIN", "DOCTOR", "PATIENT"}
 	care := []string{"ADMIN", "DOCTOR"}
+	admins := []string{"SUPERADMIN", "ADMIN"}
 	if s.AuthLimit == nil {
 		s.AuthLimit, s.DeviceLimit, s.APILimit = NewLimiter(20, 10), NewLimiter(120, 30), NewLimiter(1200, 200)
 	}
@@ -122,15 +123,15 @@ func (s *Server) Routes(mux *http.ServeMux) {
 	h("POST /api/insights/{id}/cart", s.InsightToCart, "ADMIN", "PATIENT")
 	h("POST /api/recommendations", s.AddRecommendation, "DOCTOR")
 	h("POST /api/assistant/run", s.RunAssistant, care...)
-	h("GET /api/assistant/rules", s.ListRules, care...)
-	h("PUT /api/assistant/rules/{code}", s.UpdateRule, "ADMIN")
+	h("GET /api/assistant/rules", s.ListRules, "SUPERADMIN", "ADMIN", "DOCTOR")
+	h("PUT /api/assistant/rules/{code}", s.UpdateRule, admins...)
 	// аптечка: справочник, остатки, корзина, заказы
 	h("GET /api/products", s.ListProducts, any...)
-	h("POST /api/products", s.CreateProduct, "ADMIN")
-	h("PUT /api/products/{id}", s.UpdateProduct, "ADMIN")
-	h("DELETE /api/products/{id}", s.DeleteProduct, "ADMIN")
-	h("GET /api/products/export", s.ExportProducts, "ADMIN")
-	h("POST /api/products/import", s.ImportProducts, "ADMIN")
+	h("POST /api/products", s.CreateProduct, admins...)
+	h("PUT /api/products/{id}", s.UpdateProduct, admins...)
+	h("DELETE /api/products/{id}", s.DeleteProduct, admins...)
+	h("GET /api/products/export", s.ExportProducts, admins...)
+	h("POST /api/products/import", s.ImportProducts, admins...)
 	h("GET /api/stock", s.ListStock, any...)
 	h("PUT /api/stock", s.SetStock, "ADMIN")
 	h("GET /api/cart", s.GetCart, "ADMIN", "PATIENT")
@@ -141,22 +142,24 @@ func (s *Server) Routes(mux *http.ServeMux) {
 	h("POST /api/cart/checkout", s.Checkout, "ADMIN")
 	h("GET /api/orders", s.ListOrders, "ADMIN", "PATIENT")
 	h("GET /api/currencies", s.ListCurrencies, any...)
-	h("PUT /api/currencies/{code}", s.SetCurrencyRate, "ADMIN")
-	h("POST /api/currencies/refresh", s.RefreshRates, "ADMIN")
+	h("PUT /api/currencies/{code}", s.SetCurrencyRate, admins...)
+	h("POST /api/currencies/refresh", s.RefreshRates, admins...)
 	h("PATCH /api/orders/{id}/status", s.SetOrderStatus, "ADMIN")
 	// аналитика и отчеты
 	h("GET /api/analytics", s.Analytics, care...)
 	h("GET /api/reports/member/{id}", s.MemberReport, any...)
 	h("GET /api/reports/pharmacy", s.PharmacyReport, "ADMIN")
 	// администрирование
-	h("GET /api/users", s.ListUsers, "ADMIN")
-	h("PATCH /api/users/{id}/active", s.SetUserActive, "ADMIN")
-	h("PATCH /api/users/{id}/role", s.SetUserRole, "ADMIN")
-	h("POST /api/users/{id}/approve", s.ApproveUser, "ADMIN")
-	h("DELETE /api/users/{id}", s.DeleteUser, "ADMIN")
-	h("POST /api/users/{id}/invite", s.InviteUser, "ADMIN")
-	h("GET /api/audit", s.ListAudit, "ADMIN")
-	h("GET /api/admin/outbox", s.ListOutbox, "ADMIN")
+	h("GET /api/families", s.ListFamilies, "SUPERADMIN")
+	h("DELETE /api/families/{id}", s.DeleteFamily, "SUPERADMIN")
+	h("GET /api/users", s.ListUsers, admins...)
+	h("PATCH /api/users/{id}/active", s.SetUserActive, admins...)
+	h("PATCH /api/users/{id}/role", s.SetUserRole, admins...)
+	h("POST /api/users/{id}/approve", s.ApproveUser, admins...)
+	h("DELETE /api/users/{id}", s.DeleteUser, admins...)
+	h("POST /api/users/{id}/invite", s.InviteUser, admins...)
+	h("GET /api/audit", s.ListAudit, admins...)
+	h("GET /api/admin/outbox", s.ListOutbox, admins...)
 }
 
 // RequireRole проверяет JWT и допускает только перечисленные роли.

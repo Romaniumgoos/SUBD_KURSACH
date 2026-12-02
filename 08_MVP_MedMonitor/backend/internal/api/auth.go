@@ -18,9 +18,10 @@ func (s *Server) Me(w http.ResponseWriter, r *http.Request) {
 	var memberID int
 	s.DB.QueryRowContext(r.Context(), `
 		SELECT COALESCE((SELECT last_name || ' ' || first_name FROM patients WHERE user_id = $1),
-		                (SELECT last_name || ' ' || first_name FROM doctors WHERE user_id = $1), 'Глава семьи'),
+		                (SELECT last_name || ' ' || first_name FROM doctors WHERE user_id = $1),
+		                CASE WHEN $2 = 'SUPERADMIN' THEN 'Системный администратор' ELSE 'Глава семьи' END),
 		       COALESCE((SELECT relation FROM patients WHERE user_id = $1),
-		                CASE WHEN $2 = 'DOCTOR' THEN 'семейный врач' ELSE '' END),
+		                CASE WHEN $2 = 'DOCTOR' THEN 'семейный врач' WHEN $2 = 'SUPERADMIN' THEN 'администратор системы' ELSE '' END),
 		       COALESCE((SELECT id FROM patients WHERE user_id = $1), 0),
 		       COALESCE(u.phone, ''),
 		       COALESCE((SELECT address FROM patients WHERE user_id = $1), ''),
