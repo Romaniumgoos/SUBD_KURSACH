@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"medmon/internal/auth"
@@ -32,6 +33,8 @@ type Server struct {
 	AuthLimit     *Limiter // вход, регистрация, восстановление пароля
 	DeviceLimit   *Limiter // прием телеметрии от часов
 	APILimit      *Limiter // прочие запросы API
+	mailOnce      sync.Once
+	mailNotify    chan struct{}
 }
 
 // Routes регистрирует маршруты REST API (шаблоны маршрутизации Go 1.22+).
@@ -152,6 +155,8 @@ func (s *Server) Routes(mux *http.ServeMux) {
 	h("POST /api/users/{id}/invite", s.InviteUser, admins...)
 	h("GET /api/audit", s.ListAudit, admins...)
 	h("GET /api/admin/outbox", s.ListOutbox, admins...)
+	h("POST /api/admin/outbox/test", s.TestSMTP, admins...)
+	h("POST /api/admin/outbox/{id}/retry", s.RetryOutbox, admins...)
 }
 
 // RequireRole проверяет JWT и допускает только перечисленные роли.

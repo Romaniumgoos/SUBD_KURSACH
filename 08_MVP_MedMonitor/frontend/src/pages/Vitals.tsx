@@ -2,16 +2,16 @@
 // показатели часов (вариабельность пульса, температура кожи, активность).
 // Источники: смарт-часы, медицинские приборы через Health Connect, дневник пациента.
 import React, { useEffect, useState } from "react";
-import { api, clinicNow, fmtDate, Role } from "../api";
+import { api, clinicNow, clinicToday, fmtDate, Role } from "../api";
 import { Card, DataTable, Field, Modal, useToast } from "../ui";
 import { LineChart } from "../charts";
 import { ago } from "./Care";
 import { t, locale, tInstr, tName, tServer } from "../i18n";
 
-export const SOURCE_RU: Record<string, string> = { WATCH: t("часы"), DEVICE: t("прибор"), MANUAL: t("дневник") };
+export const SOURCE_RU: Record<string, string> = { WATCH: "часы", DEVICE: "прибор", MANUAL: "дневник" };
 export const SrcTag = ({ s }: { s: string }) => <span className={"src v-" + s.toLowerCase()} title={
   s === "DEVICE" ? t("Медицинский прибор (тонометр, глюкометр), данные через Health Connect") :
-  s === "MANUAL" ? t("Внесено вручную в дневник") : t("Датчики смарт-часов")}>{SOURCE_RU[s] || s}</span>;
+  s === "MANUAL" ? t("Внесено вручную в дневник") : t("Датчики смарт-часов")}>{t(SOURCE_RU[s] || s)}</span>;
 
 const fmtV = (v: number, dec: number) => v.toLocaleString(locale(), { minimumFractionDigits: dec, maximumFractionDigits: dec });
 const norm = (x: any, dec: number) => x.NormMin == null ? t("общая норма не задана") : t("норма {0}–{1}", fmtV(x.NormMin, dec), fmtV(x.NormMax, dec));
@@ -72,17 +72,18 @@ export function VitalsOverview({ patientId, role, refresh = 0, onAdded }: { pati
 
 // Наборы полей формы: что измеряется вместе
 const PRESETS: { id: string; title: string; fields: { code: string; label: string; step: number; ph: string }[]; notes?: string[] }[] = [
-  { id: "bp", title: t("Давление"), fields: [{ code: "BP_SYS", label: t("Верхнее (систолическое)"), step: 1, ph: "120" },
-    { code: "BP_DIA", label: t("Нижнее (диастолическое)"), step: 1, ph: "80" }, { code: "PULSE", label: t("Пульс (необязательно)"), step: 1, ph: "70" }] },
-  { id: "gl", title: t("Сахар крови"), fields: [{ code: "GLUCOSE", label: t("Глюкоза, ммоль/л"), step: 0.1, ph: "5.6" }], notes: ["натощак", "после еды", "перед сном"] },
-  { id: "t", title: t("Температура"), fields: [{ code: "TEMP", label: t("Температура тела, °C"), step: 0.1, ph: "36.6" }] },
-  { id: "w", title: t("Вес"), fields: [{ code: "WEIGHT", label: t("Масса тела, кг"), step: 0.1, ph: "75.0" }] },
-  { id: "o", title: t("Пульсоксиметр"), fields: [{ code: "SPO2", label: "SpO2, %", step: 1, ph: "97" }, { code: "PULSE", label: t("Пульс"), step: 1, ph: "70" },
-    { code: "RESP_RATE", label: t("Частота дыхания (необязательно)"), step: 1, ph: "16" }] },
+  { id: "bp", title: "Давление", fields: [{ code: "BP_SYS", label: "Верхнее (систолическое)", step: 1, ph: "120" },
+    { code: "BP_DIA", label: "Нижнее (диастолическое)", step: 1, ph: "80" }, { code: "PULSE", label: "Пульс (необязательно)", step: 1, ph: "70" }] },
+  { id: "gl", title: "Сахар крови", fields: [{ code: "GLUCOSE", label: "Глюкоза, ммоль/л", step: 0.1, ph: "5.6" }], notes: ["натощак", "после еды", "перед сном"] },
+  { id: "t", title: "Температура", fields: [{ code: "TEMP", label: "Температура тела, °C", step: 0.1, ph: "36.6" }] },
+  { id: "w", title: "Вес", fields: [{ code: "WEIGHT", label: "Масса тела, кг", step: 0.1, ph: "75.0" }] },
+  { id: "o", title: "Пульсоксиметр", fields: [{ code: "SPO2", label: "SpO2, %", step: 1, ph: "97" }, { code: "PULSE", label: "Пульс", step: 1, ph: "70" },
+    { code: "RESP_RATE", label: "Частота дыхания (необязательно)", step: 1, ph: "16" }] },
 ];
 
 export function AddVitalsModal({ patientId, onClose, onSaved }: { patientId: number; onClose: () => void; onSaved: () => void }) {
-  const [p, setP] = useState(PRESETS[0]);
+  const [pId, setPId] = useState(PRESETS[0].id);
+  const p = PRESETS.find(x => x.id === pId) || PRESETS[0];
   const [vals, setVals] = useState<Record<string, string>>({});
   const [at, setAt] = useState(new Date(clinicNow()).toISOString().slice(0, 16));
   const [note, setNote] = useState("");
@@ -95,14 +96,14 @@ export function AddVitalsModal({ patientId, onClose, onSaved }: { patientId: num
     setBusy(true);
     try {
       const r = await api(`/patients/${patientId}/vitals`, { body: { recordedAt: at, note, values } });
-      if (r.alerts.length) toast(t("Сохранено. Значение вне нормы — создано оповещение: ") + r.alerts[0], true);
+      if (r.alerts.length) toast(t("Сохранено. Значение вне нормы — создано оповещение: ") + tServer(r.alerts[0]), true);
       else toast(t("Измерение сохранено"));
       onSaved(); onClose();
     } catch (e: any) { toast(e.message, true); } finally { setBusy(false); }
   };
   return <Modal title={t("Новое измерение")} onClose={onClose}>
-    <div className="tabs">{PRESETS.map(x => <button key={x.id} type="button" className={x.id === p.id ? "active" : ""} onClick={() => { setP(x); setVals({}); setNote(""); }}>{x.title}</button>)}</div>
-    <div className="vgrid">{p.fields.map(f => <Field key={f.code} label={f.label}>
+    <div className="tabs">{PRESETS.map(x => <button key={x.id} type="button" className={x.id === p.id ? "active" : ""} onClick={() => { setPId(x.id); setVals({}); setNote(""); }}>{t(x.title)}</button>)}</div>
+    <div className="vgrid">{p.fields.map(f => <Field key={f.code} label={t(f.label)}>
       <input type="number" step={f.step} placeholder={f.ph} value={vals[f.code] || ""} onChange={e => setVals({ ...vals, [f.code]: e.target.value })} /></Field>)}</div>
     <div className="grid2">
       <Field label={t("Время измерения")}><input type="datetime-local" value={at} onChange={e => setAt(e.target.value)} /></Field>
@@ -202,7 +203,7 @@ export function Labs({ patientId, role, refresh }: { patientId: number; role: Ro
         { key: "v", title: t("Результат"), render: r => <span className={r.InNorm === false ? "abn" : ""}>{fmtV(r.Value, r.Decimals)} {t(r.Unit)}</span> },
         { key: "s", title: t("Оценка"), render: r => r.InNorm === false ? <span className="abn">{t("вне нормы")}</span> : <span className="muted small">{t("в норме")}</span> },
         { key: "c", title: t("Лаборатория / комментарий"), render: r => r.Note ? tInstr(r.Note) : <span className="muted">—</span> },
-        { key: "a", title: "", render: r => r.Mine && role !== "DOCTOR" ? <button className="btn small ghost" onClick={() => del(r)}>{t("Удалить")}</button> : null }]} />
+        { key: "a", title: "", render: r => (r.Mine || role === "ADMIN") ? <button className="btn small ghost" onClick={() => del(r)}>{t("Удалить")}</button> : null }]} />
     </Card>
     {add && <LabModal patientId={patientId} types={types} onClose={() => setAdd(false)} onSaved={() => setTick(x => x + 1)} />}
   </div>;
@@ -223,7 +224,7 @@ function LabModal({ patientId, types, onClose, onSaved }: { patientId: number; t
     } catch (e: any) { toast(e.message, true); }
   };
   return <Modal title={t("Результаты анализов")} onClose={onClose}>
-    <div className="grid2"><Field label={t("Дата сдачи")}><input type="date" value={date} onChange={e => setDate(e.target.value)} /></Field>
+    <div className="grid2"><Field label={t("Дата сдачи")}><input type="date" min={clinicToday(-30)} max={clinicToday()} value={date} onChange={e => setDate(e.target.value)} /></Field>
       <Field label={t("Лаборатория")}><input value={note} onChange={e => setNote(e.target.value)} placeholder={t("Например, «Синэво»")} /></Field></div>
     <div className="vgrid">{types.map(it => <Field key={it.Code} label={`${t(it.Name)}, ${t(it.Unit)}`}>
       <input type="number" step="any" value={vals[it.Code] || ""} placeholder={it.NormMin != null ? `${it.NormMin}–${it.NormMax}` : ""} onChange={e => setVals({ ...vals, [it.Code]: e.target.value })} /></Field>)}</div>

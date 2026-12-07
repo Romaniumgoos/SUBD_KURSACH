@@ -103,6 +103,18 @@ var drugEnMap = map[string]string{
 	"Нимесулид":                           "Nimesulide",
 	"Диклофенак":                          "Diclofenac",
 	"Магний + пиридоксин (Магне B6)":      "Magnesium + pyridoxine (Magne B6)",
+	"Небиволол":                           "Nebivolol",
+	"Верапамил":                           "Verapamil",
+	"Симвастатин":                         "Simvastatin",
+	"Варфарин":                            "Warfarin",
+	"Глимепирид":                          "Glimepiride",
+	"Мелоксикам":                          "Meloxicam",
+	"Кетопрофен":                          "Ketoprofen",
+	"Ципрофлоксацин":                      "Ciprofloxacin",
+	"Флуконазол":                          "Fluconazole",
+	"Панкреатин":                          "Pancreatin",
+	"Бетагистин":                          "Betahistine",
+	"Пирацетам":                           "Piracetam",
 }
 
 func trDrug(s, lang string) string {
@@ -204,15 +216,19 @@ func trPharmacy(s, lang string) string {
 	if lang != "en" || s == "" {
 		return s
 	}
-	if strings.Contains(s, "Белфармация") {
-		return strings.ReplaceAll(strings.ReplaceAll(s, "Белфармация, аптека №", "Belpharmatsiya, Pharmacy #"), "Белфармация", "Belpharmatsiya")
-	}
-	if strings.Contains(s, "Планета здоровья") {
-		return "Planeta Zdorovya Pharmacy"
-	}
 	r := strings.NewReplacer(
-		"ул. ", "st. ",
+		"Белфармация, аптека №", "Belpharmatsiya, Pharmacy #",
+		"Белфармация", "Belpharmatsiya",
+		"Планета здоровья", "Planeta Zdorovya",
+		"г. Минск, ", "Minsk, ",
+		"г. Минск", "Minsk",
 		"г. ", "",
+		"ул. ", "st. ",
+		"пр-т ", "ave. ",
+		"пр. ", "ave. ",
+		"пер. ", "ln. ",
+		"д. ", "bldg. ",
+		"кв. ", "apt. ",
 		"Аптека ", "Pharmacy ",
 		"аптека №", "Pharmacy #",
 	)

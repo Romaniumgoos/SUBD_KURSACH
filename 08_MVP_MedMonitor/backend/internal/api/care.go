@@ -363,12 +363,6 @@ func (s *Server) Today(w http.ResponseWriter, r *http.Request) {
 		 WHERE a.patient_id = $1 AND a.patient_seen_at IS NULL AND a.acknowledged_at IS NULL
 		   AND a.created_at > LOCALTIMESTAMP - interval '7 days'
 		 ORDER BY a.level DESC, a.created_at DESC LIMIT 5`)
-	// советы помощника и рекомендации врача, адресованные этому члену семьи
-	out["insights"] = list(`SELECT i.id, i.title, i.message || CASE WHEN i.advice <> '' THEN ' ' || i.advice ELSE '' END,
-		       i.level::text, i.created_at
-		  FROM assistant_insights i
-		 WHERE i.patient_id = $1 AND i.status IN ('NEW', 'SEEN') AND (i.rule_code IS NULL OR i.rule_code <> 'STOCK_LOW')
-		 ORDER BY i.created_at DESC LIMIT 4`)
 	// лекарства, которые скоро закончатся
 	out["stock"] = list(`SELECT v.product_id, v.product_name || COALESCE(' ' || NULLIF(v.strength, ''), ''),
 		       'осталось ' || trim_scale(v.quantity) || ' ' || v.unit, 'LOW', v.updated_at

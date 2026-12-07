@@ -120,9 +120,9 @@ const xlsxRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
 </Relationships>`
 
-const xlsxWorkbook = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+const xlsxWorkbookTpl = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
-<sheets><sheet name="Отчет" sheetId="1" r:id="rId1"/></sheets></workbook>`
+<sheets><sheet name="%s" sheetId="1" r:id="rId1"/></sheets></workbook>`
 
 const xlsxWbRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
@@ -191,8 +191,12 @@ func WriteXLSX(w io.Writer, d *Document) error {
 	sheet := `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
 		cols.String() + `<sheetData>` + b.String() + `</sheetData></worksheet>`
+	sheetName := d.SheetName
+	if sheetName == "" {
+		sheetName = "Отчет"
+	}
 	return zipFiles(w, [][2]string{
-		{"[Content_Types].xml", xlsxTypes}, {"_rels/.rels", xlsxRels}, {"xl/workbook.xml", xlsxWorkbook},
+		{"[Content_Types].xml", xlsxTypes}, {"_rels/.rels", xlsxRels}, {"xl/workbook.xml", fmt.Sprintf(xlsxWorkbookTpl, esc(sheetName))},
 		{"xl/_rels/workbook.xml.rels", xlsxWbRels}, {"xl/styles.xml", xlsxStyles},
 		{"xl/worksheets/sheet1.xml", sheet},
 	})

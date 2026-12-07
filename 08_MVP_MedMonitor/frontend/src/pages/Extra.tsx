@@ -57,23 +57,47 @@ export function Security() {
   </div></div>;
 }
 
-// ---------------- Почтовая очередь (глава семьи) ----------------
+// ---------------- Почтовая очередь (глава семьи / сисадмин) ----------------
 export function Outbox() {
   const [data, setData] = useState<any>({ items: [], smtpConfigured: false });
   const [open, setOpen] = useState<any>(null);
+  const [testTo, setTestTo] = useState("");
+  const [sending, setSending] = useState(false);
   const toast = useToast();
   const load = () => api("/admin/outbox").then(setData).catch(e => toast(e.message, true));
   useEffect(() => { load(); }, []);
-  return <Card title={t("Исходящие письма")} actions={<button className="btn small" onClick={load}>{t("Обновить")}</button>}>
-    {!data.smtpConfigured && <div className="note">{t("Почтовый сервер не настроен (переменные SMTP_HOST, SMTP_USER, SMTP_PASSWORD): письма сохраняются в очереди и отображаются здесь. После настройки SMTP они будут отправлены автоматически.")}</div>}
+  const sendTest = async () => {
+    setSending(true);
+    try {
+      const r = await api("/admin/outbox/test", { body: { to: testTo.trim() } });
+      toast(r.message || t("Тестовое письмо отправлено"));
+      load();
+    } catch (e: any) { toast(e.message, true); } finally { setSending(false); }
+  };
+  const retry = async (id: number) => {
+    try { await api(`/admin/outbox/${id}/retry`, { method: "POST" }); toast(t("Письмо поставлено на повторную отправку")); setTimeout(load, 800); }
+    catch (e: any) { toast(e.message, true); }
+  };
+  return <Card title={t("Исходящие письма")} actions={<>
+    {data.smtpConfigured && <>
+      <input className="search" type="email" value={testTo} onChange={e => setTestTo(e.target.value)} placeholder={t("E-mail для теста (пусто — ваш)")} />
+      <button className="btn small primary" disabled={sending} onClick={sendTest}>{sending ? t("Отправка…") : t("Тест SMTP")}</button>
+    </>}
+    <button className="btn small" onClick={load}>{t("Обновить")}</button>
+  </>}>
+    {data.smtpConfigured
+      ? <div className="ok-box">{t("SMTP подключен: {0}:{1} ({2})", data.smtpHost, data.smtpPort || "587", data.smtpFrom)}</div>
+      : <div className="note">{t("Почтовый сервер не настроен (переменные SMTP_HOST, SMTP_USER, SMTP_PASSWORD): письма сохраняются в очереди и отображаются здесь. После настройки SMTP они будут отправлены автоматически.")}</div>}
     <DataTable<any> rows={data.items} cols={[
       { key: "t", title: t("Создано"), render: m => fmtDate(m.createdAt, true) },
       { key: "r", title: t("Получатель"), render: m => m.to },
       { key: "s", title: t("Тема"), render: m => <a onClick={() => setOpen(m)}>{m.subject}</a> },
       { key: "st", title: t("Состояние"), render: m => m.sentAt ? <span className="ok">{t("отправлено")} {fmtDate(m.sentAt, true)}</span>
-        : m.lastError ? <span className="abn" title={m.lastError}>{t("ошибка (")}{m.attempts})</span> : <span className="muted">{t("в очереди")}</span> }]} />
+        : m.lastError ? <span className="abn" title={m.lastError}>{t("ошибка (")}{m.attempts})</span> : <span className="muted">{t("в очереди")}</span> },
+      { key: "a", title: "", render: m => !m.sentAt && data.smtpConfigured ? <button className="btn small" onClick={() => retry(m.id)}>{t("Повторить")}</button> : null }]} />
     {open && <Modal title={open.subject} onClose={() => setOpen(null)}>
       <p className="muted small">{t("Кому:")} {open.to}</p>
+      {open.lastError && <div className="alert-box">{open.lastError}</div>}
       <pre className="mail-body">{open.body}</pre>
     </Modal>}
   </Card>;

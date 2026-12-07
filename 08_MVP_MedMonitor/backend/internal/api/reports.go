@@ -54,29 +54,31 @@ func (s *Server) MemberReport(w http.ResponseWriter, r *http.Request) {
 	}
 	lang := reportLang(r)
 	ctx := r.Context()
-	var name, relation, gender, notes string
+	var name, relation, gender, address, notes string
 	var birth time.Time
 	var age int
 	var avgP, maxP, avgS, minS *float64
 	err := s.DB.QueryRowContext(ctx, `
 		SELECT p.last_name || ' ' || p.first_name || COALESCE(' ' || p.middle_name, ''), p.relation, p.birth_date,
-		       date_part('year', age(p.birth_date))::int, p.gender, p.notes,
+		       date_part('year', age(p.birth_date))::int, p.gender, COALESCE(p.address, ''), p.notes,
 		       round(avg(l.pulse_bpm), 1)::float8, max(l.pulse_bpm)::float8,
 		       round(avg(l.spo2_percent), 1)::float8, min(l.spo2_percent)::float8
 		  FROM patients p
 		  LEFT JOIN iot_logs l ON l.patient_id = p.id AND l.recorded_at > LOCALTIMESTAMP - interval '7 days'
 		 WHERE p.id = $1 GROUP BY p.id`, id).
-		Scan(&name, &relation, &birth, &age, &gender, &notes, &avgP, &maxP, &avgS, &minS)
+		Scan(&name, &relation, &birth, &age, &gender, &address, &notes, &avgP, &maxP, &avgS, &minS)
 	if err != nil {
 		dbError(w, err)
 		return
 	}
 	dispName := name
 	dispRel := relation
+	dispAddr := address
 	dispNotes := notes
 	if lang == "en" {
 		dispName = translitRuToEn(name)
 		dispRel = trRelation(relation, "en")
+		dispAddr = trPharmacy(address, "en")
 		dispNotes = trNote(notes, "en")
 	}
 	birthVal := fmt.Sprintf("%s (%d %s)", birth.Format(rText(lang, "02.01.2006", "02/01/2006")), age, rText(lang, "лет", "yrs"))
@@ -84,17 +86,24 @@ func (s *Server) MemberReport(w http.ResponseWriter, r *http.Request) {
 		"M": rText(lang, "мужской", "male"),
 		"F": rText(lang, "женский", "female"),
 	}
+	fields := [][2]string{
+		{rText(lang, "Дата рождения", "Date of birth"), birthVal},
+		{rText(lang, "Пол", "Gender"), genderMap[gender]},
+	}
+	if dispAddr != "" {
+		fields = append(fields, [2]string{rText(lang, "Адрес", "Address"), dispAddr})
+	}
+	fields = append(fields,
+		[2]string{rText(lang, "Особенности", "Notes"), map[bool]string{true: "—", false: dispNotes}[dispNotes == ""]},
+		[2]string{rText(lang, "Пульс по часам за 7 суток (средний / максимальный), уд/мин", "Watch pulse over 7 days (avg / max), bpm"), fmtPair(avgP, maxP, lang)},
+		[2]string{rText(lang, "SpO2 по часам за 7 суток (средняя / минимальная), %", "Watch SpO2 over 7 days (avg / min), %"), fmtPair(avgS, minS, lang)},
+	)
 	d := &report.Document{
-		Title:    rText(lang, "Сводка о состоянии здоровья для семейного врача", "Health Summary for Family Doctor"),
-		Subtitle: dispName + " (" + dispRel + ")",
-		Fields: [][2]string{
-			{rText(lang, "Дата рождения", "Date of birth"), birthVal},
-			{rText(lang, "Пол", "Gender"), genderMap[gender]},
-			{rText(lang, "Особенности", "Notes"), map[bool]string{true: "—", false: dispNotes}[dispNotes == ""]},
-			{rText(lang, "Пульс по часам за 7 суток (средний / максимальный), уд/мин", "Watch pulse over 7 days (avg / max), bpm"), fmtPair(avgP, maxP, lang)},
-			{rText(lang, "SpO2 по часам за 7 суток (средняя / минимальная), %", "Watch SpO2 over 7 days (avg / min), %"), fmtPair(avgS, minS, lang)},
-		},
-		Footer: footer(r, lang),
+		Title:     rText(lang, "Сводка о состоянии здоровья для семейного врача", "Health Summary for Family Doctor"),
+		Subtitle:  dispName + " (" + dispRel + ")",
+		SheetName: rText(lang, "Отчет", "Report"),
+		Fields:    fields,
+		Footer:    footer(r, lang),
 	}
 	conds, err := s.table(r, lang,
 		rText(lang, "Хронические заболевания (МКБ-10)", "Chronic Conditions (ICD-10)"),
@@ -243,6 +252,7 @@ func (s *Server) MemberReport(w http.ResponseWriter, r *http.Request) {
 // PharmacyReport — расходы семьи на лекарства и история заказов за период.
 func (s *Server) PharmacyReport(w http.ResponseWriter, r *http.Request) {
 	lang := reportLang(r)
+	famID := claimsOf(r).FamilyID
 	from := r.URL.Query().Get("from")
 	if from == "" {
 		from = wallNow().AddDate(0, -3, 0).Format("2006-01-02")
@@ -269,8 +279,8 @@ func (s *Server) PharmacyReport(w http.ResponseWriter, r *http.Request) {
 		       to_char(o.total_amount, 'FM999990.00'), trim_scale(o.discount_pct) || '%',
 		       to_char(o.to_pay, 'FM999990.00'),
 		       to_char(o.to_pay_currency, 'FM999990.00') || ' ' || o.currency || ', ' || o.payment_method
-		  FROM pharmacy_orders o
-		 WHERE o.status <> 'CART' AND o.placed_at >= $1::date ORDER BY o.placed_at`, from)
+		  FROM pharmacy_orders o JOIN users u ON u.id = o.created_by
+		 WHERE o.status <> 'CART' AND o.placed_at >= $1::date AND u.family_id = $2 ORDER BY o.placed_at`, from, famID)
 	if err != nil {
 		dbError(w, err)
 		return
@@ -312,10 +322,10 @@ func (s *Server) PharmacyReport(w http.ResponseWriter, r *http.Request) {
 		}, nil, `
 		SELECT COALESCE(pt.first_name || ' (' || pt.relation || ')', 'для всей семьи'), count(*)::text,
 		       to_char(sum(i.quantity * i.unit_price), 'FM999990.00')
-		  FROM pharmacy_order_items i JOIN pharmacy_orders o ON o.id = i.order_id
+		  FROM pharmacy_order_items i JOIN pharmacy_orders o ON o.id = i.order_id JOIN users u ON u.id = o.created_by
 		  LEFT JOIN patients pt ON pt.id = i.patient_id
-		 WHERE o.status = 'RECEIVED' AND o.placed_at >= $1::date
-		 GROUP BY pt.id, pt.first_name, pt.relation ORDER BY sum(i.quantity * i.unit_price) DESC`, from)
+		 WHERE o.status = 'RECEIVED' AND o.placed_at >= $1::date AND u.family_id = $2
+		 GROUP BY pt.id, pt.first_name, pt.relation ORDER BY sum(i.quantity * i.unit_price) DESC`, from, famID)
 	if err != nil {
 		dbError(w, err)
 		return
@@ -340,7 +350,7 @@ func (s *Server) PharmacyReport(w http.ResponseWriter, r *http.Request) {
 		SELECT p.first_name || ' (' || p.relation || ')', v.product_name || ' ' || v.strength,
 		       trim_scale(v.quantity) || ' ' || v.unit, v.days_left::text
 		  FROM v_medicine_stock v JOIN patients p ON p.id = v.patient_id
-		 WHERE v.days_left IS NOT NULL ORDER BY v.days_left LIMIT 15`)
+		 WHERE v.days_left IS NOT NULL AND p.family_id = $1 ORDER BY v.days_left LIMIT 15`, famID)
 	if err != nil {
 		dbError(w, err)
 		return
@@ -356,10 +366,11 @@ func (s *Server) PharmacyReport(w http.ResponseWriter, r *http.Request) {
 	}
 
 	d := &report.Document{
-		Title:    rText(lang, "Отчет по домашней аптечке и расходам на лекарства", "Home Medicine Cabinet and Medication Expenses Report"),
-		Subtitle: rText(lang, "Период: с ", "Period: from ") + from + rText(lang, " по ", " to ") + wallNow().Format("2006-01-02"),
-		Tables:   []report.Table{byMember, orders, stock},
-		Footer:   footer(r, lang),
+		Title:     rText(lang, "Отчет по домашней аптечке и расходам на лекарства", "Home Medicine Cabinet and Medication Expenses Report"),
+		Subtitle:  rText(lang, "Период: с ", "Period: from ") + from + rText(lang, " по ", " to ") + wallNow().Format("2006-01-02"),
+		SheetName: rText(lang, "Отчет", "Report"),
+		Tables:    []report.Table{byMember, orders, stock},
+		Footer:    footer(r, lang),
 	}
 	sendReport(w, r, d, "pharmacy_report")
 }

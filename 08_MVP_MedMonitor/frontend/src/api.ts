@@ -86,7 +86,6 @@ export function subscribeEvents(onAlert: (e: any) => void): () => void {
     es.addEventListener("alert", handle);     // оповещение о показателях
     es.addEventListener("reminder", handle);  // напоминание о приеме препарата
     es.addEventListener("escalation", handle); // оповещение не подтверждено – эскалация главе семьи / врачу
-    es.addEventListener("insight", handle);   // новый вывод помощника
     const reopen = async () => { es?.close(); if (closed || !(await refreshToken())) return; timer = setTimeout(open, 1000); };
     es.addEventListener("expired", reopen);
     es.onerror = () => { if (es?.readyState === EventSource.CLOSED) reopen(); };
@@ -120,11 +119,12 @@ export const fmtDate = (s?: string | null, time = false) => {
 export const money = (v: number) => (lang === "en" ? v.toFixed(2) : v.toFixed(2).replace(".", ",")) + " BYN";
 
 export const STATUS_RU: Record<string, string> = {
-  NEW: t("Новый"), SEEN: t("Прочитан"), DONE: t("Выполнен"), DISMISSED: t("Отклонен"),
-  CART: t("Корзина"), PLACED: t("Оформлен"), RECEIVED: t("Получен"), CANCELLED: t("Отменен"),
-  LOW: t("Низкий"), MEDIUM: t("Средний"), HIGH: t("Высокий"), CRITICAL: t("Критический"),
-  RED: t("Нужно внимание"), YELLOW: t("Наблюдать"), GREEN: t("Все хорошо"),
-  RX_ACTIVE: t("Действует"), RX_COMPLETED: t("Курс завершен"), RX_CANCELLED: t("Отменено"),
-  SUPERADMIN: t("Системный админ"), ADMIN: t("Глава семьи"), DOCTOR: t("Семейный врач"), PATIENT: t("Член семьи"),
+  NEW: "Новый", SEEN: "Прочитан", DONE: "Выполнен", DISMISSED: "Отклонен",
+  CART: "Корзина", PLACED: "Оформлен", RECEIVED: "Получен", CANCELLED: "Отменен",
+  LOW: "Низкий", MEDIUM: "Средний", HIGH: "Высокий", CRITICAL: "Критический",
+  RED: "Нужно внимание", YELLOW: "Наблюдать", GREEN: "Все хорошо",
+  RX_ACTIVE: "Действует", RX_COMPLETED: "Курс завершен", RX_CANCELLED: "Отменено",
+  SUPERADMIN: "Системный админ", ADMIN: "Глава семьи", DOCTOR: "Семейный врач", PATIENT: "Член семьи",
 };
+export const statusLabel = (v: string) => t(STATUS_RU[v] || v);
 

@@ -38,7 +38,7 @@ func (s *Server) ListCurrencies(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, list)
 }
 
-// SetCurrencyRate — ручная установка курса главой семьи.
+// SetCurrencyRate — ручная установка курса системным администратором.
 func (s *Server) SetCurrencyRate(w http.ResponseWriter, r *http.Request) {
 	var q struct {
 		Rate  float64

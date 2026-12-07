@@ -2,7 +2,7 @@ import { QrScanner } from "./Extra";
 import React, { useEffect, useState } from "react";
 import { api, fmtDate } from "../api";
 import { Badge, Card, DataTable, Field, Modal, useSort, useToast } from "../ui";
-import { t, tLabel, tName } from "../i18n";
+import { t, tInstr, tLabel, tName } from "../i18n";
 
 export function Users({ isSuper = false }: { isSuper?: boolean }) {
   const [list, setList] = useState<any[]>([]);
@@ -105,12 +105,12 @@ function DoctorForm({ onClose, onSaved }: { onClose: () => void; onSaved: () => 
 }
 
 const ACTION_RU: Record<string, string> = {
-  LOGIN: t("Вход"), LOGIN_FAILED: t("Неудачный вход"), CREATE_MEMBER: t("Добавлен член семьи"), UPDATE_MEMBER: t("Изменен профиль"),
-  CREATE_DOCTOR: t("Приглашен врач"), CREATE: t("Создание"), UPDATE: t("Изменение"), DELETE: t("Удаление"), ARCHIVE: t("Архивирование"),
-  IMPORT: t("Импорт"), REPORT: t("Отчет"), ORDER_PLACED: t("Заказ в аптеку"), ORDER_RECEIVED: t("Заказ получен"), SET_STOCK: t("Инвентаризация аптечки"),
-  ACK: t("Меры по оповещению"), SOS: t("Кнопка «Мне плохо»"), ADD_VITALS: t("Запись в дневник"), CREATE_PRESCRIPTION: t("Назначение препарата"),
-  CANCEL_PRESCRIPTION: t("Отмена назначения"), INVITE: t("Отправлено приглашение"), SETUP: t("Создание семьи"), BLOCK: t("Блокировка"), UNBLOCK: t("Разблокировка"),
-  SET_THRESHOLD: t("Изменение нормы"), ADD_CONDITION: t("Добавлено заболевание"),
+  LOGIN: "Вход", LOGIN_FAILED: "Неудачный вход", CREATE_MEMBER: "Добавлен член семьи", UPDATE_MEMBER: "Изменен профиль",
+  CREATE_DOCTOR: "Приглашен врач", CREATE: "Создание", UPDATE: "Изменение", DELETE: "Удаление", ARCHIVE: "Архивирование",
+  IMPORT: "Импорт", REPORT: "Отчет", ORDER_PLACED: "Заказ в аптеку", ORDER_RECEIVED: "Заказ получен", SET_STOCK: "Инвентаризация аптечки",
+  ACK: "Меры по оповещению", SOS: "Кнопка «Мне плохо»", ADD_VITALS: "Запись в дневник", CREATE_PRESCRIPTION: "Назначение препарата",
+  CANCEL_PRESCRIPTION: "Отмена назначения", INVITE: "Отправлено приглашение", SETUP: "Создание семьи", BLOCK: "Блокировка", UNBLOCK: "Разблокировка",
+  SET_THRESHOLD: "Изменение нормы", ADD_CONDITION: "Добавлено заболевание",
 };
 
 export function Audit() {
@@ -119,13 +119,13 @@ export function Audit() {
   useEffect(() => { api(`/audit?action=${action}`).then(setList); }, [action]);
   return (
     <Card title={t("Журнал аудита")} actions={<select value={action} onChange={e => setAction(e.target.value)}>
-      <option value="">{t("Все действия")}</option>{Object.entries(ACTION_RU).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>}>
+      <option value="">{t("Все действия")}</option>{Object.entries(ACTION_RU).map(([k, v]) => <option key={k} value={k}>{t(v)}</option>)}</select>}>
       <DataTable rows={list} cols={[
         { key: "t", title: t("Время"), render: e => fmtDate(e.At, true) },
         { key: "u", title: t("Пользователь"), render: e => tName(e.User) },
-        { key: "a", title: t("Действие"), render: e => <span className={e.Action === "LOGIN_FAILED" ? "abn" : ""}>{ACTION_RU[e.Action] || e.Action}</span> },
+        { key: "a", title: t("Действие"), render: e => <span className={e.Action === "LOGIN_FAILED" ? "abn" : ""}>{ACTION_RU[e.Action] ? t(ACTION_RU[e.Action]) : e.Action}</span> },
         { key: "o", title: t("Объект"), render: e => e.Entity + (e.EntityID ? ` #${e.EntityID}` : "") },
-        { key: "d", title: t("Подробности"), render: e => e.Details || "—" },
+        { key: "d", title: t("Подробности"), render: e => e.Details ? tInstr(e.Details) : "—" },
         { key: "i", title: t("IP-адрес"), render: e => e.IP }]} />
     </Card>
   );
@@ -168,7 +168,7 @@ export function Devices() {
       <DataTable rows={list} cols={[
         { key: "u", title: t("Идентификатор"), render: d => d.deviceUid },
         { key: "p", title: t("Член семьи"), render: d => tLabel(d.patientName) },
-        { key: "m", title: t("Модель"), render: d => d.model || "—" },
+        { key: "m", title: t("Модель"), render: d => d.model ? tInstr(d.model) : "—" },
         { key: "r", title: t("Зарегистрировано"), render: d => fmtDate(d.registeredAt) },
         { key: "l", title: t("Последние данные"), render: d => fmtDate(d.lastSeen, true) },
         { key: "n", title: t("Измерений"), render: d => d.measurements },

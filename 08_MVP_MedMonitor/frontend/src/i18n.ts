@@ -1,12 +1,23 @@
+import { useSyncExternalStore } from "react";
 import en from "./en.json";
 
 export type Lang = "ru" | "en";
-export const lang: Lang = localStorage.getItem("medmon.lang") === "en" ? "en" : "ru";
+export let lang: Lang = localStorage.getItem("medmon.lang") === "en" ? "en" : "ru";
 export const locale = () => lang === "en" ? "en-GB" : "ru-RU";
 
+const langListeners = new Set<() => void>();
+export const subscribeLang = (fn: () => void) => {
+  langListeners.add(fn);
+  return () => { langListeners.delete(fn); };
+};
+export const getLang = (): Lang => lang;
+export const useLang = (): Lang => useSyncExternalStore(subscribeLang, getLang, getLang);
+
 export function setLang(l: Lang) {
+  if (l === lang) return;
+  lang = l;
   localStorage.setItem("medmon.lang", l);
-  location.reload();
+  langListeners.forEach(fn => fn());
 }
 
 export function getNav(key: string, fallback = ""): string {
@@ -101,9 +112,22 @@ const DRUG_EN: Record<string, string> = {
   "Нимесулид": "Nimesulide",
   "Диклофенак": "Diclofenac",
   "Магний + пиридоксин (Магне B6)": "Magnesium + pyridoxine (Magne B6)",
+  "Небиволол": "Nebivolol",
+  "Верапамил": "Verapamil",
+  "Симвастатин": "Simvastatin",
+  "Варфарин": "Warfarin",
+  "Глимепирид": "Glimepiride",
+  "Мелоксикам": "Meloxicam",
+  "Кетопрофен": "Ketoprofen",
+  "Ципрофлоксацин": "Ciprofloxacin",
+  "Флуконазол": "Fluconazole",
+  "Панкреатин": "Pancreatin",
+  "Бетагистин": "Betahistine",
+  "Пирацетам": "Piracetam",
 };
 
 const FORM_EN: Record<string, string> = {
+  "таблетки покрытые оболочкой": "film-coated tablets",
   "таблетки кишечнорастворимые": "enteric-coated tablets",
   "таблетки подъязычные": "sublingual tablets",
   "таблетки с модиф. высвоб.": "modified-release tablets",
@@ -118,6 +142,7 @@ const FORM_EN: Record<string, string> = {
   "порошок": "powder",
   "раствор": "solution",
   "сироп": "syrup",
+  "суппозитории": "suppositories",
 };
 
 const PHRASE_EN: Record<string, string> = {
@@ -173,8 +198,13 @@ export function tDose(s: string): string {
     .replace(/\bмкг\b/g, "mcg")
     .replace(/\bмг\b/g, "mg")
     .replace(/\bМЕ\b/g, "IU")
+    .replace(/\bЕД\b/g, "U")
     .replace(/таб\./g, "tabs")
     .replace(/капс\./g, "caps")
+    .replace(/амп\./g, "amps")
+    .replace(/фл\./g, "vials")
+    .replace(/пач\./g, "packs")
+    .replace(/саше/g, "sachets")
     .replace(/шт\./g, "pcs")
     .replace(/дн\./g, "d.")
     .replace(/\bмл\b/g, "mL")
@@ -214,10 +244,10 @@ export function tName(s: string): string {
 
 export function tAddr(s: string): string {
   if (lang !== "en" || !s) return s;
-  if (s.includes("Планета здоровья")) return "Planeta Zdorovya Pharmacy";
   let out = s
     .replace(/Белфармация,\s*аптека №/gi, "Belpharmatsiya, Pharmacy #")
     .replace(/Белфармация/gi, "Belpharmatsiya")
+    .replace(/Планета здоровья/gi, "Planeta Zdorovya")
     .replace(/10-я городская поликлиника г\.\s*Минска/gi, "10th City Polyclinic of Minsk")
     .replace(/городская поликлиника №/gi, "City Polyclinic #")
     .replace(/г\.\s*Минск,?\s*/gi, "Minsk, ")

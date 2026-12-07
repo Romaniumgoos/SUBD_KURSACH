@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { api, loadSession, logout, Session, Role, STATUS_RU, subscribeEvents } from "./api";
+import { api, loadSession, logout, Session, Role, statusLabel, subscribeEvents } from "./api";
 import { LangSwitch, NavIcon, ToastHost, useToast } from "./ui";
 import Login, { ResetPassword } from "./pages/Login";
 import { Outbox, Security } from "./pages/Extra";
@@ -9,29 +9,30 @@ import { Pharmacy, Products, Rates } from "./pages/Pharmacy";
 import { Analytics } from "./pages/Analytics";
 import { Audit, Devices, Families, Users } from "./pages/Admin";
 import { Labs, VitalsDiary } from "./pages/Vitals";
-import { clearNav, getNav, locale, setNav, t, tName, tServer } from "./i18n";
+import { clearNav, getNav, locale, setNav, t, tName, tServer, useLang } from "./i18n";
 
 type Page = { id: string; title: string };
 // SUPERADMIN — администратор системы, ADMIN — глава семьи, DOCTOR — семейный врач, PATIENT — член семьи
 const MENU: Record<Role, Page[]> = {
-  SUPERADMIN: [{ id: "families", title: t("Семьи") }, { id: "users", title: t("Пользователи") },
-    { id: "products", title: t("Справочник лекарств") }, { id: "rates", title: t("Курсы валют") },
-    { id: "audit", title: t("Журнал аудита") }, { id: "outbox", title: t("Почта") }],
-  ADMIN: [{ id: "family", title: t("Семья") },
-    { id: "alerts", title: t("Оповещения") }, { id: "pharmacy", title: t("Аптечка") },
-    { id: "analytics", title: t("Аналитика") }, { id: "members", title: t("Члены семьи") },
-    { id: "devices", title: t("Устройства") }, { id: "products", title: t("Справочник лекарств") },
-    { id: "users", title: t("Пользователи") }, { id: "audit", title: t("Журнал аудита") }, { id: "outbox", title: t("Почта") }],
-  DOCTOR: [{ id: "family", title: t("Мои пациенты") }, { id: "alerts", title: t("Оповещения") },
-    { id: "analytics", title: t("Аналитика") }],
-  PATIENT: [{ id: "today", title: t("Сегодня") }, { id: "diary", title: t("Дневник здоровья") },
-    { id: "meds", title: t("Лекарства") }, { id: "labs", title: t("Анализы") },
-    { id: "pharmacy", title: t("Аптечка") }],
+  SUPERADMIN: [{ id: "families", title: "Семьи" }, { id: "users", title: "Пользователи" },
+    { id: "products", title: "Справочник лекарств" }, { id: "rates", title: "Курсы валют" },
+    { id: "audit", title: "Журнал аудита" }, { id: "outbox", title: "Почта" }],
+  ADMIN: [{ id: "family", title: "Семья" },
+    { id: "alerts", title: "Оповещения" }, { id: "pharmacy", title: "Аптечка" },
+    { id: "analytics", title: "Аналитика" }, { id: "members", title: "Члены семьи" },
+    { id: "devices", title: "Устройства" }, { id: "products", title: "Справочник лекарств" },
+    { id: "users", title: "Пользователи" }, { id: "audit", title: "Журнал аудита" }, { id: "outbox", title: "Почта" }],
+  DOCTOR: [{ id: "family", title: "Мои пациенты" }, { id: "alerts", title: "Оповещения" },
+    { id: "analytics", title: "Аналитика" }],
+  PATIENT: [{ id: "today", title: "Сегодня" }, { id: "diary", title: "Дневник здоровья" },
+    { id: "meds", title: "Лекарства" }, { id: "labs", title: "Анализы" },
+    { id: "pharmacy", title: "Аптечка" }],
 };
-const MY: Page = { id: "mine", title: t("Мое здоровье") };
-const SECURITY: Page = { id: "security", title: t("Безопасность") };
+const MY: Page = { id: "mine", title: "Мое здоровье" };
+const SECURITY: Page = { id: "security", title: "Безопасность" };
 
 export default function App() {
+  useLang();
   const tokenFromHash = () => location.hash.startsWith("#/reset") ? new URLSearchParams(location.hash.split("?")[1] || "").get("token") : null;
   const [reset, setReset] = useState(tokenFromHash);
   useEffect(() => {
@@ -102,7 +103,7 @@ function Main() {
     case "devices": content = <Devices />; break;
     case "products": content = <Products role={role} />; break;
     case "families": content = <Families />; break;
-    case "rates": content = <Rates />; break;
+    case "rates": content = role === "SUPERADMIN" ? <Rates /> : null; break;
     case "users": content = <Users isSuper={role === "SUPERADMIN"} />; break;
     case "audit": content = <Audit />; break;
     case "outbox": content = <Outbox />; break;
@@ -121,13 +122,13 @@ function Main() {
           <div className="brand"><div className="logo">♥</div><div><b>MedMonitor Home</b><small>{t("семейный мониторинг здоровья")}</small></div></div>
           <nav>{menu.map(p => (
             <button key={p.id} className={page === p.id && !member ? "active" : ""} onClick={() => go(p.id)}>
-              <span className="ico"><NavIcon name={p.id} /></span>{p.title}{p.id === "pharmacy" && cartCount > 0 && <span className="pill">{cartCount}</span>}
+              <span className="ico"><NavIcon name={p.id} /></span>{t(p.title)}{p.id === "pharmacy" && cartCount > 0 && <span className="pill">{cartCount}</span>}
               {p.id === alertsPage && unread > 0 && <span className="pill danger-pill">{unread}</span>}
             </button>))}
           </nav>
           <div className="me">
             <div className="avatar">{(tName(me.fullName || session.user.name))[0]}</div>
-            <div><b>{tName(me.fullName || session.user.name)}</b><small>{STATUS_RU[role]}{me.relation && role === "PATIENT" ? ` · ${t(me.relation)}` : ""}</small></div>
+            <div><b>{tName(me.fullName || session.user.name)}</b><small>{statusLabel(role)}{me.relation && role === "PATIENT" ? ` · ${t(me.relation)}` : ""}</small></div>
             <button className="btn ghost small" title={t("Выйти")} onClick={async () => { clearNav(); await logout(); setSession(null); }}>{t("Выход")}</button>
           </div>
         </aside>
@@ -135,7 +136,7 @@ function Main() {
           <header className="topbar">
             <div className="row gap center-v">
               {member && <button className="btn small" onClick={() => { setMember(null); setNav("member", ""); }}>← {t("К списку")}</button>}
-              <h2>{member ? <><a onClick={() => { setMember(null); setNav("member", ""); }}>{current?.title}</a> {t("/ Карточка члена семьи")}</> : current?.title}</h2>
+              <h2>{member ? <><a onClick={() => { setMember(null); setNav("member", ""); }}>{current ? t(current.title) : ""}</a> {t("/ Карточка члена семьи")}</> : (current ? t(current.title) : "")}</h2>
             </div>
             <div className="row gap center-v">
               <span className="live-pill" title="Server-Sent Events"><i />{t("Live")}</span>

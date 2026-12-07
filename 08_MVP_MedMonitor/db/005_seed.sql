@@ -69,7 +69,19 @@ INSERT INTO products(code, name, category, form, strength, pack_size, unit, atc_
 ('DES-5', 'Дезлоратадин', 'Лекарство', 'таблетки', '5 мг', 10, 'таб.', 'R06AX27', 7.80),
 ('NIM-100', 'Нимесулид', 'Лекарство', 'таблетки', '100 мг', 20, 'таб.', 'M01AX17', 6.40),
 ('DIC-50', 'Диклофенак', 'Лекарство', 'таблетки', '50 мг', 20, 'таб.', 'M01AB05', 3.90),
-('MAG-B6', 'Магний + пиридоксин (Магне B6)', 'Лекарство', 'таблетки', '470+5 мг', 50, 'таб.', 'A11EC01', 18.70);
+('MAG-B6', 'Магний + пиридоксин (Магне B6)', 'Лекарство', 'таблетки', '470+5 мг', 50, 'таб.', 'A11EC01', 18.70),
+('NEB-5', 'Небиволол', 'Лекарство', 'таблетки', '5 мг', 28, 'таб.', 'C07AB12', 11.20),
+('VER-40', 'Верапамил', 'Лекарство', 'таблетки', '40 мг', 50, 'таб.', 'C08DA01', 4.50),
+('SIM-20', 'Симвастатин', 'Лекарство', 'таблетки', '20 мг', 30, 'таб.', 'C10AA01', 7.60),
+('WAR-25', 'Варфарин', 'Лекарство', 'таблетки', '2,5 мг', 50, 'таб.', 'B01AA03', 6.10),
+('GLI-4', 'Глимепирид', 'Лекарство', 'таблетки', '4 мг', 30, 'таб.', 'A10BB12', 10.80),
+('MEL-15', 'Мелоксикам', 'Лекарство', 'таблетки', '15 мг', 20, 'таб.', 'M01AC06', 6.90),
+('KET-100', 'Кетопрофен', 'Лекарство', 'таблетки', '100 мг', 20, 'таб.', 'M01AE03', 5.40),
+('CIP-500', 'Ципрофлоксацин', 'Лекарство', 'таблетки', '500 мг', 10, 'таб.', 'J01MA02', 5.90),
+('FLU-150', 'Флуконазол', 'Лекарство', 'капсулы', '150 мг', 1, 'капс.', 'J02AC01', 4.20),
+('PNK-10', 'Панкреатин', 'Лекарство', 'таблетки кишечнорастворимые', '10000 ЕД', 20, 'таб.', 'A09AA02', 8.50),
+('BET-24', 'Бетагистин', 'Лекарство', 'таблетки', '24 мг', 30, 'таб.', 'N07CA01', 13.40),
+('PIR-800', 'Пирацетам', 'Лекарство', 'таблетки', '800 мг', 30, 'таб.', 'N06BX03', 5.20);
 INSERT INTO prescriptions(patient_id, prescribed_by, product_id, drug_name, dosage, instructions, intake_times, start_date, end_date, atc_code, created_at) VALUES (2, (SELECT id FROM users WHERE username = 'ivanova.doc'), (SELECT id FROM products WHERE code = 'LIS-10'), 'Лизиноприл', '10 мг', 'Утром, контролировать давление', ARRAY['08:00']::time[], CURRENT_DATE - 400, NULL, 'C09AA03', (LOCALTIMESTAMP(0) - interval '86400 minutes'));
 INSERT INTO prescriptions(patient_id, prescribed_by, product_id, drug_name, dosage, instructions, intake_times, start_date, end_date, atc_code, created_at) VALUES (2, (SELECT id FROM users WHERE username = 'ivanova.doc'), (SELECT id FROM products WHERE code = 'BIS-5'), 'Бисопролол', '5 мг', 'Утром до еды; при пульсе ниже 55 – позвонить врачу', ARRAY['08:00']::time[], CURRENT_DATE - 400, NULL, 'C07AB07', (LOCALTIMESTAMP(0) - interval '86400 minutes'));
 INSERT INTO prescriptions(patient_id, prescribed_by, product_id, drug_name, dosage, instructions, intake_times, start_date, end_date, atc_code, created_at) VALUES (2, (SELECT id FROM users WHERE username = 'ivanova.doc'), (SELECT id FROM products WHERE code = 'ATO-20'), 'Аторвастатин', '20 мг', 'Вечером, после ужина', ARRAY['21:00']::time[], CURRENT_DATE - 300, NULL, 'C10AA05', (LOCALTIMESTAMP(0) - interval '86400 minutes'));

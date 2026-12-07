@@ -1,8 +1,8 @@
 // Общие компоненты интерфейса: SVG-иконки, карточки, KPI-плитки, бейджи,
 // сортируемая таблица, модальные окна (с поддержкой Esc), уведомления и RU/EN.
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { download, STATUS_RU } from "./api";
-import { Lang, lang, setLang, t } from "./i18n";
+import { download, statusLabel } from "./api";
+import { Lang, setLang, t, useLang } from "./i18n";
 
 export function NavIcon({ name }: { name: string }) {
   const s = { width: 17, height: 17, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
@@ -10,7 +10,6 @@ export function NavIcon({ name }: { name: string }) {
     case "families":
     case "family": return <svg {...s}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>;
     case "rates": return <svg {...s}><circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2.5 0 0 0-5 0c0 2 5 2 5 4a2.5 2.5 0 0 1-5 0M12 6v12"/></svg>;
-    case "assistant": return <svg {...s}><path d="M12 3l2.2 4.8L19 10l-4.8 2.2L12 17l-2.2-4.8L5 10l4.8-2.2z"/></svg>;
     case "alerts": return <svg {...s}><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>;
     case "pharmacy": return <svg {...s}><path d="M9 3h6"/><path d="M10 3v4l-4.5 7.5A4 4 0 0 0 9 20h6a4 4 0 0 0 3.5-5.5L14 7V3"/><path d="M12 12v4M10 14h4"/></svg>;
     case "analytics": return <svg {...s}><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>;
@@ -24,7 +23,6 @@ export function NavIcon({ name }: { name: string }) {
     case "diary": return <svg {...s}><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>;
     case "meds": return <svg {...s}><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 8h6M12 11v6M9 14h6"/></svg>;
     case "labs": return <svg {...s}><path d="M9 3h6M10 3v5l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/></svg>;
-    case "tips": return <svg {...s}><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.7.6 1 1.3 1 2.3h6c0-1 .3-1.7 1-2.3A7 7 0 0 0 12 2z"/></svg>;
     case "mine": return <svg {...s}><path d="M12 21s-7-4.5-9-9.5A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9 5.5c-2 5-9 9.5-9 9.5z"/></svg>;
     case "security": return <svg {...s}><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>;
     default: return <svg {...s}><circle cx="12" cy="12" r="4"/></svg>;
@@ -41,7 +39,7 @@ export function Card({ title, actions, children }: { title?: React.ReactNode; ac
 }
 
 export function Badge({ value }: { value: string }) {
-  return <span className={"badge b-" + (value || "").toLowerCase()}><i className="bdot" />{STATUS_RU[value] || value}</span>;
+  return <span className={"badge b-" + (value || "").toLowerCase()}><i className="bdot" />{statusLabel(value)}</span>;
 }
 
 export function Stat({ label, value, hint, tone = "" }: { label: string; value: string | number; hint?: React.ReactNode; tone?: string }) {
@@ -119,16 +117,19 @@ export function ToastHost({ children }: { children: React.ReactNode }) {
 }
 
 export function LangSwitch() {
+  const curLang = useLang();
   return (
     <div className="lang-switch" title="Interface language">
-      <button type="button" className={lang === "ru" ? "on" : ""} onClick={() => lang !== "ru" && setLang("ru")}>RU</button>
-      <button type="button" className={lang === "en" ? "on" : ""} onClick={() => lang !== "en" && setLang("en")}>EN</button>
+      <button type="button" className={curLang === "ru" ? "on" : ""} onClick={() => curLang !== "ru" && setLang("ru")}>RU</button>
+      <button type="button" className={curLang === "en" ? "on" : ""} onClick={() => curLang !== "en" && setLang("en")}>EN</button>
     </div>
   );
 }
 
 export function ReportBar({ url, filePrefix, label }: { url: string; filePrefix: string; label?: string }) {
-  const [repLang, setRepLang] = useState<Lang>(lang);
+  const curLang = useLang();
+  const [repLang, setRepLang] = useState<Lang>(curLang);
+  useEffect(() => { setRepLang(curLang); }, [curLang]);
   const toast = useToast();
   const dl = async (fmt: "pdf" | "docx" | "xlsx") => {
     const sep = url.includes("?") ? "&" : "?";

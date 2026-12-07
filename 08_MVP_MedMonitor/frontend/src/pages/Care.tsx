@@ -21,7 +21,7 @@ export function ago(s?: string | null) {
   return t("{0} сут назад", Math.round(h / 24));
 }
 
-export const INTAKE_RU: Record<string, string> = { PLANNED: t("Запланирован"), TAKEN: t("Принят"), SKIPPED: t("Пропущен (отказ)"), MISSED: t("Не отмечен") };
+export const INTAKE_RU: Record<string, string> = { PLANNED: "Запланирован", TAKEN: "Принят", SKIPPED: "Пропущен (отказ)", MISSED: "Не отмечен" };
 
 // ---------------------------------------------------------------- кнопка «Мне плохо»
 export function SosButton({ onDone }: { onDone?: () => void }) {
@@ -153,7 +153,7 @@ export function IntakeList({ list, onMark }: { list: any[]; onMark?: (i: any, s:
     return <li key={i.id} className={"intake " + i.status.toLowerCase() + (late ? " late" : "")}>
       <span className="intake-time">{hm(i.scheduledAt)}</span>
       <div><b>{tDrug(i.drugName)}</b>, {tDose(i.dosage)}<small>{tInstr(i.instructions)}</small></div>
-      <span className="intake-status">{i.status === "TAKEN" && i.markedAt ? t("принят в {0}", hm(i.markedAt)) : late ? t("пора принять") : INTAKE_RU[i.status]}</span>
+      <span className="intake-status">{i.status === "TAKEN" && i.markedAt ? t("принят в {0}", hm(i.markedAt)) : late ? t("пора принять") : t(INTAKE_RU[i.status] || i.status)}</span>
       {canMark ? <div className="row gap"><button className="btn small primary" onClick={() => onMark(i, "TAKEN")}>{t("Принял")}</button>
         <button className="btn small" onClick={() => onMark(i, "SKIPPED")}>{t("Пропустить")}</button></div>
         : soon ? <span className="muted small">{t("откроется за 1 ч")}</span> : null}
@@ -211,7 +211,7 @@ export function AdherenceGrid({ list }: { list: any[] }) {
     <tbody>{drugs.map(dr => {
       const [name, dose] = dr.split("||");
       return <tr key={dr}><td>{tDrug(name)}, {tDose(dose)}</td>{days.map(d => <td key={d}>{cell(dr, d).map(i =>
-        <i key={i.id} title={`${fmtDate(i.scheduledAt, true)} — ${INTAKE_RU[i.status]}`} className={"dot " + i.status.toLowerCase()} />)}</td>)}</tr>;
+        <i key={i.id} title={`${fmtDate(i.scheduledAt, true)} — ${t(INTAKE_RU[i.status] || i.status)}`} className={"dot " + i.status.toLowerCase()} />)}</td>)}</tr>;
     })}</tbody>
   </table>
     <div className="legend-inline"><span><i className="dot taken" />{t("принят")}</span><span><i className="dot missed" />{t("не отмечен")}</span><span><i className="dot skipped" />{t("отказ")}</span><span><i className="dot planned" />{t("запланирован")}</span></div>

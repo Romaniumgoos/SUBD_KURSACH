@@ -5,10 +5,10 @@ import { api, fmtDate, Role } from "../api";
 import { Badge, Card, DataTable, Field, Modal, ReportBar, Stat, useToast } from "../ui";
 import { LineChart, Sparkline } from "../charts";
 import { ago, Medications } from "./Care";
-import { VitalsOverview } from "./Vitals";
+import { Labs, VitalsOverview } from "./Vitals";
 import { getNav, locale, setNav, t, tAddr, tInstr, tLabel, tName, tServer } from "../i18n";
 
-const ESC_RU = [t("член семьи"), t("глава семьи"), t("семейный врач")];
+const ESC_RU = ["член семьи", "глава семьи", "семейный врач"];
 
 // ---------------------------------------------------------------- панель «Семья»
 export function FamilyBoard({ role, open, refresh }: { role: Role; open: (id: number) => void; refresh: number }) {
@@ -64,8 +64,11 @@ export function MemberCard({ id, role, refresh }: { id: number; role: Role; refr
   const [hours, setHours] = useState(24);
   const [tele, setTele] = useState<any[]>([]);
   const [alerts, setAlerts] = useState<any[]>([]);
-  const [tab, setTabState] = useState<"health" | "meds">(() => getNav("memberTab") === "meds" ? "meds" : "health");
-  const setTab = (next: "health" | "meds") => { setTabState(next); setNav("memberTab", next); };
+  const [tab, setTabState] = useState<"health" | "labs" | "meds">(() => {
+    const saved = getNav("memberTab");
+    return saved === "meds" || saved === "labs" ? saved : "health";
+  });
+  const setTab = (next: "health" | "labs" | "meds") => { setTabState(next); setNav("memberTab", next); };
   const [norm, setNorm] = useState(false);
   const [tick, setTick] = useState(0);
   const toast = useToast();
@@ -97,6 +100,7 @@ export function MemberCard({ id, role, refresh }: { id: number; role: Role; refr
       </Card>
       <div className="tabs">
         <button className={tab === "health" ? "active" : ""} onClick={() => setTab("health")}>{t("Здоровье")}</button>
+        <button className={tab === "labs" ? "active" : ""} onClick={() => setTab("labs")}>{t("Анализы")}</button>
         <button className={tab === "meds" ? "active" : ""} onClick={() => setTab("meds")}>{t("Лекарства")}</button>
       </div>
       {tab === "health" && <>
@@ -117,6 +121,7 @@ export function MemberCard({ id, role, refresh }: { id: number; role: Role; refr
         <VitalsOverview patientId={id} role={role} refresh={refresh + tick} />
         <ConditionsCard patientId={id} role={role} onChange={() => setTick(it => it + 1)} />
       </>}
+      {tab === "labs" && <Labs patientId={id} role={role} refresh={refresh + tick} />}
       {tab === "meds" && <Medications patientId={id} role={role} refresh={refresh} />}
       {norm && <ThresholdModal patientId={id} onClose={() => { setNorm(false); setTick(it => it + 1); }} />}
     </div>
@@ -129,7 +134,7 @@ function AlertTable({ rows, role, onAck, open }: { rows: any[]; role: Role; onAc
     ...(open ? [{ key: "p", title: t("Кто"), render: (a: any) => <a onClick={() => open(a.patientId)}>{tLabel(a.patientName)}</a> }] : []),
     { key: "l", title: t("Уровень"), render: a => <Badge value={a.level} /> },
     { key: "m", title: t("Описание"), render: a => tServer(a.message) },
-    { key: "e", title: t("Кому передано"), render: a => <span className={"esc e" + a.escalation}>{ESC_RU[a.escalation]}</span> },
+    { key: "e", title: t("Кому передано"), render: a => <span className={"esc e" + a.escalation}>{t(ESC_RU[a.escalation] || "")}</span> },
     { key: "s", title: t("Статус"), render: a => a.acknowledgedAt ? <span className="muted small">{t("обработано")} {fmtDate(a.acknowledgedAt, true)} ({tName(a.acknowledgedBy)})</span>
       : a.patientSeenAt ? <span className="small">{t("прочитано членом семьи")}</span> : <span className="abn small">{t("ожидает реакции")}</span> },
     { key: "a", title: "", render: a => !a.acknowledgedAt && role !== "PATIENT" && <button className="btn small primary" onClick={() => onAck(a)}>{t("Обработано")}</button> }]} />;
@@ -186,22 +191,6 @@ export function ThresholdModal({ patientId, onClose }: { patientId: number; onCl
   </Modal>;
 }
 
-function RecommendationModal({ patientId, onClose, onSaved }: { patientId: number; onClose: () => void; onSaved: () => void }) {
-  const [f, setF] = useState({ title: "", message: "", advice: "" });
-  const toast = useToast();
-  const save = async () => {
-    try { await api("/recommendations", { body: { patientId, ...f } }); toast(t("Рекомендация отправлена семье")); onSaved(); onClose(); }
-    catch (e: any) { toast(e.message, true); }
-  };
-  return <Modal title={t("Рекомендация семейного врача")} onClose={onClose}>
-    <Field label={t("Заголовок")}><input value={f.title} onChange={e => setF({ ...f, title: e.target.value })} placeholder={t("Контроль давления")} /></Field>
-    <Field label={t("Текст")}><textarea rows={3} value={f.message} onChange={e => setF({ ...f, message: e.target.value })} placeholder={t("Измеряйте давление утром и вечером в течение недели")} /></Field>
-    <Field label={t("Что сделать")}><input value={f.advice} onChange={e => setF({ ...f, advice: e.target.value })} placeholder={t("Записывать в дневник")} /></Field>
-    <p className="muted small">{t("Рекомендация появится у члена семьи в разделе «Советы» и в карточке у главы семьи.")}</p>
-    <div className="row end gap"><button className="btn" onClick={onClose}>{t("Отмена")}</button><button className="btn primary" onClick={save}>{t("Отправить")}</button></div>
-  </Modal>;
-}
-
 // ---------------------------------------------------------------- заболевания (МКБ-10)
 export function ConditionsCard({ patientId, role, onChange }: { patientId: number; role: Role; onChange?: () => void }) {
   const [list, setList] = useState<any[]>([]);
@@ -245,21 +234,11 @@ export function Alerts({ role, open, refresh }: { role: Role; open: (id: number)
   useEffect(() => { load(); }, [onlyOpen, all, refresh]);
   const ack = async (a: any) => { try { await api(`/alerts/${a.id}/ack`, { method: "POST" }); toast(t("Оповещение отмечено как обработанное")); load(); } catch (e: any) { toast(e.message, true); } };
   return (
-    <div className="stack">
-      <Card title={t("Оповещения о показателях и сигналы «Мне плохо»")} actions={<>
-        <label className="check"><input type="checkbox" checked={onlyOpen} onChange={e => setOnlyOpen(e.target.checked)} /> {t("Только необработанные")}</label>
-        {role === "DOCTOR" && <label className="check"><input type="checkbox" checked={all} onChange={e => setAll(e.target.checked)} /> {t("Все, не только переданные врачу")}</label>}</>}>
-        <AlertTable rows={list} role={role} onAck={ack} open={open} />
-      </Card>
-      <Card title={t("Как работает эскалация")}>
-        <ol className="small esc-steps">
-          <li><b>{t("Член семьи")}</b> {t("получает уведомление на часы и в приложение. Критическое событие и сигнал «Мне плохо» сразу передаются дальше.")}</li>
-          <li><b>{t("Глава семьи")}</b> {t("получает оповещение, если член семьи не ознакомился с ним за 15 минут.")}</li>
-          <li><b>{t("Семейный врач")}</b> {t("получает оповещение высокого уровня, если его не обработали за 60 минут, и критическое — сразу.")}</li>
-        </ol>
-        <p className="muted small">{t("Эскалацию выполняет функция СУБД escalate_alerts(), уведомления доставляются через LISTEN/NOTIFY и Server-Sent Events.")}</p>
-      </Card>
-    </div>
+    <Card title={t("Оповещения о показателях и сигналы «Мне плохо»")} actions={<>
+      <label className="check"><input type="checkbox" checked={onlyOpen} onChange={e => setOnlyOpen(e.target.checked)} /> {t("Только необработанные")}</label>
+      {role === "DOCTOR" && <label className="check"><input type="checkbox" checked={all} onChange={e => setAll(e.target.checked)} /> {t("Все, не только переданные врачу")}</label>}</>}>
+      <AlertTable rows={list} role={role} onAck={ack} open={open} />
+    </Card>
   );
 }
 

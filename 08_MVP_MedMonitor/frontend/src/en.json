@@ -907,5 +907,19 @@
  "Язык отчета:": "Report language:",
  "Анализы, показатели и назначения": "Lab results, vitals and prescriptions",
  "Начать ввод названия лекарства для автозаполнения": "Start typing a medicine name to autofill",
- "для всей семьи": "for whole family"
+ "для всей семьи": "for whole family",
+ "для семьи": "for family",
+ "Изменение препарата": "Edit medicine",
+ "Шаблон препарата (выбор из справочника)": "Medicine template (select from reference)",
+ "— выберите готовый шаблон или укажите характеристики ниже —": "— pick a template or specify characteristics below —",
+ "— выбрать из списка —": "— select from list —",
+ "Другое (ввести вручную)…": "Other (enter manually)…",
+ "Выберите готовый шаблон препарата или задайте его характеристики из выпадающих списков": "Pick a ready medicine template or choose its characteristics from the dropdown lists",
+ "Тестовое письмо отправлено": "Test email sent",
+ "Письмо поставлено на повторную отправку": "Email queued for retry",
+ "E-mail для теста (пусто — ваш)": "Test email (empty = yours)",
+ "Отправка…": "Sending…",
+ "Тест SMTP": "Test SMTP",
+ "SMTP подключен: {0}:{1} ({2})": "SMTP connected: {0}:{1} ({2})",
+ "Повторить": "Retry"
 }

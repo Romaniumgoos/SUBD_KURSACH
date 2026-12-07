@@ -3,8 +3,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { api, download, fmtDate, money, Role } from "../api";
 import { Badge, Card, DataTable, Field, Modal, ReportBar, Stat, useSort, useToast } from "../ui";
-import { getNav, lang, locale, setNav, t, tAddr, tDose, tDrug, tLabel, tName } from "../i18n";
-import { MedicineAutocomplete, MedicineRef } from "../medicines";
+import { getNav, lang, locale, setNav, t, tAddr, tDose, tDrug, tLabel, tName, translit } from "../i18n";
+import { DRUG_FORMS, DRUG_PACK_SIZES, DRUG_PRESETS, DRUG_STRENGTHS, DRUG_UNITS, MedicineAutocomplete, MedicineRef } from "../medicines";
 
 type Tab = "stock" | "catalog" | "cart" | "orders";
 
@@ -166,7 +166,7 @@ export function Products({ role, onCart, shop = false, cur }: { role: Role; onCa
         <button className="btn small primary" onClick={() => setEdit({ category: "Лекарство", form: "таблетки", packSize: 30, unit: "таб.", price: 0 })}>{t("+ Добавить")}</button></>}</>}>
       <DataTable sort={sort} onSort={toggle} rows={list} cols={[
         { key: "c", title: t("Код"), sort: "code", render: p => <span className="muted small">{p.code}</span> },
-        { key: "n", title: t("Наименование"), sort: "name", render: p => <><b>{tDrug(p.name)}</b> {tDose(p.strength)}{!p.isActive && <span className="muted small"> {t("(архив)")}</span>}<div className="muted small">{tDose(p.form)}{p.atcCode && t(" · АТХ {0}", p.atcCode)}</div></> },
+        { key: "n", title: t("Наименование"), sort: "name", render: p => <><b>{tDrug(p.name)}</b>{!p.isActive && <span className="muted small"> {t("(архив)")}</span>}</> },
         { key: "s", title: t("Упаковка"), render: p => `${p.packSize} ${tDose(p.unit)}` },
         { key: "p", title: t("Цена"), sort: "price", render: p => <MoneyCell byn={p.price} cur={activeCur} /> },
         { key: "a", title: "", render: p => admin
@@ -181,11 +181,66 @@ export function Products({ role, onCart, shop = false, cur }: { role: Role; onCa
   );
 }
 
+function SelectOrCustom({
+  value,
+  options,
+  onChange,
+  formatOption,
+  placeholder = "",
+  numeric = false,
+}: {
+  value: string;
+  options: { value: string; label: string }[];
+  onChange: (v: string) => void;
+  formatOption?: (v: string) => string;
+  placeholder?: string;
+  numeric?: boolean;
+}) {
+  const hasOpt = options.some(o => o.value === value);
+  const [customMode, setCustomMode] = useState(!hasOpt && value !== "");
+  useEffect(() => {
+    if (hasOpt || value === "") setCustomMode(false);
+    else setCustomMode(true);
+  }, [value, hasOpt]);
+  return (
+    <div className="stack" style={{ gap: 6 }}>
+      <select
+        value={customMode ? "__custom__" : (hasOpt ? value : "")}
+        onChange={e => {
+          if (e.target.value === "__custom__") { setCustomMode(true); }
+          else { setCustomMode(false); onChange(e.target.value); }
+        }}
+      >
+        <option value="">{t("— выбрать из списка —")}</option>
+        {options.map(o => <option key={o.value} value={o.value}>{formatOption ? formatOption(o.label) : o.label}</option>)}
+        <option value="__custom__">{t("Другое (ввести вручную)…")}</option>
+      </select>
+      {customMode && (
+        <input
+          type={numeric ? "number" : "text"}
+          min={numeric ? 1 : undefined}
+          value={value}
+          placeholder={placeholder}
+          onChange={e => onChange(e.target.value)}
+        />
+      )}
+    </div>
+  );
+}
+
+function makeDrugCode(name: string, strength: string): string {
+  const stem = translit(name).toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4) || "MED";
+  const num = (strength.match(/\d+/) || ["1"])[0];
+  return `${stem}-${num}`;
+}
+
 function ProductModal({ item, products, onClose, onSaved }: { item: any; products: any[]; onClose: () => void; onSaved: () => void }) {
   const [f, setF] = useState<any>({ ...item, category: "Лекарство" });
+  const [tplCode, setTplCode] = useState("");
   const toast = useToast();
   const set = (k: string) => (e: any) => setF({ ...f, [k]: e.target.value });
   const fillPreset = (m: MedicineRef) => {
+    setTplCode(m.code);
     setF((x: any) => ({
       ...x,
       code: x.id ? x.code : m.code,
@@ -199,33 +254,100 @@ function ProductModal({ item, products, onClose, onSaved }: { item: any; product
       price: m.price,
     }));
   };
+  const atcOptions = Array.from(new Set([
+    ...DRUG_PRESETS.map(d => d.atcCode),
+    ...products.map((p: any) => p.atcCode).filter(Boolean),
+  ])).sort().map(c => {
+    const ref = DRUG_PRESETS.find(d => d.atcCode === c);
+    return { value: c, label: ref ? `${c} (${tDrug(ref.name)})` : c };
+  });
   const save = async () => {
-    const body = { ...f, category: "Лекарство", packSize: +f.packSize, price: +String(f.price).replace(",", ".") };
+    const code = (f.code || "").trim() || makeDrugCode(f.name || "", f.strength || "");
+    const body = { ...f, code, category: "Лекарство", packSize: +f.packSize || 1, price: +String(f.price).replace(",", ".") };
     try {
       if (item.id) await api(`/products/${item.id}`, { method: "PUT", body }); else await api("/products", { body });
       toast(t("Сохранено")); onSaved(); onClose();
     } catch (e: any) { toast(e.message, true); }
   };
-  return <Modal title={item.id ? t("Изменение товара") : t("Добавить препарат")} onClose={onClose}>
+  return <Modal title={item.id ? t("Изменение препарата") : t("Добавить препарат")} onClose={onClose}>
+    {!item.id && (
+      <Field label={t("Шаблон препарата (выбор из справочника)")}>
+        <select
+          value={tplCode}
+          onChange={e => {
+            const m = DRUG_PRESETS.find(d => d.code === e.target.value);
+            if (m) fillPreset(m);
+            else setTplCode("");
+          }}
+        >
+          <option value="">{t("— выберите готовый шаблон или укажите характеристики ниже —")}</option>
+          {DRUG_PRESETS.map(d => (
+            <option key={d.code} value={d.code}>
+              {tDrug(d.name)} · {tDose(d.strength)} ({tDose(d.form)}, {d.packSize} {tDose(d.unit)})
+            </option>
+          ))}
+        </select>
+      </Field>
+    )}
     <div className="grid2">
       <Field label={t("Наименование")}>
         <MedicineAutocomplete value={f.name || ""} onChange={v => setF({ ...f, name: v })} onSelect={fillPreset} products={products} />
       </Field>
       <Field label={t("Код (A-Z, 0-9, -)")}><input value={f.code || ""} onChange={set("code")} placeholder="BIS-5" /></Field>
     </div>
-    <div className="vgrid"><Field label={t("Форма")}><input value={f.form || ""} onChange={set("form")} placeholder={t("таблетки")} /></Field>
-      <Field label={t("Дозировка")}><input value={f.strength || ""} onChange={set("strength")} placeholder={t("5 мг")} /></Field>
-      <Field label={t("Код АТХ")}><input value={f.atcCode || ""} onChange={set("atcCode")} /></Field></div>
-    <div className="vgrid"><Field label={t("В упаковке")}><input type="number" min={1} value={f.packSize} onChange={set("packSize")} /></Field>
-      <Field label={t("Единица")}><input value={f.unit || ""} onChange={set("unit")} /></Field>
-      <Field label={t("Цена, BYN")}><input value={f.price} onChange={set("price")} /></Field></div>
-    <p className="muted small">{t("Начать ввод названия лекарства для автозаполнения")}</p>
+    <div className="vgrid">
+      <Field label={t("Форма")}>
+        <SelectOrCustom
+          value={f.form || ""}
+          options={DRUG_FORMS.map(x => ({ value: x, label: tDose(x) }))}
+          onChange={v => setF((x: any) => ({ ...x, form: v }))}
+          placeholder={t("таблетки")}
+        />
+      </Field>
+      <Field label={t("Дозировка")}>
+        <SelectOrCustom
+          value={f.strength || ""}
+          options={DRUG_STRENGTHS.map(x => ({ value: x, label: tDose(x) }))}
+          onChange={v => setF((x: any) => ({ ...x, strength: v }))}
+          placeholder={t("5 мг")}
+        />
+      </Field>
+      <Field label={t("Код АТХ")}>
+        <SelectOrCustom
+          value={f.atcCode || ""}
+          options={atcOptions}
+          onChange={v => setF((x: any) => ({ ...x, atcCode: v }))}
+          placeholder="C07AB07"
+        />
+      </Field>
+    </div>
+    <div className="vgrid">
+      <Field label={t("В упаковке")}>
+        <SelectOrCustom
+          value={f.packSize ? String(f.packSize) : ""}
+          options={DRUG_PACK_SIZES.map(n => ({ value: String(n), label: String(n) }))}
+          onChange={v => setF((x: any) => ({ ...x, packSize: +v || 1 }))}
+          placeholder="30"
+          numeric
+        />
+      </Field>
+      <Field label={t("Единица")}>
+        <SelectOrCustom
+          value={f.unit || ""}
+          options={DRUG_UNITS.map(x => ({ value: x, label: tDose(x) }))}
+          onChange={v => setF((x: any) => ({ ...x, unit: v }))}
+          placeholder="таб."
+        />
+      </Field>
+      <Field label={t("Цена, BYN")}><input value={f.price} onChange={set("price")} /></Field>
+    </div>
+    <p className="muted small">{t("Выберите готовый шаблон препарата или задайте его характеристики из выпадающих списков")}</p>
     <div className="row end gap"><button className="btn" onClick={onClose}>{t("Отмена")}</button><button className="btn primary" onClick={save}>{t("Сохранить")}</button></div>
   </Modal>;
 }
 
 // ---------------------------------------------------------------- корзина
-const METHODS: Record<string, string> = { CARD: t("Банковская карта"), CASH: t("Наличные"), ERIP: t("ЕРИП") };
+const METHODS: Record<string, string> = { CARD: "Банковская карта", CASH: "Наличные", ERIP: "ЕРИП" };
 // пересчет суммы из BYN в валюту: rate – BYN за scale единиц валюты
 export const convert = (byn: number, c?: any) => c ? Math.round(byn * c.scale / c.rate * 100) / 100 : byn;
 export const fmtCur = (v: number, code: string) => `${v.toLocaleString(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${code}`;
@@ -272,7 +394,7 @@ function CartView({ role, onChange, goOrders, currencies, currency, setCurrency 
         <Field label={t("Аптека")}><input value={pharmacy} onChange={e => setPharmacy(e.target.value)} /></Field>
         <Field label={t("Валюта оплаты")}><CurrencyBar currencies={currencies} value={currency} onChange={setCurrency} /></Field>
         <Field label={t("Способ оплаты")}><select value={method} onChange={e => setMethod(e.target.value)}>
-          {Object.entries(METHODS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>
+          {Object.entries(METHODS).map(([k, v]) => <option key={k} value={k}>{t(v)}</option>)}</select></Field>
       </div>
       <div className="pay-sum">
         <div className="row between"><span>{t("Сумма заказа")}</span><b>{money(cart.total)}</b></div>
@@ -363,10 +485,10 @@ function Orders({ role }: { role: Role }) {
       { key: "d", title: t("Дата"), render: o => fmtDate(o.placedAt || o.createdAt, true) },
       { key: "c", title: t("Оформил"), render: o => tName(o.createdBy) },
       { key: "p", title: t("Аптека"), render: o => <span className="small">{o.pharmacy ? tAddr(o.pharmacy) : "—"}</span> },
-      { key: "s", title: t("Состав"), render: o => <span className="small">{o.items.map((i: any) => `${tDrug(i.name)} × ${i.quantity}${i.patientName ? ` (${tName(i.patientName.split(" ")[0])})` : ""}`).join("; ")}</span> },
+      { key: "s", title: t("Состав"), render: o => <span className="small">{o.items.map((i: any) => `${tDrug(i.name)} × ${i.quantity}${i.patientName ? ` (${i.patientName === "для семьи" ? t("для всей семьи") : tName(i.patientName.split(" ")[0])})` : ""}`).join("; ")}</span> },
       { key: "t", title: t("Сумма"), render: o => <>{money(o.total)}{o.discountPct > 0 && <div className="ok small">{t("Скидка")} {o.discountPct}%</div>}</> },
       { key: "pay", title: t("К оплате"), render: o => <><b>{money(o.toPay)}</b>{o.currency !== "BYN" && <div className="small">{fmtCur(o.toPayCurrency, o.currency)} <span className="muted">{t("по курсу")} {o.rate}{o.rateScale > 1 ? t(" за {0}", o.rateScale) : ""}</span></div>}
-        <div className="muted small">{METHODS[o.paymentMethod] || o.paymentMethod}</div></> },
+        <div className="muted small">{METHODS[o.paymentMethod] ? t(METHODS[o.paymentMethod]) : o.paymentMethod}</div></> },
       { key: "st", title: t("Статус"), render: o => <><Badge value={o.status} />{o.receivedAt && <div className="muted small">{fmtDate(o.receivedAt, true)}</div>}</> },
       { key: "x", title: "", render: o => role === "ADMIN" && o.status === "PLACED" && <div className="row gap"><button className="btn small primary" onClick={() => status(o, "RECEIVED")}>{t("Получен")}</button>
         <button className="btn small ghost" onClick={() => status(o, "CANCELLED")}>{t("Отменить")}</button></div> }]} />

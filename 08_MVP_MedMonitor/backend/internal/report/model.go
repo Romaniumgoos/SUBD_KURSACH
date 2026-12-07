@@ -14,11 +14,12 @@ type Table struct {
 
 // Document — независимая от формата модель отчета.
 type Document struct {
-	Title    string
-	Subtitle string
-	Fields   [][2]string // пары «показатель — значение»
-	Tables   []Table
-	Footer   string
+	Title     string
+	Subtitle  string
+	SheetName string // имя листа для XLSX (по умолчанию «Отчет»)
+	Fields    [][2]string // пары «показатель — значение»
+	Tables    []Table
+	Footer    string
 }
 
 // Writer — общий интерфейс генераторов отчетов.

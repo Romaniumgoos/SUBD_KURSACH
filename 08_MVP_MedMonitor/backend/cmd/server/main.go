@@ -95,6 +95,15 @@ func main() {
 	}
 
 	api.TrustProxy = env("TRUST_PROXY", "false") == "true"
+	smtpUser := env("SMTP_USER", "")
+	smtpFrom := os.Getenv("SMTP_FROM")
+	if smtpFrom == "" {
+		if smtpUser != "" {
+			smtpFrom = fmt.Sprintf("MedMonitor Home <%s>", smtpUser)
+		} else {
+			smtpFrom = "MedMonitor <no-reply@medmon.by>"
+		}
+	}
 	srv := &api.Server{
 		DB:            db,
 		Secret:        []byte(secret),
@@ -102,8 +111,8 @@ func main() {
 		PublicURL:     strings.TrimRight(env("PUBLIC_URL", "http://localhost:8080"), "/"),
 		SMTP: api.SMTPConfig{
 			Host: env("SMTP_HOST", ""), Port: env("SMTP_PORT", "587"),
-			User: env("SMTP_USER", ""), Password: env("SMTP_PASSWORD", ""),
-			From: env("SMTP_FROM", "MedMonitor <no-reply@medmon.by>"),
+			User: smtpUser, Password: env("SMTP_PASSWORD", ""),
+			From: smtpFrom,
 		},
 		Hub: api.NewHub(),
 	}
