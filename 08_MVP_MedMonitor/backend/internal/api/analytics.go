@@ -30,7 +30,7 @@ func (s *Server) series(ctx context.Context, query string, args ...any) ([]kv, e
 }
 
 // Analytics — аналитика здоровья семьи: реакция на оповещения, приверженность
-// лечению по членам семьи, тренды давления и сахара, работа помощника,
+// лечению по членам семьи, тренды давления и активности,
 // расходы на лекарства. Для врача учитываются только наблюдаемые члены семьи.
 func (s *Server) Analytics(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
@@ -47,8 +47,7 @@ func (s *Server) Analytics(w http.ResponseWriter, r *http.Request) {
 		Members, WithDevice, OpenAlerts, Escalated int
 		ReactionMinutes, SeenMinutes               *float64
 		Adherence                                  *float64
-		ActivePrescriptions, InsightsNew           int
-		InsightsDone, InsightsTotal                int
+		ActivePrescriptions                        int
 		Spent30                                    float64
 		LowStock                                   int
 	}
@@ -65,14 +64,11 @@ func (s *Server) Analytics(w http.ResponseWriter, r *http.Request) {
 		          FROM medication_intakes i JOIN prescriptions pr ON pr.id = i.prescription_id
 		         WHERE i.status <> 'PLANNED' AND i.scheduled_at > LOCALTIMESTAMP - interval '7 days' AND `+vis("pr.patient_id")+`),
 		       (SELECT count(*) FROM prescriptions pr WHERE pr.status = 'ACTIVE' AND `+vis("pr.patient_id")+`),
-		       (SELECT count(*) FROM assistant_insights ai WHERE ai.status IN ('NEW', 'SEEN') AND `+vis("ai.patient_id")+`),
-		       (SELECT count(*) FROM assistant_insights ai WHERE ai.status = 'DONE' AND ai.rule_code IS NOT NULL AND `+vis("ai.patient_id")+`),
-		       (SELECT count(*) FROM assistant_insights ai WHERE ai.rule_code IS NOT NULL AND `+vis("ai.patient_id")+`),
 		       (SELECT COALESCE(sum(o.to_pay), 0) FROM pharmacy_orders o JOIN users u ON u.id = o.created_by WHERE o.status = 'RECEIVED' AND $1 = 0 AND u.family_id = $2
 		           AND o.received_at > LOCALTIMESTAMP - interval '30 days'),
 		       (SELECT count(*) FROM v_medicine_stock v WHERE v.days_left IS NOT NULL AND v.days_left <= v.min_days AND `+vis("v.patient_id")+`)`, doctor, c.FamilyID).
 		Scan(&k.Members, &k.WithDevice, &k.OpenAlerts, &k.Escalated, &k.ReactionMinutes, &k.SeenMinutes, &k.Adherence,
-			&k.ActivePrescriptions, &k.InsightsNew, &k.InsightsDone, &k.InsightsTotal, &k.Spent30, &k.LowStock)
+			&k.ActivePrescriptions, &k.Spent30, &k.LowStock)
 	if err != nil {
 		dbError(w, err)
 		return
@@ -108,12 +104,6 @@ func (s *Server) Analytics(w http.ResponseWriter, r *http.Request) {
 		                             AND ` + vis("vs.patient_id") + `
 		                             GROUP BY vs.patient_id ORDER BY count(*) DESC LIMIT 1)
 		  GROUP BY d ORDER BY d`,
-		// выводы помощника по правилам за 30 суток (всего / выполнено)
-		"insightsByRule": `SELECT r.title, count(i.id), count(i.id) FILTER (WHERE i.status = 'DONE')
-		   FROM assistant_rules r LEFT JOIN assistant_insights i ON i.rule_code = r.code
-		        AND i.created_at > LOCALTIMESTAMP - interval '30 days'
-		        AND ` + vis("i.patient_id") + `
-		  GROUP BY r.code, r.title HAVING count(i.id) > 0 ORDER BY 2 DESC`,
 		// шаги по суткам у членов семьи с часами (среднее по семье)
 		"stepsByDay": `SELECT to_char(day, 'DD.MM'), round(avg(steps)), count(*)
 		   FROM (SELECT patient_id, recorded_at::date AS day, max(steps) AS steps FROM iot_logs

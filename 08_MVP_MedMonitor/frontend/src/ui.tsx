@@ -1,8 +1,8 @@
 // Общие компоненты интерфейса: SVG-иконки, карточки, KPI-плитки, бейджи,
 // сортируемая таблица, модальные окна (с поддержкой Esc), уведомления и RU/EN.
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { STATUS_RU } from "./api";
-import { lang, setLang, t } from "./i18n";
+import { download, STATUS_RU } from "./api";
+import { Lang, lang, setLang, t } from "./i18n";
 
 export function NavIcon({ name }: { name: string }) {
   const s = { width: 17, height: 17, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
@@ -123,6 +123,28 @@ export function LangSwitch() {
     <div className="lang-switch" title="Interface language">
       <button type="button" className={lang === "ru" ? "on" : ""} onClick={() => lang !== "ru" && setLang("ru")}>RU</button>
       <button type="button" className={lang === "en" ? "on" : ""} onClick={() => lang !== "en" && setLang("en")}>EN</button>
+    </div>
+  );
+}
+
+export function ReportBar({ url, filePrefix, label }: { url: string; filePrefix: string; label?: string }) {
+  const [repLang, setRepLang] = useState<Lang>(lang);
+  const toast = useToast();
+  const dl = async (fmt: "pdf" | "docx" | "xlsx") => {
+    const sep = url.includes("?") ? "&" : "?";
+    try { await download(`${url}${sep}format=${fmt}&lang=${repLang}`, `${filePrefix}_${repLang}.${fmt}`); }
+    catch (e: any) { toast(e.message, true); }
+  };
+  return (
+    <div className="report-bar">
+      {label && <span className="muted small">{label}</span>}
+      <div className="lang-switch compact" title={t("Язык отчета:")}>
+        <button type="button" className={repLang === "ru" ? "on" : ""} onClick={() => setRepLang("ru")}>RU</button>
+        <button type="button" className={repLang === "en" ? "on" : ""} onClick={() => setRepLang("en")}>EN</button>
+      </div>
+      {(["pdf", "docx", "xlsx"] as const).map(fmt => (
+        <button key={fmt} type="button" className="btn small" onClick={() => dl(fmt)}>{fmt.toUpperCase()}</button>
+      ))}
     </div>
   );
 }

@@ -2,8 +2,9 @@
 // справочник товаров (импорт/экспорт JSON, XML, CSV), корзина и история заказов.
 import React, { useEffect, useRef, useState } from "react";
 import { api, download, fmtDate, money, Role } from "../api";
-import { Badge, Card, DataTable, Field, Modal, Stat, useSort, useToast } from "../ui";
-import { t, locale, tLabel, lang } from "../i18n";
+import { Badge, Card, DataTable, Field, Modal, ReportBar, Stat, useSort, useToast } from "../ui";
+import { getNav, lang, locale, setNav, t, tAddr, tDose, tDrug, tLabel, tName } from "../i18n";
+import { MedicineAutocomplete, MedicineRef } from "../medicines";
 
 type Tab = "stock" | "catalog" | "cart" | "orders";
 
@@ -13,20 +14,23 @@ const MoneyCell = ({ byn, cur }: { byn: number; cur?: any }) => !cur || cur.code
 
 function CurrencyBar({ currencies, value, onChange }: { currencies: any[]; value: string; onChange: (c: string) => void }) {
   if (!currencies.length) return null;
-  return <div className="row gap" style={{ alignItems: "center" }}>
-    <span className="muted small">{t("Валюта:")}</span>
-    <select value={value} onChange={e => onChange(e.target.value)} style={{ width: "auto", minWidth: 96 }}>
-      {currencies.map(c => <option key={c.code} value={c.code}>{c.code} ({c.symbol})</option>)}
-    </select>
+  return <div className="lang-switch compact" title={t("Валюта:")}>
+    {currencies.map(c => (
+      <button key={c.code} type="button" className={value === c.code ? "on" : ""} onClick={() => onChange(c.code)}>{c.code}</button>
+    ))}
   </div>;
 }
 
 export function Pharmacy({ role, onCart, cartCount, start = "stock" }: { role: Role; onCart: () => void; cartCount: number; start?: Tab }) {
-  const [tab, setTab] = useState<Tab>(start);
+  const [tab, setTabState] = useState<Tab>(() => {
+    const saved = getNav("pharmacyTab");
+    return saved === "stock" || saved === "catalog" || saved === "cart" || saved === "orders" ? saved : start;
+  });
+  const setTab = (next: Tab) => { setTabState(next); setNav("pharmacyTab", next); };
   const [currencies, setCurrencies] = useState<any[]>([]);
-  const [currency, setCurrency] = useState("BYN");
+  const [currency, setCurrencyState] = useState<string>(() => getNav("currency", "BYN") || "BYN");
+  const setCurrency = (c: string) => { setCurrencyState(c); setNav("currency", c); };
   const loadRates = () => api("/currencies").then(setCurrencies).catch(() => {});
-  useEffect(() => { setTab(start); }, [start]);
   useEffect(() => { loadRates(); }, []);
   const cur = currencies.find(c => c.code === currency);
   return <div className="stack">
@@ -42,7 +46,7 @@ export function Pharmacy({ role, onCart, cartCount, start = "stock" }: { role: R
     {tab === "stock" && <Stock role={role} onCart={onCart} cur={cur} />}
     {tab === "catalog" && <Products role={role} onCart={onCart} shop cur={cur} />}
     {tab === "cart" && <CartView role={role} onChange={onCart} goOrders={() => setTab("orders")} currencies={currencies} currency={currency} setCurrency={setCurrency} />}
-    {tab === "orders" && <><Orders role={role} />{role === "ADMIN" && <Rates onUpdated={loadRates} />}</>}
+    {tab === "orders" && <Orders role={role} />}
   </div>;
 }
 
@@ -56,7 +60,7 @@ function Stock({ role, onCart, cur }: { role: Role; onCart: () => void; cur?: an
   const low = list.filter(s => s.daysLeft != null && s.daysLeft <= s.minDays);
   const totalByn = list.reduce((a, s) => a + s.price * s.quantity / Math.max(1, s.packSize), 0);
   const add = async (s: any) => {
-    try { await api("/cart/items", { body: { productId: s.productId, patientId: s.patientId, quantity: 1 } }); toast(t("«{0}» добавлено в корзину", s.name)); onCart(); }
+    try { await api("/cart/items", { body: { productId: s.productId, patientId: s.patientId, quantity: 1 } }); toast(t("«{0}» добавлено в корзину", tDrug(s.name))); onCart(); }
     catch (e: any) { toast(e.message, true); }
   };
   const admin = role === "ADMIN";
@@ -70,9 +74,9 @@ function Stock({ role, onCart, cur }: { role: Role; onCart: () => void; cur?: an
     <Card title={t("Остатки лекарств")} actions={admin && <button className="btn small primary" onClick={() => setEdit({ quantity: 0, minDays: 5 })}>{t("+ Позиция")}</button>}>
       <DataTable rows={list} empty={t("Аптечка пуста")} cols={[
         ...(role !== "PATIENT" ? [{ key: "p", title: t("Для кого"), render: (s: any) => tLabel(s.patientName) }] : []),
-        { key: "n", title: t("Препарат"), render: s => <><b>{s.name}</b> {s.strength}<div className="muted small">{s.form}</div></> },
-        { key: "q", title: t("Остаток"), render: s => `${s.quantity} ${s.unit}` },
-        { key: "u", title: t("Расход в сутки"), render: s => s.dailyUse ? `${s.dailyUse} ${s.unit}` : <span className="muted small">{t("не назначено")}</span> },
+        { key: "n", title: t("Препарат"), render: s => <><b>{tDrug(s.name)}</b> {tDose(s.strength)}<div className="muted small">{tDose(s.form)}</div></> },
+        { key: "q", title: t("Остаток"), render: s => `${s.quantity} ${tDose(s.unit)}` },
+        { key: "u", title: t("Расход в сутки"), render: s => s.dailyUse ? `${s.dailyUse} ${tDose(s.unit)}` : <span className="muted small">{t("не назначено")}</span> },
         { key: "d", title: t("Хватит на"), render: s => s.daysLeft == null ? "—" : <span className={s.daysLeft <= s.minDays ? "abn" : ""}>{s.daysLeft} {t("дн.")}</span> },
         { key: "t", title: t("Обновлено"), render: s => <span className="muted small">{fmtDate(s.updatedAt, true)}</span> },
         { key: "x", title: "", render: s => <div className="row gap">
@@ -88,18 +92,27 @@ function StockModal({ item, onClose, onSaved }: { item: any; onClose: () => void
   const [f, setF] = useState<any>(item);
   const [members, setMembers] = useState<any[]>([]);
   const [products, setProducts] = useState<any[]>([]);
+  const [drugQ, setDrugQ] = useState("");
   const toast = useToast();
   useEffect(() => { api("/members").then(setMembers).catch(() => {}); api("/products").then(setProducts).catch(() => {}); }, []);
   const save = async () => {
     try { await api("/stock", { method: "PUT", body: { patientId: +f.patientId, productId: +f.productId, quantity: +f.quantity, minDays: +f.minDays } }); toast(t("Остаток сохранен")); onSaved(); onClose(); }
     catch (e: any) { toast(e.message, true); }
   };
-  return <Modal title={item.id ? t("Остаток: {0}", item.name) : t("Новая позиция аптечки")} onClose={onClose}>
+  const onPickDrug = (m: MedicineRef) => {
+    setDrugQ(`${tDrug(m.name)} ${tDose(m.strength)}`.trim());
+    const found = products.find(p => p.code === m.code || p.id === m.id);
+    if (found) setF((x: any) => ({ ...x, productId: found.id, quantity: x.quantity || found.packSize || 30 }));
+  };
+  return <Modal title={item.id ? t("Остаток: {0}", tDrug(item.name)) : t("Новая позиция аптечки")} onClose={onClose}>
     {!item.id && <div className="grid2">
       <Field label={t("Для кого")}><select value={f.patientId || ""} onChange={e => setF({ ...f, patientId: e.target.value })}><option value="">—</option>
-        {members.map(m => <option key={m.id} value={m.id}>{m.firstName} ({t(m.relation)})</option>)}</select></Field>
-      <Field label={t("Препарат")}><select value={f.productId || ""} onChange={e => setF({ ...f, productId: e.target.value })}><option value="">—</option>
-        {products.map(p => <option key={p.id} value={p.id}>{p.name} {p.strength}</option>)}</select></Field></div>}
+        {members.map(m => <option key={m.id} value={m.id}>{tName(m.firstName)} ({t(m.relation)})</option>)}</select></Field>
+      <Field label={t("Препарат")}>
+        <MedicineAutocomplete value={drugQ} onChange={setDrugQ} onSelect={onPickDrug} products={products} />
+      </Field></div>}
+    {!item.id && <Field label={t("Выбрать из списка")}><select value={f.productId || ""} onChange={e => setF({ ...f, productId: e.target.value })}><option value="">—</option>
+      {products.map(p => <option key={p.id} value={p.id}>{tDrug(p.name)} {tDose(p.strength)}</option>)}</select></Field>}
     <div className="grid2">
       <Field label={t("Остаток (единиц)")}><input type="number" min={0} step="any" value={f.quantity} onChange={e => setF({ ...f, quantity: e.target.value })} /></Field>
       <Field label={t("Предупреждать, если хватит меньше чем на (дней)")}><input type="number" min={1} value={f.minDays} onChange={e => setF({ ...f, minDays: e.target.value })} /></Field></div>
@@ -107,14 +120,14 @@ function StockModal({ item, onClose, onSaved }: { item: any; onClose: () => void
   </Modal>;
 }
 
-// ---------------------------------------------------------------- справочник товаров
+// ---------------------------------------------------------------- справочник лекарств
 export function Products({ role, onCart, shop = false, cur }: { role: Role; onCart?: () => void; shop?: boolean; cur?: any }) {
   const [list, setList] = useState<any[]>([]);
   const [members, setMembers] = useState<any[]>([]);
   const [currencies, setCurrencies] = useState<any[]>([]);
-  const [localCur, setLocalCur] = useState("BYN");
+  const [localCur, setLocalCurState] = useState<string>(() => getNav("currency", "BYN") || "BYN");
+  const setLocalCur = (c: string) => { setLocalCurState(c); setNav("currency", c); };
   const [q, setQ] = useState("");
-  const [cat, setCat] = useState("");
   const [edit, setEdit] = useState<any>(null);
   const [buy, setBuy] = useState<any>(null);
   const { sort, toggle, qs } = useSort("name");
@@ -122,16 +135,16 @@ export function Products({ role, onCart, shop = false, cur }: { role: Role; onCa
   const toast = useToast();
   const admin = (role === "ADMIN" || role === "SUPERADMIN") && !shop;
   const activeCur = cur || currencies.find(c => c.code === localCur);
-  const load = () => api(`/products?q=${encodeURIComponent(q)}&category=${encodeURIComponent(cat)}&${qs}`).then(setList).catch(e => toast(e.message, true));
-  useEffect(() => { load(); }, [q, cat, qs]);
+  const load = () => api(`/products?q=${encodeURIComponent(q)}&${qs}`).then(setList).catch(e => toast(e.message, true));
+  useEffect(() => { load(); }, [q, qs]);
   useEffect(() => { if (!cur) api("/currencies").then(setCurrencies).catch(() => {}); }, [cur]);
   useEffect(() => { if (role === "ADMIN") api("/members").then(setMembers).catch(() => {}); }, [role]);
   const add = async (p: any, patientId?: number) => {
-    try { await api("/cart/items", { body: { productId: p.id, patientId, quantity: 1 } }); toast(t("«{0}» добавлено в корзину", p.name)); onCart?.(); setBuy(null); }
+    try { await api("/cart/items", { body: { productId: p.id, patientId, quantity: 1 } }); toast(t("«{0}» добавлено в корзину", tDrug(p.name))); onCart?.(); setBuy(null); }
     catch (e: any) { toast(e.message, true); }
   };
   const remove = async (p: any) => {
-    if (!window.confirm(t("Удалить «{0}»?", p.name))) return;
+    if (!window.confirm(t("Удалить «{0}»?", tDrug(p.name)))) return;
     try { const r = await api(`/products/${p.id}`, { method: "DELETE" }); toast(r?.result === "archived" ? t("Товар используется — перенесен в архив") : t("Товар удален")); load(); } catch (e: any) { toast(e.message, true); }
   };
   const imp = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -141,9 +154,8 @@ export function Products({ role, onCart, shop = false, cur }: { role: Role; onCa
     e.target.value = "";
   };
   return (
-    <Card title={admin ? t("Справочник лекарств и товаров") : t("Лекарства и товары")} actions={<>
+    <Card title={admin ? t("Справочник лекарств") : t("Лекарства")} actions={<>
       <input className="search" placeholder={t("Название, код или АТХ")} value={q} onChange={e => setQ(e.target.value)} />
-      <select value={cat} onChange={e => setCat(e.target.value)}><option value="">{t("Все категории")}</option>{["Лекарство", "Расходник", "Прибор"].map(c => <option key={c} value={c}>{t(c)}</option>)}</select>
       {!cur && <CurrencyBar currencies={currencies} value={localCur} onChange={setLocalCur} />}
       {admin && <>
         <button className="btn small" onClick={() => download("/products/export?format=json", "products.json")}>JSON</button>
@@ -151,46 +163,63 @@ export function Products({ role, onCart, shop = false, cur }: { role: Role; onCa
         <button className="btn small" onClick={() => download("/products/export?format=csv", "products.csv")}>CSV</button>
         <button className="btn small" onClick={() => file.current?.click()}>{t("Импорт…")}</button>
         <input ref={file} type="file" accept=".json,.xml,.csv" hidden onChange={imp} />
-        <button className="btn small primary" onClick={() => setEdit({ category: "Лекарство", packSize: 1, unit: "шт", price: 0 })}>{t("+ Добавить")}</button></>}</>}>
+        <button className="btn small primary" onClick={() => setEdit({ category: "Лекарство", form: "таблетки", packSize: 30, unit: "таб.", price: 0 })}>{t("+ Добавить")}</button></>}</>}>
       <DataTable sort={sort} onSort={toggle} rows={list} cols={[
         { key: "c", title: t("Код"), sort: "code", render: p => <span className="muted small">{p.code}</span> },
-        { key: "n", title: t("Наименование"), sort: "name", render: p => <><b>{p.name}</b> {p.strength}{!p.isActive && <span className="muted small"> {t("(архив)")}</span>}<div className="muted small">{p.form}{p.atcCode && t(" · АТХ {0}", p.atcCode)}</div></> },
-        { key: "k", title: t("Категория"), sort: "category", render: p => t(p.category) },
-        { key: "s", title: t("Упаковка"), render: p => `${p.packSize} ${p.unit}` },
+        { key: "n", title: t("Наименование"), sort: "name", render: p => <><b>{tDrug(p.name)}</b> {tDose(p.strength)}{!p.isActive && <span className="muted small"> {t("(архив)")}</span>}<div className="muted small">{tDose(p.form)}{p.atcCode && t(" · АТХ {0}", p.atcCode)}</div></> },
+        { key: "s", title: t("Упаковка"), render: p => `${p.packSize} ${tDose(p.unit)}` },
         { key: "p", title: t("Цена"), sort: "price", render: p => <MoneyCell byn={p.price} cur={activeCur} /> },
         { key: "a", title: "", render: p => admin
           ? <div className="row gap"><button className="btn small" onClick={() => setEdit(p)}>{t("Изменить")}</button><button className="btn small danger" onClick={() => remove(p)}>{t("Удалить")}</button></div>
           : role !== "DOCTOR" && <button className="btn small primary" onClick={() => role === "ADMIN" ? setBuy(p) : add(p)}>{t("В корзину")}</button> }]} />
-      {edit && <ProductModal item={edit} onClose={() => setEdit(null)} onSaved={load} />}
-      {buy && <Modal title={t("Для кого «{0}»?", buy.name)} onClose={() => setBuy(null)}>
-        <div className="row gap" style={{ flexWrap: "wrap" }}>{members.map(m => <button key={m.id} className="btn" onClick={() => add(buy, m.id)}>{m.firstName} ({t(m.relation)})</button>)}
+      {edit && <ProductModal item={edit} products={list} onClose={() => setEdit(null)} onSaved={load} />}
+      {buy && <Modal title={t("Для кого «{0}»?", tDrug(buy.name))} onClose={() => setBuy(null)}>
+        <div className="row gap" style={{ flexWrap: "wrap" }}>{members.map(m => <button key={m.id} className="btn" onClick={() => add(buy, m.id)}>{tName(m.firstName)} ({t(m.relation)})</button>)}
           <button className="btn ghost" onClick={() => add(buy)}>{t("Для всей семьи")}</button></div>
       </Modal>}
     </Card>
   );
 }
 
-function ProductModal({ item, onClose, onSaved }: { item: any; onClose: () => void; onSaved: () => void }) {
-  const [f, setF] = useState<any>(item);
+function ProductModal({ item, products, onClose, onSaved }: { item: any; products: any[]; onClose: () => void; onSaved: () => void }) {
+  const [f, setF] = useState<any>({ ...item, category: "Лекарство" });
   const toast = useToast();
   const set = (k: string) => (e: any) => setF({ ...f, [k]: e.target.value });
+  const fillPreset = (m: MedicineRef) => {
+    setF((x: any) => ({
+      ...x,
+      code: x.id ? x.code : m.code,
+      name: m.name,
+      category: "Лекарство",
+      form: m.form,
+      strength: m.strength,
+      atcCode: m.atcCode,
+      packSize: m.packSize,
+      unit: m.unit,
+      price: m.price,
+    }));
+  };
   const save = async () => {
-    const body = { ...f, packSize: +f.packSize, price: +String(f.price).replace(",", ".") };
+    const body = { ...f, category: "Лекарство", packSize: +f.packSize, price: +String(f.price).replace(",", ".") };
     try {
       if (item.id) await api(`/products/${item.id}`, { method: "PUT", body }); else await api("/products", { body });
       toast(t("Сохранено")); onSaved(); onClose();
     } catch (e: any) { toast(e.message, true); }
   };
-  return <Modal title={item.id ? t("Изменение товара") : t("Новый товар")} onClose={onClose}>
-    <div className="vgrid"><Field label={t("Код (A-Z, 0-9, -)")}><input value={f.code || ""} onChange={set("code")} placeholder="BIS-5" /></Field>
-      <Field label={t("Наименование")}><input value={f.name || ""} onChange={set("name")} /></Field>
-      <Field label={t("Категория")}><select value={f.category} onChange={set("category")}>{["Лекарство", "Расходник", "Прибор"].map(c => <option key={c} value={c}>{t(c)}</option>)}</select></Field></div>
+  return <Modal title={item.id ? t("Изменение товара") : t("Добавить препарат")} onClose={onClose}>
+    <div className="grid2">
+      <Field label={t("Наименование")}>
+        <MedicineAutocomplete value={f.name || ""} onChange={v => setF({ ...f, name: v })} onSelect={fillPreset} products={products} />
+      </Field>
+      <Field label={t("Код (A-Z, 0-9, -)")}><input value={f.code || ""} onChange={set("code")} placeholder="BIS-5" /></Field>
+    </div>
     <div className="vgrid"><Field label={t("Форма")}><input value={f.form || ""} onChange={set("form")} placeholder={t("таблетки")} /></Field>
       <Field label={t("Дозировка")}><input value={f.strength || ""} onChange={set("strength")} placeholder={t("5 мг")} /></Field>
       <Field label={t("Код АТХ")}><input value={f.atcCode || ""} onChange={set("atcCode")} /></Field></div>
     <div className="vgrid"><Field label={t("В упаковке")}><input type="number" min={1} value={f.packSize} onChange={set("packSize")} /></Field>
       <Field label={t("Единица")}><input value={f.unit || ""} onChange={set("unit")} /></Field>
       <Field label={t("Цена, BYN")}><input value={f.price} onChange={set("price")} /></Field></div>
+    <p className="muted small">{t("Начать ввод названия лекарства для автозаполнения")}</p>
     <div className="row end gap"><button className="btn" onClick={onClose}>{t("Отмена")}</button><button className="btn primary" onClick={save}>{t("Сохранить")}</button></div>
   </Modal>;
 }
@@ -231,8 +260,8 @@ function CartView({ role, onChange, goOrders, currencies, currency, setCurrency 
   if (!cart) return <div className="muted pad">{t("Загрузка…")}</div>;
   const cur = currencies.find(c => c.code === currency);
   return <Card title={t("Корзина")}>
-    <DataTable<any> rows={cart.items} empty={t("Корзина пуста — добавьте лекарства из остатков, советов помощника или раздела «Купить»")} cols={[
-      { key: "n", title: t("Товар"), render: i => <><b>{i.name}</b><div className="muted small">{i.code}</div></> },
+    <DataTable<any> rows={cart.items} empty={t("Корзина пуста — добавьте лекарства из остатков или раздела «Купить»")} cols={[
+      { key: "n", title: t("Препарат"), render: i => <><b>{tDrug(i.name)}</b><div className="muted small">{i.code}</div></> },
       ...(role === "ADMIN" ? [{ key: "p", title: t("Для кого"), render: (i: any) => i.patientName ? tLabel(i.patientName) : t("вся семья") }] : []),
       { key: "q", title: t("Количество"), render: i => <div className="row gap"><button className="btn small" onClick={() => qty(i, i.quantity - 1)}>−</button><b>{i.quantity}</b><button className="btn small" onClick={() => qty(i, i.quantity + 1)}>+</button></div> },
       { key: "u", title: t("Цена"), render: i => <MoneyCell byn={i.unitPrice} cur={cur} /> },
@@ -241,8 +270,7 @@ function CartView({ role, onChange, goOrders, currencies, currency, setCurrency 
     {cart.items.length > 0 && (role === "ADMIN" ? <div className="checkout pay">
       <div className="pay-grid">
         <Field label={t("Аптека")}><input value={pharmacy} onChange={e => setPharmacy(e.target.value)} /></Field>
-        <Field label={t("Валюта оплаты")}><select value={currency} onChange={e => setCurrency(e.target.value)}>
-          {currencies.map(c => <option key={c.code} value={c.code}>{c.code} — {lang === "en" ? c.nameEn : c.name}</option>)}</select></Field>
+        <Field label={t("Валюта оплаты")}><CurrencyBar currencies={currencies} value={currency} onChange={setCurrency} /></Field>
         <Field label={t("Способ оплаты")}><select value={method} onChange={e => setMethod(e.target.value)}>
           {Object.entries(METHODS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>
       </div>
@@ -267,7 +295,7 @@ function CartView({ role, onChange, goOrders, currencies, currency, setCurrency 
   </Card>;
 }
 
-// ---------------------------------------------------------------- курсы валют (глава семьи / суперадмин)
+// ---------------------------------------------------------------- курсы валют (только сисадмин)
 export function Rates({ onUpdated }: { onUpdated?: () => void }) {
   const [list, setList] = useState<any[]>([]);
   const [editItem, setEditItem] = useState<any>(null);
@@ -329,16 +357,13 @@ function Orders({ role }: { role: Role }) {
     try { await api(`/orders/${o.id}/status`, { method: "PATCH", body: { status: s } }); toast(s === "RECEIVED" ? t("Заказ получен, остатки аптечки пополнены") : t("Заказ отменен")); load(); }
     catch (e: any) { toast(e.message, true); }
   };
-  return <Card title={t("История заказов")} actions={role === "ADMIN" && <>
-    <button className="btn small" onClick={() => download("/reports/pharmacy?format=pdf", "pharmacy.pdf")}>{t("Отчет PDF")}</button>
-    <button className="btn small" onClick={() => download("/reports/pharmacy?format=xlsx", "pharmacy.xlsx")}>Excel</button>
-    <button className="btn small" onClick={() => download("/reports/pharmacy?format=docx", "pharmacy.docx")}>Word</button></>}>
+  return <Card title={t("История заказов")} actions={role === "ADMIN" && <ReportBar url="/reports/pharmacy" filePrefix="pharmacy_report" />}>
     <DataTable rows={list} empty={t("Заказов еще не было")} cols={[
       { key: "i", title: "№", render: o => o.id },
       { key: "d", title: t("Дата"), render: o => fmtDate(o.placedAt || o.createdAt, true) },
-      { key: "c", title: t("Оформил"), render: o => o.createdBy },
-      { key: "p", title: t("Аптека"), render: o => <span className="small">{o.pharmacy || "—"}</span> },
-      { key: "s", title: t("Состав"), render: o => <span className="small">{o.items.map((i: any) => `${i.name} × ${i.quantity}${i.patientName ? ` (${i.patientName.split(" ")[0]})` : ""}`).join("; ")}</span> },
+      { key: "c", title: t("Оформил"), render: o => tName(o.createdBy) },
+      { key: "p", title: t("Аптека"), render: o => <span className="small">{o.pharmacy ? tAddr(o.pharmacy) : "—"}</span> },
+      { key: "s", title: t("Состав"), render: o => <span className="small">{o.items.map((i: any) => `${tDrug(i.name)} × ${i.quantity}${i.patientName ? ` (${tName(i.patientName.split(" ")[0])})` : ""}`).join("; ")}</span> },
       { key: "t", title: t("Сумма"), render: o => <>{money(o.total)}{o.discountPct > 0 && <div className="ok small">{t("Скидка")} {o.discountPct}%</div>}</> },
       { key: "pay", title: t("К оплате"), render: o => <><b>{money(o.toPay)}</b>{o.currency !== "BYN" && <div className="small">{fmtCur(o.toPayCurrency, o.currency)} <span className="muted">{t("по курсу")} {o.rate}{o.rateScale > 1 ? t(" за {0}", o.rateScale) : ""}</span></div>}
         <div className="muted small">{METHODS[o.paymentMethod] || o.paymentMethod}</div></> },

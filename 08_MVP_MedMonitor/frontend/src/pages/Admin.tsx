@@ -2,7 +2,7 @@ import { QrScanner } from "./Extra";
 import React, { useEffect, useState } from "react";
 import { api, fmtDate } from "../api";
 import { Badge, Card, DataTable, Field, Modal, useSort, useToast } from "../ui";
-import { t, tLabel } from "../i18n";
+import { t, tLabel, tName } from "../i18n";
 
 export function Users({ isSuper = false }: { isSuper?: boolean }) {
   const [list, setList] = useState<any[]>([]);
@@ -53,7 +53,7 @@ export function Users({ isSuper = false }: { isSuper?: boolean }) {
       </div>}
       <DataTable sort={sort} onSort={toggle} rows={list} cols={[
         { key: "u", title: t("Логин"), sort: "username", render: u => <><b>{u.username}</b><div className="muted small">{u.email}</div></> },
-        { key: "n", title: t("Кто это"), sort: "name", render: u => <>{u.fullName}{isSuper && u.familyName && <div className="muted small">{u.familyName}</div>}</> },
+        { key: "n", title: t("Кто это"), sort: "name", render: u => <>{tName(u.fullName)}{isSuper && u.familyName && <div className="muted small">{tName(u.familyName)}</div>}</> },
         { key: "r", title: t("Роль"), sort: "role", render: u => <Badge value={u.role} /> },
         { key: "c", title: t("Создан"), sort: "created", render: u => fmtDate(u.createdAt) },
         {
@@ -109,8 +109,7 @@ const ACTION_RU: Record<string, string> = {
   CREATE_DOCTOR: t("Приглашен врач"), CREATE: t("Создание"), UPDATE: t("Изменение"), DELETE: t("Удаление"), ARCHIVE: t("Архивирование"),
   IMPORT: t("Импорт"), REPORT: t("Отчет"), ORDER_PLACED: t("Заказ в аптеку"), ORDER_RECEIVED: t("Заказ получен"), SET_STOCK: t("Инвентаризация аптечки"),
   ACK: t("Меры по оповещению"), SOS: t("Кнопка «Мне плохо»"), ADD_VITALS: t("Запись в дневник"), CREATE_PRESCRIPTION: t("Назначение препарата"),
-  CANCEL_PRESCRIPTION: t("Отмена назначения"), ADD_RECOMMENDATION: t("Рекомендация врача"), INSIGHT_DONE: t("Совет выполнен"),
-  INSIGHT_DISMISSED: t("Совет отклонен"), INVITE: t("Отправлено приглашение"), SETUP: t("Создание семьи"), UPDATE_RULE: t("Изменено правило помощника"), BLOCK: t("Блокировка"), UNBLOCK: t("Разблокировка"),
+  CANCEL_PRESCRIPTION: t("Отмена назначения"), INVITE: t("Отправлено приглашение"), SETUP: t("Создание семьи"), BLOCK: t("Блокировка"), UNBLOCK: t("Разблокировка"),
   SET_THRESHOLD: t("Изменение нормы"), ADD_CONDITION: t("Добавлено заболевание"),
 };
 
@@ -123,7 +122,7 @@ export function Audit() {
       <option value="">{t("Все действия")}</option>{Object.entries(ACTION_RU).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>}>
       <DataTable rows={list} cols={[
         { key: "t", title: t("Время"), render: e => fmtDate(e.At, true) },
-        { key: "u", title: t("Пользователь"), render: e => e.User },
+        { key: "u", title: t("Пользователь"), render: e => tName(e.User) },
         { key: "a", title: t("Действие"), render: e => <span className={e.Action === "LOGIN_FAILED" ? "abn" : ""}>{ACTION_RU[e.Action] || e.Action}</span> },
         { key: "o", title: t("Объект"), render: e => e.Entity + (e.EntityID ? ` #${e.EntityID}` : "") },
         { key: "d", title: t("Подробности"), render: e => e.Details || "—" },
@@ -156,7 +155,7 @@ export function Devices() {
     <Card title={t("Регистрация смарт-часов и телефона с приборами")}>
       <div className="grid3">
         <Field label={t("Член семьи")}><select value={f.patientId} onChange={e => setF({ ...f, patientId: e.target.value })}>
-          {patients.map(p => <option key={p.id} value={p.id}>{p.firstName} {p.middleName} ({t(p.relation)})</option>)}</select></Field>
+          {patients.map(p => <option key={p.id} value={p.id}>{tName(p.firstName)} {tName(p.middleName)} ({t(p.relation)})</option>)}</select></Field>
         <Field label={t("Идентификатор часов (показан на экране часов)")}><input value={f.deviceUid} onChange={e => setF({ ...f, deviceUid: e.target.value.trim() })} placeholder="WEAR-…" /></Field>
         <Field label={t("Ключ (с экрана часов)")}><input value={f.deviceKey} onChange={e => setF({ ...f, deviceKey: e.target.value.trim() })} placeholder="xxxx-xxxx-xxxx" /></Field>
         <Field label={t("Модель")}><input value={f.model} onChange={e => setF({ ...f, model: e.target.value })} placeholder={t("Galaxy Watch6 или «Телефон: Health Connect»")} /></Field>
@@ -204,10 +203,10 @@ export function Families() {
   return (
     <Card title={t("Семьи системы")} actions={<input className="search" placeholder={t("Поиск семьи, кода или главы")} value={q} onChange={e => setQ(e.target.value)} />}>
       <DataTable rows={filtered} empty={t("Семей нет")} cols={[
-        { key: "n", title: t("Семья"), render: f => <><b>{f.name}</b><div className="muted small">ID #{f.id} · {fmtDate(f.createdAt)}</div></> },
+        { key: "n", title: t("Семья"), render: f => <><b>{tName(f.name)}</b><div className="muted small">ID #{f.id} · {fmtDate(f.createdAt)}</div></> },
         { key: "c", title: t("Код семьи"), render: f => <div className="row gap"><code>{f.inviteCode}</code>
           <button className="btn small" onClick={() => { navigator.clipboard?.writeText(f.inviteCode); toast(t("Код семьи скопирован")); }}>{t("Копировать")}</button></div> },
-        { key: "h", title: t("Глава семьи"), render: f => <>{f.headName}<div className="muted small">{f.headEmail}</div></> },
+        { key: "h", title: t("Глава семьи"), render: f => <>{tName(f.headName)}<div className="muted small">{f.headEmail}</div></> },
         { key: "m", title: t("Профили / Учетки"), render: f => <>{f.members} / {f.users}{f.pending > 0 && <div className="abn small">{t("Заявок:")} {f.pending}</div>}</> },
         { key: "d", title: t("Устройства"), render: f => f.devices },
         { key: "a", title: t("Оповещения"), render: f => f.openAlerts > 0 ? <span className="abn">{f.openAlerts}</span> : 0 },

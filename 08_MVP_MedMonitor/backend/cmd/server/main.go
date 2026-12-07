@@ -111,7 +111,6 @@ func main() {
 	go srv.Hub.Listen(ctx, dsn) // LISTEN medmon_events → Server-Sent Events
 	go srv.MailWorker(ctx)      // отправка писем из очереди email_outbox
 	go srv.CareWorker(ctx)      // план приема, пропуски, напоминания, эскалация оповещений
-	go srv.AssistantWorker(ctx) // интеллектуальный помощник: правила и тренды раз в 10 минут
 	go func() {                 // ежечасная очистка устаревших сессий
 		for {
 			db.ExecContext(ctx, `SELECT purge_expired_tokens()`)

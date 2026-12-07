@@ -101,9 +101,6 @@ func (s *Server) Family(w http.ResponseWriter, r *http.Request) {
 		if other > 0 {
 			f.Reasons = append(f.Reasons, strconv.Itoa(other)+" "+plural(other, "непринятое оповещение", "непринятых оповещения", "непринятых оповещений"))
 		}
-		if highIns > 0 {
-			f.Reasons = append(f.Reasons, strconv.Itoa(highIns)+" "+plural(highIns, "важный вывод помощника", "важных вывода помощника", "важных выводов помощника"))
-		}
 		if missed > 0 {
 			f.Reasons = append(f.Reasons, "пропущено доз за неделю: "+strconv.Itoa(missed))
 		}

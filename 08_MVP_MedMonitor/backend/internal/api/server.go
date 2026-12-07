@@ -117,15 +117,7 @@ func (s *Server) Routes(mux *http.ServeMux) {
 	h("POST /api/prescriptions/{id}/cancel", s.CancelPrescription, "DOCTOR")
 	h("GET /api/intakes", s.ListIntakes, any...)
 	h("POST /api/intakes/{id}", s.MarkIntake, "PATIENT", "ADMIN")
-	// интеллектуальный помощник
-	h("GET /api/insights", s.ListInsights, any...)
-	h("PATCH /api/insights/{id}", s.SetInsightStatus, any...)
-	h("POST /api/insights/{id}/cart", s.InsightToCart, "ADMIN", "PATIENT")
-	h("POST /api/recommendations", s.AddRecommendation, "DOCTOR")
-	h("POST /api/assistant/run", s.RunAssistant, care...)
-	h("GET /api/assistant/rules", s.ListRules, "SUPERADMIN", "ADMIN", "DOCTOR")
-	h("PUT /api/assistant/rules/{code}", s.UpdateRule, admins...)
-	// аптечка: справочник, остатки, корзина, заказы
+	// аптечка: справочник лекарств, остатки, корзина, заказы
 	h("GET /api/products", s.ListProducts, any...)
 	h("POST /api/products", s.CreateProduct, admins...)
 	h("PUT /api/products/{id}", s.UpdateProduct, admins...)
@@ -142,8 +134,8 @@ func (s *Server) Routes(mux *http.ServeMux) {
 	h("POST /api/cart/checkout", s.Checkout, "ADMIN")
 	h("GET /api/orders", s.ListOrders, "ADMIN", "PATIENT")
 	h("GET /api/currencies", s.ListCurrencies, any...)
-	h("PUT /api/currencies/{code}", s.SetCurrencyRate, admins...)
-	h("POST /api/currencies/refresh", s.RefreshRates, admins...)
+	h("PUT /api/currencies/{code}", s.SetCurrencyRate, "SUPERADMIN")
+	h("POST /api/currencies/refresh", s.RefreshRates, "SUPERADMIN")
 	h("PATCH /api/orders/{id}/status", s.SetOrderStatus, "ADMIN")
 	// аналитика и отчеты
 	h("GET /api/analytics", s.Analytics, care...)

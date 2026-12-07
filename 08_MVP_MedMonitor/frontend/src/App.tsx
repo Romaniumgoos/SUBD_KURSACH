@@ -5,12 +5,11 @@ import Login, { ResetPassword } from "./pages/Login";
 import { Outbox, Security } from "./pages/Extra";
 import { Medications, PatientToday } from "./pages/Care";
 import { Alerts, FamilyBoard, MemberCard, Members } from "./pages/Family";
-import { Assistant, Tips } from "./pages/Assistant";
 import { Pharmacy, Products, Rates } from "./pages/Pharmacy";
 import { Analytics } from "./pages/Analytics";
 import { Audit, Devices, Families, Users } from "./pages/Admin";
 import { Labs, VitalsDiary } from "./pages/Vitals";
-import { t, locale } from "./i18n";
+import { clearNav, getNav, locale, setNav, t, tName, tServer } from "./i18n";
 
 type Page = { id: string; title: string };
 // SUPERADMIN — администратор системы, ADMIN — глава семьи, DOCTOR — семейный врач, PATIENT — член семьи
@@ -18,16 +17,16 @@ const MENU: Record<Role, Page[]> = {
   SUPERADMIN: [{ id: "families", title: t("Семьи") }, { id: "users", title: t("Пользователи") },
     { id: "products", title: t("Справочник лекарств") }, { id: "rates", title: t("Курсы валют") },
     { id: "audit", title: t("Журнал аудита") }, { id: "outbox", title: t("Почта") }],
-  ADMIN: [{ id: "family", title: t("Семья") }, { id: "assistant", title: t("Помощник") },
+  ADMIN: [{ id: "family", title: t("Семья") },
     { id: "alerts", title: t("Оповещения") }, { id: "pharmacy", title: t("Аптечка") },
     { id: "analytics", title: t("Аналитика") }, { id: "members", title: t("Члены семьи") },
     { id: "devices", title: t("Устройства") }, { id: "products", title: t("Справочник лекарств") },
     { id: "users", title: t("Пользователи") }, { id: "audit", title: t("Журнал аудита") }, { id: "outbox", title: t("Почта") }],
   DOCTOR: [{ id: "family", title: t("Мои пациенты") }, { id: "alerts", title: t("Оповещения") },
-    { id: "assistant", title: t("Помощник") }, { id: "analytics", title: t("Аналитика") }],
+    { id: "analytics", title: t("Аналитика") }],
   PATIENT: [{ id: "today", title: t("Сегодня") }, { id: "diary", title: t("Дневник здоровья") },
     { id: "meds", title: t("Лекарства") }, { id: "labs", title: t("Анализы") },
-    { id: "tips", title: t("Советы") }, { id: "pharmacy", title: t("Аптечка") }],
+    { id: "pharmacy", title: t("Аптечка") }],
 };
 const MY: Page = { id: "mine", title: t("Мое здоровье") };
 const SECURITY: Page = { id: "security", title: t("Безопасность") };
@@ -58,7 +57,16 @@ function Main() {
 
   useEffect(() => {
     if (!session) return;
-    setPage(MENU[session.user.role][0].id);
+    const saved = getNav("page");
+    const allowed = !!saved && (MENU[session.user.role].some(m => m.id === saved) || saved === "security" || (session.user.role === "ADMIN" && saved === "mine"));
+    const nextPage = allowed ? saved : MENU[session.user.role][0].id;
+    setPage(nextPage);
+    if (allowed) {
+      const mId = Number(getNav("member"));
+      if (mId > 0) setMember(mId);
+    } else {
+      setNav("member", "");
+    }
     api("/auth/me").then(m => setMe({ fullName: m.fullName || "", relation: m.relation || "", memberId: m.memberId || null })).catch(() => {});
   }, [session]);
   const refreshCart = () => { if (role === "PATIENT" || role === "ADMIN") api("/cart").then(c => setCartCount(c.items.reduce((a: number, i: any) => a + i.quantity, 0))).catch(() => {}); };
@@ -68,19 +76,18 @@ function Main() {
     if (!role) return;
     return subscribeEvents(e => {
       setTick(n => n + 1);
-      if (e.type === "reminder") { toast(t("Напоминание. ") + e.message); return; }
-      if (e.type === "insight") { toast(t("Помощник: ") + e.message); return; }
+      if (e.type === "reminder") { toast(t("Напоминание. ") + tServer(e.message)); return; }
       setUnread(n => n + 1);
-      const who = role === "PATIENT" || !e.patientName ? "" : `${e.patientName}: `;
+      const who = role === "PATIENT" || !e.patientName ? "" : `${tName(e.patientName)}: `;
       const esc = e.type === "escalation" ? t("Эскалация. ") : "";
-      toast(`${e.level === "CRITICAL" ? "⚠ " : ""}${esc}${who}${e.message}`, e.level === "CRITICAL" || e.level === "HIGH");
+      toast(`${e.level === "CRITICAL" ? "⚠ " : ""}${esc}${who}${tServer(e.message)}`, e.level === "CRITICAL" || e.level === "HIGH");
     });
   }, [role]);
 
   if (!session || !role) return <Login onLogin={setSession} />;
   const menu = [...MENU[role], ...(role === "ADMIN" && me.memberId ? [MY] : []), SECURITY];
-  const go = (id: string) => { setMember(null); setPage(id); if (id === "alerts" || id === "today") setUnread(0); };
-  const open = (id: number) => setMember(id);
+  const go = (id: string) => { setMember(null); setNav("member", ""); setPage(id); setNav("page", id); if (id === "alerts" || id === "today") setUnread(0); };
+  const open = (id: number) => { setMember(id); setNav("member", String(id)); };
   const current = menu.find(p => p.id === page);
   const pid = role === "PATIENT" ? session.user.pid! : me.memberId!;
 
@@ -88,7 +95,6 @@ function Main() {
   if (member) content = <MemberCard id={member} role={role} refresh={tick} onCart={refreshCart} />;
   else switch (page) {
     case "family": content = <FamilyBoard role={role} open={open} refresh={tick} />; break;
-    case "assistant": content = <Assistant role={role} refresh={tick} onCart={refreshCart} />; break;
     case "alerts": content = <Alerts role={role} open={open} refresh={tick} />; break;
     case "pharmacy": content = <Pharmacy role={role} onCart={refreshCart} cartCount={cartCount} />; break;
     case "analytics": content = <Analytics role={role} />; break;
@@ -106,14 +112,13 @@ function Main() {
     case "diary": content = <VitalsDiary patientId={pid} role={role} refresh={tick} />; break;
     case "meds": content = <Medications patientId={pid} role={role} refresh={tick} />; break;
     case "labs": content = <Labs patientId={pid} role={role} refresh={tick} />; break;
-    case "tips": content = <Tips role={role} refresh={tick} onCart={refreshCart} />; break;
   }
 
   const alertsPage = role === "PATIENT" ? "today" : "alerts";
   return (
       <div className="layout">
         <aside className="sidebar">
-          <div className="brand"><div className="logo">♥</div><div><b>MedMonitor Home</b><small>{t("семейный помощник здоровья")}</small></div></div>
+          <div className="brand"><div className="logo">♥</div><div><b>MedMonitor Home</b><small>{t("семейный мониторинг здоровья")}</small></div></div>
           <nav>{menu.map(p => (
             <button key={p.id} className={page === p.id && !member ? "active" : ""} onClick={() => go(p.id)}>
               <span className="ico"><NavIcon name={p.id} /></span>{p.title}{p.id === "pharmacy" && cartCount > 0 && <span className="pill">{cartCount}</span>}
@@ -121,16 +126,16 @@ function Main() {
             </button>))}
           </nav>
           <div className="me">
-            <div className="avatar">{(me.fullName || session.user.name)[0]}</div>
-            <div><b>{me.fullName || session.user.name}</b><small>{STATUS_RU[role]}{me.relation && role === "PATIENT" ? ` · ${t(me.relation)}` : ""}</small></div>
-            <button className="btn ghost small" title={t("Выйти")} onClick={async () => { await logout(); setSession(null); }}>{t("Выход")}</button>
+            <div className="avatar">{(tName(me.fullName || session.user.name))[0]}</div>
+            <div><b>{tName(me.fullName || session.user.name)}</b><small>{STATUS_RU[role]}{me.relation && role === "PATIENT" ? ` · ${t(me.relation)}` : ""}</small></div>
+            <button className="btn ghost small" title={t("Выйти")} onClick={async () => { clearNav(); await logout(); setSession(null); }}>{t("Выход")}</button>
           </div>
         </aside>
         <main>
           <header className="topbar">
             <div className="row gap center-v">
-              {member && <button className="btn small" onClick={() => setMember(null)}>← {t("К списку")}</button>}
-              <h2>{member ? <><a onClick={() => setMember(null)}>{current?.title}</a> {t("/ Карточка члена семьи")}</> : current?.title}</h2>
+              {member && <button className="btn small" onClick={() => { setMember(null); setNav("member", ""); }}>← {t("К списку")}</button>}
+              <h2>{member ? <><a onClick={() => { setMember(null); setNav("member", ""); }}>{current?.title}</a> {t("/ Карточка члена семьи")}</> : current?.title}</h2>
             </div>
             <div className="row gap center-v">
               <span className="live-pill" title="Server-Sent Events"><i />{t("Live")}</span>

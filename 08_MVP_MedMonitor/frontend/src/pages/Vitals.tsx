@@ -6,7 +6,7 @@ import { api, clinicNow, fmtDate, Role } from "../api";
 import { Card, DataTable, Field, Modal, useToast } from "../ui";
 import { LineChart } from "../charts";
 import { ago } from "./Care";
-import { t, locale } from "../i18n";
+import { t, locale, tInstr, tName, tServer } from "../i18n";
 
 export const SOURCE_RU: Record<string, string> = { WATCH: t("часы"), DEVICE: t("прибор"), MANUAL: t("дневник") };
 export const SrcTag = ({ s }: { s: string }) => <span className={"src v-" + s.toLowerCase()} title={
@@ -110,7 +110,7 @@ export function AddVitalsModal({ patientId, onClose, onSaved }: { patientId: num
         ? <select value={note} onChange={e => setNote(e.target.value)}><option value="">—</option>{p.notes.map(n => <option key={n} value={n}>{t(n)}</option>)}</select>
         : <input value={note} maxLength={255} onChange={e => setNote(e.target.value)} placeholder={t("самочувствие, обстоятельства")} />}</Field>
     </div>
-    <p className="muted small">{t("Значение проверяется по индивидуальной норме; при выходе за нее создается оповещение, а помощник учитывает измерение при анализе трендов. Тонометр или глюкометр с Bluetooth можно подключить через Health Connect — тогда измерения поступают автоматически.")}</p>
+    <p className="muted small">{t("Значение проверяется по индивидуальной норме; при выходе за нее сразу создается оповещение. Тонометр или глюкометр с Bluetooth можно подключить через Health Connect — тогда измерения поступают автоматически.")}</p>
     <div className="row end gap"><button className="btn" onClick={onClose}>{t("Отмена")}</button><button className="btn primary" disabled={busy} onClick={save}>{t("Сохранить")}</button></div>
   </Modal>;
 }
@@ -137,7 +137,7 @@ export function VitalsDiary({ patientId, role, refresh }: { patientId: number; r
       <DataTable rows={custom} cols={[
         { key: "m", title: t("Показатель"), render: n => t(n.MetricName || n.Metric) },
         { key: "r", title: t("Границы"), render: n => <b>{n.Min}–{n.Max} {t(n.Unit || "")}</b> },
-        { key: "d", title: t("Врач"), render: n => n.Doctor },
+        { key: "d", title: t("Врач"), render: n => tName(n.Doctor) },
         { key: "f", title: t("Действует с"), render: n => fmtDate(n.From) }]} />
     </Card>}
     <Card title={t("Журнал измерений (дневник и медицинские приборы)")}>
@@ -145,8 +145,8 @@ export function VitalsDiary({ patientId, role, refresh }: { patientId: number; r
         { key: "d", title: t("Время"), render: r => fmtDate(r.At, true) },
         { key: "n", title: t("Показатель"), render: r => t(r.Name) },
         { key: "v", title: t("Значение"), render: r => <span className={r.InNorm === false ? "abn" : ""}>{fmtV(r.Value, r.Decimals)} {t(r.Unit)}</span> },
-        { key: "s", title: t("Источник"), render: r => <><SrcTag s={r.Source} />{r.Device && <span className="muted small"> {r.Device}</span>}</> },
-        { key: "c", title: t("Комментарий"), render: r => r.Note || <span className="muted">—</span> },
+        { key: "s", title: t("Источник"), render: r => <><SrcTag s={r.Source} />{r.Device && <span className="muted small"> {tInstr(r.Device)}</span>}</> },
+        { key: "c", title: t("Комментарий"), render: r => r.Note ? tInstr(r.Note) : <span className="muted">—</span> },
         { key: "a", title: "", render: r => r.Mine && r.Source === "MANUAL" ? <button className="btn small" onClick={() => del(r)}>{t("Удалить")}</button> : null }]} />
     </Card>
   </div>;
@@ -162,7 +162,7 @@ export function VitalsMini({ patientId, go, refresh }: { patientId: number; go: 
   if (bp("BP_SYS") && bp("BP_DIA")) items.push({ name: t("Давление"), value: t("{0}/{1} мм рт. ст.", bp("BP_SYS").Value, bp("BP_DIA").Value), bad: bp("BP_SYS").InNorm === false || bp("BP_DIA").InNorm === false, at: bp("BP_SYS").At });
   show.filter(x => !x.Code.startsWith("BP_")).forEach(x => items.push({ name: t(x.Name), value: `${fmtV(x.Value, x.Decimals)} ${t(x.Unit)}`, bad: x.InNorm === false, at: x.At }));
   return <Card title={t("Мои показатели")} actions={<button className="btn small" onClick={() => go("diary")}>{t("Дневник здоровья")}</button>}>
-    {items.length === 0 ? <div className="muted">{t("Внесите давление, сахар или вес в «Дневник здоровья» — помощник учтет их вместе с данными часов.")}</div> :
+    {items.length === 0 ? <div className="muted">{t("Внесите давление, сахар или вес в «Дневник здоровья» для совместного контроля с данными часов.")}</div> :
       <ul className="vmini">{items.map(i => <li key={i.name} className={i.bad ? "bad" : ""}><span>{i.name}</span><b>{i.value}</b><small>{ago(i.at)}</small></li>)}</ul>}
   </Card>;
 }
@@ -193,7 +193,7 @@ export function Labs({ patientId, role, refresh }: { patientId: number; role: Ro
       {series.length ? <><LineChart labels={series.map((p: any) => fmtDate(p.t))} height={200}
         series={[{ name: t(it?.Name || sel), color: "#7c3aed", values: series.map((p: any) => p.V), band: it?.NormMin != null ? [it.NormMin, it.NormMax] : undefined }]} />
         {it && <p className="muted small">{t(it.Name)}, {t(it.Unit)}; {it.NormMin != null ? t("норма {0}–{1}", it.NormMin, it.NormMax) : t("норма не задана")}. LOINC {it.Loinc}.</p>}</>
-        : <div className="muted">{t("Результатов пока нет. Внесите значения из бланка лаборатории — помощник сравнит их с нормой.")}</div>}
+        : <div className="muted">{t("Результатов пока нет. Внесите значения из бланка лаборатории для сравнения с нормой.")}</div>}
     </Card>
     <Card title={t("Результаты анализов")}>
       <DataTable rows={rows} empty={t("Записей нет")} cols={[
@@ -201,7 +201,7 @@ export function Labs({ patientId, role, refresh }: { patientId: number; role: Ro
         { key: "n", title: t("Анализ"), render: r => t(r.Name) },
         { key: "v", title: t("Результат"), render: r => <span className={r.InNorm === false ? "abn" : ""}>{fmtV(r.Value, r.Decimals)} {t(r.Unit)}</span> },
         { key: "s", title: t("Оценка"), render: r => r.InNorm === false ? <span className="abn">{t("вне нормы")}</span> : <span className="muted small">{t("в норме")}</span> },
-        { key: "c", title: t("Лаборатория / комментарий"), render: r => r.Note || <span className="muted">—</span> },
+        { key: "c", title: t("Лаборатория / комментарий"), render: r => r.Note ? tInstr(r.Note) : <span className="muted">—</span> },
         { key: "a", title: "", render: r => r.Mine && role !== "DOCTOR" ? <button className="btn small ghost" onClick={() => del(r)}>{t("Удалить")}</button> : null }]} />
     </Card>
     {add && <LabModal patientId={patientId} types={types} onClose={() => setAdd(false)} onSaved={() => setTick(x => x + 1)} />}
@@ -219,7 +219,7 @@ function LabModal({ patientId, types, onClose, onSaved }: { patientId: number; t
     if (!Object.keys(values).length) { toast(t("Введите хотя бы один результат"), true); return; }
     try {
       const r = await api(`/patients/${patientId}/vitals`, { body: { recordedAt: date + "T09:00", note, values } });
-      toast(r.alerts.length ? t("Сохранено. Есть отклонение от нормы: ") + r.alerts[0] : t("Результаты сохранены"), r.alerts.length > 0); onSaved(); onClose();
+      toast(r.alerts.length ? t("Сохранено. Есть отклонение от нормы: ") + tServer(r.alerts[0]) : t("Результаты сохранены"), r.alerts.length > 0); onSaved(); onClose();
     } catch (e: any) { toast(e.message, true); }
   };
   return <Modal title={t("Результаты анализов")} onClose={onClose}>
@@ -227,7 +227,7 @@ function LabModal({ patientId, types, onClose, onSaved }: { patientId: number; t
       <Field label={t("Лаборатория")}><input value={note} onChange={e => setNote(e.target.value)} placeholder={t("Например, «Синэво»")} /></Field></div>
     <div className="vgrid">{types.map(it => <Field key={it.Code} label={`${t(it.Name)}, ${t(it.Unit)}`}>
       <input type="number" step="any" value={vals[it.Code] || ""} placeholder={it.NormMin != null ? `${it.NormMin}–${it.NormMax}` : ""} onChange={e => setVals({ ...vals, [it.Code]: e.target.value })} /></Field>)}</div>
-    <p className="muted small">{t("Заполните только сданные анализы. Значение вне нормы создает оповещение низкого уровня и учитывается помощником.")}</p>
+    <p className="muted small">{t("Заполните только сданные анализы. Значение вне нормы создает оповещение низкого уровня.")}</p>
     <div className="row end gap"><button className="btn" onClick={onClose}>{t("Отмена")}</button><button className="btn primary" onClick={save}>{t("Сохранить")}</button></div>
   </Modal>;
 }

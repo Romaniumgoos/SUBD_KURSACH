@@ -1,60 +1,286 @@
-// Мультиязычный интерфейс: русский (исходные строки) и английский.
-// Строка интерфейса пишется по-русски и оборачивается в t("…"); английский
-// перевод берется из словаря en.json. Параметры подставляются вместо {0}, {1}…
 import en from "./en.json";
 
 export type Lang = "ru" | "en";
-const KEY = "medmon.lang";
-const dict: Record<string, string> = en as Record<string, string>;
-
-function initial(): Lang {
-  try {
-    const v = localStorage.getItem(KEY);
-    if (v === "ru" || v === "en") return v;
-  } catch { /* приватный режим */ }
-  return navigator.language?.startsWith("ru") || navigator.language?.startsWith("be") ? "ru" : "en";
-}
-
-export let lang: Lang = initial();
-document.documentElement.lang = lang;
+export const lang: Lang = localStorage.getItem("medmon.lang") === "en" ? "en" : "ru";
+export const locale = () => lang === "en" ? "en-GB" : "ru-RU";
 
 export function setLang(l: Lang) {
-  try { localStorage.setItem(KEY, l); } catch { /* приватный режим */ }
-  location.reload();   // перерисовка всего интерфейса на выбранном языке
+  localStorage.setItem("medmon.lang", l);
+  location.reload();
 }
 
-// Локаль для дат и чисел
-export const locale = () => (lang === "en" ? "en-GB" : "ru-RU");
-
-export function t(s: string, ...args: unknown[]): string {
-  let r = lang === "en" ? (dict[s] ?? s) : s;
-  args.forEach((a, i) => { r = r.split(`{${i}}`).join(String(a ?? "")); });
-  return r;
+export function getNav(key: string, fallback = ""): string {
+  try { return sessionStorage.getItem("medmon.nav." + key) ?? fallback; } catch { return fallback; }
 }
 
-// Сообщения сервера (ошибки) переводятся по тому же словарю;
-// числа внутри сообщения сохраняются.
-export function tServer(msg: string): string {
-  if (lang !== "en" || !msg) return msg;
-  if (dict[msg]) return dict[msg];
-  // «Пульс: значение 250 вне допустимого диапазона 20–250 уд/мин» (ограничение в СУБД)
-  const range = msg.match(/^(.+?): значение (.+) вне допустимого диапазона (.+?)–(.+?)(?: (.+))?$/);
-  if (range) return `${t(range[1])}: value ${range[2]} is outside the allowed range ${range[3]}–${range[4]}${range[5] ? " " + range[5] : ""}`;
-  // числа внутри сообщения заменяются на {0}, {1}…
-  const nums: string[] = [];
-  const pattern = msg.replace(/\d+(?:[.,]\d+)?/g, m => { nums.push(m); return `{${nums.length - 1}}`; });
-  if (dict[pattern]) return t(pattern, ...nums);
-  // «Приглашение отправлено на user@mail.by»: перевод начала сообщения
-  for (const k of Object.keys(dict)) {
-    if ((k.endsWith(" ") || k.endsWith(": ")) && msg.startsWith(k)) return dict[k] + msg.slice(k.length);
+export function setNav(key: string, val: string) {
+  try {
+    if (val) sessionStorage.setItem("medmon.nav." + key, val);
+    else sessionStorage.removeItem("medmon.nav." + key);
+  } catch {}
+}
+
+export function clearNav() {
+  try {
+    Object.keys(sessionStorage).filter(k => k.startsWith("medmon.nav.")).forEach(k => sessionStorage.removeItem(k));
+  } catch {}
+}
+
+const dict = en as Record<string, string>;
+
+export function t(key: string, ...args: (string | number)[]): string {
+  const tpl = lang === "en" ? (dict[key] ?? key) : key;
+  return tpl.replace(/\{(\d+)\}/g, (_, i) => String(args[+i] ?? ""));
+}
+
+const TRANSLIT: Record<string, string> = {
+  А: "A", Б: "B", В: "V", Г: "G", Д: "D", Е: "E", Ё: "E", Ж: "Zh", З: "Z", И: "I", Й: "Y",
+  К: "K", Л: "L", М: "M", Н: "N", О: "O", П: "P", Р: "R", С: "S", Т: "T", У: "U", Ф: "F",
+  Х: "Kh", Ц: "Ts", Ч: "Ch", Ш: "Sh", Щ: "Shch", Ъ: "", Ы: "Y", Ь: "", Э: "E", Ю: "Yu", Я: "Ya",
+  а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "e", ж: "zh", з: "z", и: "i", й: "y",
+  к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f",
+  х: "kh", ц: "ts", ч: "ch", ш: "sh", щ: "shch", ъ: "", ы: "y", ь: "", э: "e", ю: "yu", я: "ya",
+  "№": "#", "«": "\"", "»": "\"",
+};
+
+const hasCyr = (s: string) => /[А-Яа-яЁё]/.test(s);
+
+export function translit(s: string): string {
+  if (!s) return s;
+  let out = "";
+  for (const ch of s) out += TRANSLIT[ch] ?? ch;
+  return out;
+}
+
+const DRUG_EN: Record<string, string> = {
+  "Лизиноприл": "Lisinopril",
+  "Бисопролол": "Bisoprolol",
+  "Аторвастатин": "Atorvastatin",
+  "Ацетилсалициловая кислота": "Acetylsalicylic acid",
+  "Метформин": "Metformin",
+  "Левотироксин натрия": "Levothyroxine sodium",
+  "Апиксабан": "Apixaban",
+  "Амлодипин": "Amlodipine",
+  "Индапамид": "Indapamide",
+  "Нитроглицерин": "Nitroglycerin",
+  "Парацетамол": "Paracetamol",
+  "Ибупрофен": "Ibuprofen",
+  "Цетиризин": "Cetirizine",
+  "Омепразол": "Omeprazole",
+  "Колекальциферол (витамин D3)": "Colecalciferol (Vitamin D3)",
+  "Эналаприл": "Enalapril",
+  "Лозартан": "Losartan",
+  "Валсартан": "Valsartan",
+  "Метопролол": "Metoprolol",
+  "Периндоприл": "Perindopril",
+  "Рамиприл": "Ramipril",
+  "Фуросемид": "Furosemide",
+  "Спиронолактон": "Spironolactone",
+  "Торасемид": "Torasemide",
+  "Клопидогрел": "Clopidogrel",
+  "Ривароксабан": "Rivaroxaban",
+  "Розувастатин": "Rosuvastatin",
+  "Кордарон (амиодарон)": "Cordarone (amiodarone)",
+  "Гликлазид": "Gliclazide",
+  "Дапаглифлозин": "Dapagliflozin",
+  "Эмпаглифлозин": "Empagliflozin",
+  "Ситаглиптин": "Sitagliptin",
+  "Пантопразол": "Pantoprazole",
+  "Эзомепразол": "Esomeprazole",
+  "Дротаверин": "Drotaverine",
+  "Лоперамид": "Loperamide",
+  "Урсодезоксихолевая кислота": "Ursodeoxycholic acid",
+  "Амоксициллин": "Amoxicillin",
+  "Амоксициллин + клавулановая кислота": "Amoxicillin + clavulanic acid",
+  "Азитромицин": "Azithromycin",
+  "Цефуроксим": "Cefuroxime",
+  "Амброксол": "Ambroxol",
+  "Ацетилцистеин": "Acetylcysteine",
+  "Лоратадин": "Loratadine",
+  "Дезлоратадин": "Desloratadine",
+  "Нимесулид": "Nimesulide",
+  "Диклофенак": "Diclofenac",
+  "Магний + пиридоксин (Магне B6)": "Magnesium + pyridoxine (Magne B6)",
+};
+
+const FORM_EN: Record<string, string> = {
+  "таблетки кишечнорастворимые": "enteric-coated tablets",
+  "таблетки подъязычные": "sublingual tablets",
+  "таблетки с модиф. высвоб.": "modified-release tablets",
+  "таблетки шипучие": "effervescent tablets",
+  "таблетки ретард": "retard tablets",
+  "таблетки": "tablets",
+  "капсулы": "capsules",
+  "капли": "drops",
+  "спрей": "spray",
+  "гель": "gel",
+  "мазь": "ointment",
+  "порошок": "powder",
+  "раствор": "solution",
+  "сироп": "syrup",
+};
+
+const PHRASE_EN: Record<string, string> = {
+  "Утром, контролировать давление": "In the morning, monitor blood pressure",
+  "Утром до еды; при пульсе ниже 55 – позвонить врачу": "Morning before meals; if pulse < 55, call doctor",
+  "Вечером, после ужина": "In the evening, after dinner",
+  "После обеда": "After lunch",
+  "Во время еды": "With food",
+  "Натощак, за 30 минут до завтрака": "On an empty stomach, 30 min before breakfast",
+  "Строго по времени, не пропускать!": "Strictly on schedule, do not miss!",
+  "Утром": "In the morning",
+  "Курс 2 месяца": "2-month course",
+  "Курс 7 дней после еды": "7-day course after meals",
+  "бланк лаборатории «Синэво»": "Synevo lab report",
+  "Аллергия на пенициллин": "Penicillin allergy",
+  "Живет одна; плохо слышит — звонить громко, лучше видеозвонком": "Lives alone; hard of hearing — call loudly, video call preferred",
+  "Артериальная гипертензия II ст.": "Arterial hypertension stage II",
+  "Стенокардия напряжения, ФК II": "Exertional angina, FC II",
+  "Целевой HbA1c < 7,5 %": "Target HbA1c < 7.5%",
+  "Постоянная форма, антикоагулянт": "Permanent form, anticoagulant",
+  "Врач общей практики": "General practitioner",
+  "для всей семьи": "for whole family",
+};
+
+const VITAL_EN: Record<string, string> = {
+  "Пульс": "Pulse",
+  "Сатурация SpO2": "SpO2 saturation",
+  "Давление систолическое": "Systolic pressure",
+  "Давление диастолическое": "Diastolic pressure",
+  "Глюкоза крови": "Blood glucose",
+  "Температура тела": "Body temperature",
+  "Масса тела": "Body weight",
+  "Частота дыхания": "Respiratory rate",
+  "Вариабельность пульса (RMSSD)": "Heart rate variability (RMSSD)",
+  "Температура кожи": "Skin temperature",
+  "Шаги за сутки": "Steps per day",
+  "Энергозатраты за сутки": "Calories per day",
+  "Пройдено за сутки": "Distance per day",
+  "Этажей за сутки": "Floors per day",
+  "Гликированный гемоглобин": "Glycated hemoglobin",
+  "Холестерин общий": "Total cholesterol",
+  "Холестерин ЛПНП": "LDL cholesterol",
+  "Гемоглобин": "Hemoglobin",
+  "Креатинин": "Creatinine",
+};
+
+export function tDose(s: string): string {
+  if (lang !== "en" || !s) return s;
+  let out = s;
+  for (const [ru, enVal] of Object.entries(FORM_EN)) out = out.replace(new RegExp(ru, "gi"), enVal);
+  out = out
+    .replace(/(\d),(\d)/g, "$1.$2")
+    .replace(/\bмкг\b/g, "mcg")
+    .replace(/\bмг\b/g, "mg")
+    .replace(/\bМЕ\b/g, "IU")
+    .replace(/таб\./g, "tabs")
+    .replace(/капс\./g, "caps")
+    .replace(/шт\./g, "pcs")
+    .replace(/дн\./g, "d.")
+    .replace(/\bмл\b/g, "mL")
+    .replace(/\bуд\/мин\b/g, "bpm")
+    .replace(/мм рт\. ст\./g, "mmHg")
+    .replace(/ммоль\/л/g, "mmol/L")
+    .replace(/мкмоль\/л/g, "µmol/L")
+    .replace(/\bг\/л\b/g, "g/L")
+    .replace(/\bв мин\b/g, "/min")
+    .replace(/\bкг\b/g, "kg")
+    .replace(/\bмс\b/g, "ms")
+    .replace(/\bшаг\b/g, "steps")
+    .replace(/\bккал\b/g, "kcal")
+    .replace(/\bкм\b/g, "km")
+    .replace(/\bэтаж\b/g, "fl.")
+    .replace(/\bлет\b/g, "yrs");
+  return hasCyr(out) ? translit(out) : out;
+}
+
+export function tDrug(s: string): string {
+  if (lang !== "en" || !s) return s;
+  if (DRUG_EN[s]) return DRUG_EN[s];
+  let out = s;
+  for (const [ru, enVal] of Object.entries(DRUG_EN)) {
+    if (out.includes(ru)) out = out.split(ru).join(enVal);
   }
-  return msg;
+  out = tDose(out);
+  return hasCyr(out) ? translit(out) : out;
 }
 
-// «Сергей (отец)» → «Сергей (father)»: имя остается, родство переводится
+export function tName(s: string): string {
+  if (lang !== "en" || !s) return s;
+  const m = s.match(/^(.+?)\s*\(([^)]+)\)$/);
+  if (m) return `${tName(m[1])} (${t(m[2])})`;
+  return translit(s);
+}
+
+export function tAddr(s: string): string {
+  if (lang !== "en" || !s) return s;
+  if (s.includes("Планета здоровья")) return "Planeta Zdorovya Pharmacy";
+  let out = s
+    .replace(/Белфармация,\s*аптека №/gi, "Belpharmatsiya, Pharmacy #")
+    .replace(/Белфармация/gi, "Belpharmatsiya")
+    .replace(/10-я городская поликлиника г\.\s*Минска/gi, "10th City Polyclinic of Minsk")
+    .replace(/городская поликлиника №/gi, "City Polyclinic #")
+    .replace(/г\.\s*Минск,?\s*/gi, "Minsk, ")
+    .replace(/\bг\.\s*/gi, "")
+    .replace(/\bул\.\s*/gi, "st. ")
+    .replace(/\bпр-т\s*/gi, "ave. ")
+    .replace(/\bпр\.\s*/gi, "ave. ")
+    .replace(/\bпер\.\s*/gi, "ln. ")
+    .replace(/\bд\.\s*/gi, "bldg. ")
+    .replace(/\bкв\.\s*/gi, "apt. ")
+    .replace(/\bаптека №/gi, "Pharmacy #")
+    .replace(/\bАптека\b/g, "Pharmacy");
+  return hasCyr(out) ? translit(out) : out;
+}
+
+export function tInstr(s: string): string {
+  if (lang !== "en" || !s) return s;
+  if (PHRASE_EN[s]) return PHRASE_EN[s];
+  if (dict[s]) return dict[s];
+  if (VITAL_EN[s]) return VITAL_EN[s];
+  let out = s;
+  for (const [ru, enVal] of Object.entries(PHRASE_EN)) {
+    if (out.includes(ru)) out = out.split(ru).join(enVal);
+  }
+  out = tDose(out);
+  return hasCyr(out) ? translit(out) : out;
+}
+
 export function tLabel(s: string): string {
   if (lang !== "en" || !s) return s;
+  const m = s.match(/^(.+?)\s*\(([^)]+)\)$/);
+  if (m) return `${tName(m[1])} (${t(m[2])})`;
   if (dict[s]) return dict[s];
-  const m = s.match(/^(.*) \((.+)\)$/);
-  return m && dict[m[2]] ? `${m[1]} (${dict[m[2]]})` : s;
+  return hasCyr(s) ? translit(s) : s;
+}
+
+export function tServer(msg: string): string {
+  if (lang !== "en" || !msg) return msg;
+  const mNorm = msg.match(/^(.+?)\s+([0-9.,]+)\s*(.*?)\s*вне нормы\s*\[([^\]]+)\](.*)$/);
+  if (mNorm) {
+    const metric = VITAL_EN[mNorm[1].trim()] ?? translit(mNorm[1].trim());
+    const val = mNorm[2].trim();
+    const unit = mNorm[3].trim() ? " " + tDose(mNorm[3].trim()) : "";
+    const bounds = mNorm[4];
+    const tail = mNorm[5]
+      .replace(" (медицинский прибор)", " (medical device)")
+      .replace(" (дневник)", " (diary)")
+      .replace(" (часы)", " (watch)");
+    return `${metric} ${val}${unit} outside norm [${bounds}]${tail}`;
+  }
+  const mMiss = msg.match(/^Пропущено приемов препарата «([^»]+)» за (\d+) суток:\s*(\d+)$/);
+  if (mMiss) {
+    return `Missed doses of "${tDrug(mMiss[1])}" in ${mMiss[2]} days: ${mMiss[3]}`;
+  }
+  if (msg.includes("Нажата кнопка «Мне плохо»")) {
+    return "Pressed «I feel unwell» button (SOS)";
+  }
+  const low = msg.toLowerCase();
+  if (low.includes("недействительн") || low.includes("неверный логин")) return "Invalid username or password";
+  if (low.includes("учетная запись заблокирована")) return "Account is locked";
+  if (low.includes("ожидает одобрения")) return "Account is awaiting family head approval";
+  if (low.includes("доступ запрещен")) return "Access denied";
+  if (low.includes("уже существует")) return "Already exists";
+  if (dict[msg]) return dict[msg];
+  return hasCyr(msg) ? tInstr(msg) : msg;
 }

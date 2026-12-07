@@ -75,13 +75,14 @@ func (s *Server) ListProducts(w http.ResponseWriter, r *http.Request) {
 const productUpsert = `INSERT INTO products(code, name, category, form, strength, pack_size, unit, atc_code, price)
 	VALUES (upper(btrim($1)), $2, $3, $4, $5, $6, COALESCE(NULLIF($7, ''), 'шт.'), NULLIF(btrim($8), ''), $9)`
 
-// CreateProduct — вставка новой позиции справочника.
+// CreateProduct — вставка новой позиции справочника лекарств.
 func (s *Server) CreateProduct(w http.ResponseWriter, r *http.Request) {
 	var p Product
 	if err := decode(r, &p); err != nil {
 		writeError(w, http.StatusBadRequest, "некорректный запрос")
 		return
 	}
+	p.Category = "Лекарство"
 	err := s.DB.QueryRowContext(r.Context(), productUpsert+` RETURNING id`, p.Code, p.Name, p.Category, p.Form,
 		p.Strength, p.PackSize, p.Unit, p.AtcCode, p.Price).Scan(&p.ID)
 	if err != nil {
@@ -92,7 +93,7 @@ func (s *Server) CreateProduct(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusCreated, p)
 }
 
-// UpdateProduct — изменение позиции справочника.
+// UpdateProduct — изменение позиции справочника лекарств.
 func (s *Server) UpdateProduct(w http.ResponseWriter, r *http.Request) {
 	var p Product
 	if err := decode(r, &p); err != nil {
@@ -100,6 +101,7 @@ func (s *Server) UpdateProduct(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	p.ID = pathID(r, "id")
+	p.Category = "Лекарство"
 	_, err := s.DB.ExecContext(r.Context(), `UPDATE products
 		   SET code = upper(btrim($2)), name = $3, category = $4, form = $5, strength = $6, pack_size = $7,
 		       unit = COALESCE(NULLIF($8, ''), 'шт.'), atc_code = NULLIF(btrim($9), ''), price = $10, is_active = $11
@@ -250,6 +252,7 @@ func (s *Server) upsertProducts(ctx context.Context, items []Product) (int, erro
 	}
 	defer tx.Rollback()
 	for _, p := range items {
+		p.Category = "Лекарство"
 		_, err := tx.ExecContext(ctx, productUpsert+` ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name,
 			  category = EXCLUDED.category, form = EXCLUDED.form, strength = EXCLUDED.strength,
 			  pack_size = EXCLUDED.pack_size, unit = EXCLUDED.unit, atc_code = EXCLUDED.atc_code,

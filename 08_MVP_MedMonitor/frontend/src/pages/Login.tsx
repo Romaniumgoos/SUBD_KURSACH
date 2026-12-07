@@ -1,10 +1,14 @@
 import React, { useEffect, useState } from "react";
 import { api, saveSession, Session } from "../api";
 import { Field, LangSwitch } from "../ui";
-import { t } from "../i18n";
+import { getNav, setNav, t } from "../i18n";
 
 export default function Login({ onLogin }: { onLogin: (s: Session) => void }) {
-  const [mode, setMode] = useState<"login" | "register" | "forgot" | "setup">("login");
+  const [mode, setModeState] = useState<"login" | "register" | "forgot" | "setup">(() => {
+    const m = getNav("loginMode");
+    return m === "register" || m === "forgot" || m === "setup" ? m : "login";
+  });
+  const setMode = (m: "login" | "register" | "forgot" | "setup") => { setModeState(m); setNav("loginMode", m); };
   useEffect(() => { api<{ needed: boolean }>("/setup").then(r => { if (r.needed) setMode("setup"); }).catch(() => {}); }, []);
   const [info, setInfo] = useState("");
   const [f, setF] = useState<Record<string, string>>({ role: "PATIENT" });
@@ -43,10 +47,10 @@ export default function Login({ onLogin }: { onLogin: (s: Session) => void }) {
       <div className="login-brand">
         <div className="logo big">♥</div>
         <h1>MedMonitor Home</h1>
-        <p>{t("Семейный помощник по здоровью: заботится о близких, пока вы заняты")}</p>
+        <p>{t("Семейный мониторинг здоровья: заботится о близких, пока вы заняты")}</p>
         <ul>
           <li>{t("Смарт-часы, тонометр и глюкометр передают показатели сами — без тетрадок")}</li>
-          <li>{t("Помощник замечает тревожные тенденции: давление растет, сахар после ужина высокий, бабушка мало двигается")}</li>
+          <li>{t("Система отслеживает тревожные отклонения показателей и напоминает о приеме лекарств")}</li>
           <li>{t("Напоминает о лекарствах и следит, чтобы они не заканчивались в аптечке")}</li>
           <li>{t("Если человек не ответил — сообщит родным, при опасности — сразу семейному врачу")}</li>
         </ul>

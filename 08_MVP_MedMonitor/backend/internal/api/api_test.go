@@ -296,12 +296,12 @@ func TestAccessControl(t *testing.T) {
 	mem.expect(403, "POST", "/api/prescriptions", map[string]any{"patientId": mr.User.Pid}, nil)
 	doc.expect(403, "POST", "/api/members", map[string]string{"username": "x"}, nil)
 	doc.expect(403, "GET", "/api/audit", nil, nil)
-	// подмена параметра не открывает чужие выводы помощника
-	var list []struct{ PatientID *int }
-	mem.expect(200, "GET", fmt.Sprintf("/api/insights?patientId=%d&status=all", other), nil, &list)
-	for _, x := range list {
-		if x.PatientID == nil || *x.PatientID != mr.User.Pid {
-			t.Fatal("члену семьи выдан чужой вывод помощника")
+	// подмена параметра не открывает чужие оповещения
+	var alerts []struct{ PatientID int }
+	mem.expect(200, "GET", fmt.Sprintf("/api/alerts?patientId=%d", other), nil, &alerts)
+	for _, x := range alerts {
+		if x.PatientID != mr.User.Pid {
+			t.Fatal("члену семьи выдано чужое оповещение")
 		}
 	}
 	forged := newClient(t)
@@ -323,12 +323,6 @@ func TestAccessControl(t *testing.T) {
 	doc.expect(403, "GET", fmt.Sprintf("/api/reports/member/%d?format=pdf", privID), nil, nil)
 	doc.expect(403, "GET", fmt.Sprintf("/api/alerts?patientId=%d", privID), nil, nil)
 	doc.expect(403, "POST", "/api/thresholds", map[string]any{"patientId": privID, "metric": "PULSE", "min": 55, "max": 95}, nil)
-	// чужой вывод помощника нельзя положить в корзину от имени другого члена семьи
-	var otherIns int
-	testDB.QueryRow(`SELECT id FROM assistant_insights WHERE patient_id = $1 AND product_id IS NOT NULL LIMIT 1`, other).Scan(&otherIns)
-	if otherIns > 0 {
-		mem.expect(403, "POST", fmt.Sprintf("/api/insights/%d/cart", otherIns), nil, nil)
-	}
 }
 
 func TestSQLInjectionIsHarmless(t *testing.T) {
@@ -357,22 +351,6 @@ func TestPharmacyCartOrderAndStock(t *testing.T) {
 		t.Fatalf("поиск по справочнику: %+v", prods)
 	}
 	bis := prods[0]
-	// отцу (id 2) Бисопролола хватит меньше чем на 5 дней – помощник предлагает купить
-	var ins []struct {
-		ID        int
-		RuleCode  string
-		ProductID *int
-	}
-	adm.expect(200, "GET", "/api/insights?patientId=2", nil, &ins)
-	low := 0
-	for _, x := range ins {
-		if x.RuleCode == "STOCK_LOW" && x.ProductID != nil && *x.ProductID == bis.ID {
-			low = x.ID
-		}
-	}
-	if low == 0 {
-		t.Fatal("помощник не предупредил о заканчивающемся Бисопрололе")
-	}
 	var cart struct {
 		Total float64
 		Items []struct {
@@ -380,8 +358,7 @@ func TestPharmacyCartOrderAndStock(t *testing.T) {
 			Quantity  int
 		}
 	}
-	adm.expect(200, "POST", fmt.Sprintf("/api/insights/%d/cart", low), nil, &cart)
-	adm.expect(200, "POST", "/api/cart/items", map[string]any{"productId": bis.ID, "patientId": 2, "quantity": 1}, &cart)
+	adm.expect(200, "POST", "/api/cart/items", map[string]any{"productId": bis.ID, "patientId": 2, "quantity": 2}, &cart)
 	found := false
 	for _, it := range cart.Items {
 		if it.ProductID == bis.ID && it.Quantity == 2 {
@@ -401,11 +378,6 @@ func TestPharmacyCartOrderAndStock(t *testing.T) {
 	testDB.QueryRow(`SELECT quantity FROM medicine_stock WHERE patient_id = 2 AND product_id = $1`, bis.ID).Scan(&after)
 	if after-before != float64(2*bis.PackSize) {
 		t.Fatalf("получение заказа не пополнило аптечку: было %v, стало %v", before, after)
-	}
-	var status string
-	testDB.QueryRow(`SELECT status FROM assistant_insights WHERE id = $1`, low).Scan(&status)
-	if status != "DONE" {
-		t.Fatalf("вывод «заканчивается» не закрыт после получения: %s", status)
 	}
 	var orders []struct {
 		ID     int
@@ -456,74 +428,6 @@ func TestPrescriptionIntakeStock(t *testing.T) {
 	}
 	doc.expect(200, "POST", fmt.Sprintf("/api/prescriptions/%d/cancel", created.ID), nil, nil)
 	doc.expect(409, "POST", fmt.Sprintf("/api/prescriptions/%d/cancel", created.ID), nil, nil)
-}
-
-// ---------------------------------------------------------------- помощник: правила на демо-данных
-
-func TestAssistantRulesOnDemoFamily(t *testing.T) {
-	adm, _ := login2(t, "alexey")
-	adm.expect(200, "POST", "/api/assistant/run", nil, nil)
-	var ins []struct {
-		PatientID *int
-		RuleCode  string
-		Level     string
-		Forecast  *float64
-	}
-	adm.expect(200, "GET", "/api/insights", nil, &ins)
-	got := map[string]int{}
-	for _, x := range ins {
-		if x.PatientID != nil {
-			got[x.RuleCode] = *x.PatientID
-		}
-		if x.RuleCode == "BP_TREND" && (x.Forecast == nil || *x.Forecast < 140) {
-			t.Fatalf("тренд давления без прогноза: %+v", x)
-		}
-	}
-	want := map[string]int{"BP_TREND": 2, "WEIGHT_GAIN": 2, "GLUCOSE_MEAL": 3, "LOW_ACTIVITY": 4, "MISSED_TIME": 4}
-	for rule, pid := range want {
-		if got[rule] != pid {
-			t.Fatalf("правило %s: ожидался вывод по члену семьи %d, выводы: %v", rule, pid, got)
-		}
-	}
-	// повторный запуск не дублирует открытые выводы
-	var before, after int
-	testDB.QueryRow(`SELECT count(*) FROM assistant_insights`).Scan(&before)
-	adm.expect(200, "POST", "/api/assistant/run", nil, nil)
-	testDB.QueryRow(`SELECT count(*) FROM assistant_insights`).Scan(&after)
-	if before != after {
-		t.Fatalf("повторный анализ создал дубликаты: %d → %d", before, after)
-	}
-	// порог правила меняется данными: отключенное правило не срабатывает
-	adm.expect(200, "PUT", "/api/assistant/rules/FEVER", map[string]any{"threshold": 37.5, "windowDays": 2, "level": "HIGH", "isEnabled": false}, nil)
-	var rules []struct {
-		Code      string
-		IsEnabled bool
-	}
-	adm.expect(200, "GET", "/api/assistant/rules", nil, &rules)
-	for _, r := range rules {
-		if r.Code == "FEVER" && r.IsEnabled {
-			t.Fatal("правило не отключено")
-		}
-	}
-	// рекомендация врача появляется в ленте члена семьи
-	doc, _ := login2(t, "ivanova.doc")
-	doc.expect(201, "POST", "/api/recommendations", map[string]any{"patientId": 3, "message": "Ужин не позднее 19:30"}, nil)
-	mem, _ := login2(t, "galina")
-	var mine []struct {
-		ID     int
-		Author string
-	}
-	mem.expect(200, "GET", "/api/insights", nil, &mine)
-	ok := false
-	for _, x := range mine {
-		if x.Author != "" {
-			ok = true
-			mem.expect(200, "PATCH", "/api/insights/"+strconv.Itoa(x.ID), map[string]string{"status": "SEEN"}, nil)
-		}
-	}
-	if !ok {
-		t.Fatal("рекомендация врача не видна члену семьи")
-	}
 }
 
 // ---------------------------------------------------------------- оповещения, эскалация, «Мне плохо»
@@ -782,10 +686,12 @@ func TestFamilyBoardImportExportAndReports(t *testing.T) {
 	}
 	magic := map[string]string{"pdf": "%PDF", "docx": "PK", "xlsx": "PK"}
 	for f, m := range magic {
-		for _, p := range []string{"/api/reports/pharmacy?format=" + f, "/api/reports/member/2?format=" + f} {
-			data := adm.expect(200, "GET", p, nil, nil)
-			if !bytes.HasPrefix(data, []byte(m)) {
-				t.Fatalf("%s: неверная сигнатура файла", p)
+		for _, l := range []string{"ru", "en"} {
+			for _, p := range []string{"/api/reports/pharmacy?format=" + f + "&lang=" + l, "/api/reports/member/2?format=" + f + "&lang=" + l} {
+				data := adm.expect(200, "GET", p, nil, nil)
+				if !bytes.HasPrefix(data, []byte(m)) {
+					t.Fatalf("%s: неверная сигнатура файла", p)
+				}
 			}
 		}
 	}
@@ -889,12 +795,14 @@ func TestDiscountAndCurrencyConversion(t *testing.T) {
 		Scale int
 		Rate  float64
 	}
-	adm.expect(200, "GET", "/api/currencies", nil, &cur)
+	sup, _ := login2(t, "sysadmin")
+	sup.expect(200, "GET", "/api/currencies", nil, &cur)
 	if len(cur) < 4 || cur[0].Code != "BYN" {
 		t.Fatalf("справочник валют: %+v", cur)
 	}
-	adm.expect(200, "PUT", "/api/currencies/USD", map[string]any{"rate": 3.2, "scale": 1}, nil)
-	adm.expect(400, "PUT", "/api/currencies/BYN", map[string]any{"rate": 2}, nil) // базовую валюту менять нельзя
+	adm.expect(403, "PUT", "/api/currencies/USD", map[string]any{"rate": 3.2, "scale": 1}, nil)
+	sup.expect(200, "PUT", "/api/currencies/USD", map[string]any{"rate": 3.2, "scale": 1}, nil)
+	sup.expect(400, "PUT", "/api/currencies/BYN", map[string]any{"rate": 2}, nil) // базовую валюту менять нельзя
 	// собираем корзину дороже 100 BYN – скидка 5 % (или 7 % постоянному покупателю)
 	var prods []struct {
 		ID    int
@@ -933,8 +841,8 @@ func TestDiscountAndCurrencyConversion(t *testing.T) {
 	if orders[0].ID != res.OrderID || orders[0].Currency != "USD" || orders[0].Rate != 3.2 || orders[0].PaymentMethod != "ERIP" {
 		t.Fatalf("история заказов не хранит валюту и курс: %+v", orders[0])
 	}
-	// изменение курса не меняет уже оформленный заказ
-	adm.expect(200, "PUT", "/api/currencies/USD", map[string]any{"rate": 4}, nil)
+	// изменение курса не меняет уже оформленный заказ (только сисадмин меняет курсы)
+	sup.expect(200, "PUT", "/api/currencies/USD", map[string]any{"rate": 4}, nil)
 	adm.expect(200, "GET", "/api/orders?sort=date&dir=desc", nil, &orders)
 	if orders[0].ToPayCurrency != res.ToPayCurrency {
 		t.Fatal("курс в оформленном заказе изменился")

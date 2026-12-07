@@ -37,15 +37,39 @@ INSERT INTO products(code, name, category, form, strength, pack_size, unit, atc_
 ('CET-10', 'Цетиризин', 'Лекарство', 'таблетки', '10 мг', 10, 'таб.', 'R06AE07', 4.75),
 ('OME-20', 'Омепразол', 'Лекарство', 'капсулы', '20 мг', 30, 'капс.', 'A02BC01', 5.30),
 ('VTD-1000', 'Колекальциферол (витамин D3)', 'Лекарство', 'капсулы', '1000 МЕ', 60, 'капс.', 'A11CC05', 14.80),
-('TST-ACC50', 'Тест-полоски Accu-Chek Active', 'Расходник', 'тест-полоски', '', 50, 'шт.', NULL, 32.50),
-('LNC-200', 'Ланцеты Accu-Chek Softclix', 'Расходник', 'ланцеты', '', 200, 'шт.', NULL, 21.90),
-('BAT-AA4', 'Батарейки AA для тонометра', 'Расходник', 'батарейки', '', 4, 'шт.', NULL, 6.40),
-('CUF-M', 'Манжета для тонометра 22–32 см', 'Расходник', 'манжета', '', 1, 'шт.', NULL, 29.00),
-('OMR-M2', 'Тонометр Omron M2 Intelli IT (Bluetooth)', 'Прибор', 'автоматический тонометр', '', 1, 'шт.', NULL, 189.00),
-('ACC-GLU', 'Глюкометр Accu-Chek Instant (Bluetooth)', 'Прибор', 'глюкометр', '', 1, 'шт.', NULL, 74.00),
-('PUL-OX', 'Пульсоксиметр напалечный', 'Прибор', 'пульсоксиметр', '', 1, 'шт.', NULL, 45.00),
-('THM-IR', 'Термометр инфракрасный', 'Прибор', 'термометр', '', 1, 'шт.', NULL, 52.00),
-('SCL-BT', 'Весы напольные с Bluetooth', 'Прибор', 'весы', '', 1, 'шт.', NULL, 96.00);
+('ENL-10', 'Эналаприл', 'Лекарство', 'таблетки', '10 мг', 20, 'таб.', 'C09AA02', 3.80),
+('LOS-50', 'Лозартан', 'Лекарство', 'таблетки', '50 мг', 30, 'таб.', 'C09CA01', 8.90),
+('VAL-80', 'Валсартан', 'Лекарство', 'таблетки', '80 мг', 28, 'таб.', 'C09CA03', 11.40),
+('MET-50P', 'Метопролол', 'Лекарство', 'таблетки ретард', '50 мг', 30, 'таб.', 'C07AB02', 7.20),
+('PER-5', 'Периндоприл', 'Лекарство', 'таблетки', '5 мг', 30, 'таб.', 'C09AA04', 10.60),
+('RAM-5', 'Рамиприл', 'Лекарство', 'таблетки', '5 мг', 28, 'таб.', 'C09AA05', 8.40),
+('FUR-40', 'Фуросемид', 'Лекарство', 'таблетки', '40 мг', 50, 'таб.', 'C03CA01', 2.40),
+('SPI-25', 'Спиронолактон', 'Лекарство', 'таблетки', '25 мг', 20, 'таб.', 'C03DA01', 5.80),
+('TOR-10', 'Торасемид', 'Лекарство', 'таблетки', '10 мг', 30, 'таб.', 'C03CA04', 9.50),
+('CLO-75', 'Клопидогрел', 'Лекарство', 'таблетки', '75 мг', 28, 'таб.', 'B01AC04', 14.20),
+('RIV-20', 'Ривароксабан', 'Лекарство', 'таблетки', '20 мг', 28, 'таб.', 'B01AF01', 82.00),
+('ROS-10', 'Розувастатин', 'Лекарство', 'таблетки', '10 мг', 30, 'таб.', 'C10AA07', 15.60),
+('COR-150', 'Кордарон (амиодарон)', 'Лекарство', 'таблетки', '200 мг', 30, 'таб.', 'C01BD01', 11.90),
+('GLC-60', 'Гликлазид', 'Лекарство', 'таблетки с модиф. высвоб.', '60 мг', 30, 'таб.', 'A10BB09', 12.10),
+('DAP-10', 'Дапаглифлозин', 'Лекарство', 'таблетки', '10 мг', 30, 'таб.', 'A10BK01', 49.50),
+('EMP-25', 'Эмпаглифлозин', 'Лекарство', 'таблетки', '25 мг', 30, 'таб.', 'A10BK03', 56.40),
+('SIT-100', 'Ситаглиптин', 'Лекарство', 'таблетки', '100 мг', 28, 'таб.', 'A10BH01', 44.00),
+('PAN-40', 'Пантопразол', 'Лекарство', 'таблетки кишечнорастворимые', '40 мг', 28, 'таб.', 'A02BC02', 8.70),
+('ESO-20', 'Эзомепразол', 'Лекарство', 'капсулы', '20 мг', 28, 'капс.', 'A02BC05', 11.30),
+('DRO-40', 'Дротаверин', 'Лекарство', 'таблетки', '40 мг', 24, 'таб.', 'A03AD02', 3.60),
+('LOP-2', 'Лоперамид', 'Лекарство', 'капсулы', '2 мг', 20, 'капс.', 'A07DA03', 2.90),
+('URS-250', 'Урсодезоксихолевая кислота', 'Лекарство', 'капсулы', '250 мг', 50, 'капс.', 'A05AA02', 34.80),
+('AMX-500', 'Амоксициллин', 'Лекарство', 'капсулы', '500 мг', 16, 'капс.', 'J01CA04', 7.90),
+('AMC-875', 'Амоксициллин + клавулановая кислота', 'Лекарство', 'таблетки', '875+125 мг', 14, 'таб.', 'J01CR02', 16.40),
+('AZI-500', 'Азитромицин', 'Лекарство', 'таблетки', '500 мг', 3, 'таб.', 'J01FA10', 8.60),
+('CEF-500', 'Цефуроксим', 'Лекарство', 'таблетки', '500 мг', 10, 'таб.', 'J01DC02', 19.20),
+('AMB-30', 'Амброксол', 'Лекарство', 'таблетки', '30 мг', 20, 'таб.', 'R05CB06', 4.10),
+('ACC-600', 'Ацетилцистеин', 'Лекарство', 'таблетки шипучие', '600 мг', 10, 'таб.', 'R05CB01', 9.40),
+('LOR-10', 'Лоратадин', 'Лекарство', 'таблетки', '10 мг', 10, 'таб.', 'R06AX13', 3.50),
+('DES-5', 'Дезлоратадин', 'Лекарство', 'таблетки', '5 мг', 10, 'таб.', 'R06AX27', 7.80),
+('NIM-100', 'Нимесулид', 'Лекарство', 'таблетки', '100 мг', 20, 'таб.', 'M01AX17', 6.40),
+('DIC-50', 'Диклофенак', 'Лекарство', 'таблетки', '50 мг', 20, 'таб.', 'M01AB05', 3.90),
+('MAG-B6', 'Магний + пиридоксин (Магне B6)', 'Лекарство', 'таблетки', '470+5 мг', 50, 'таб.', 'A11EC01', 18.70);
 INSERT INTO prescriptions(patient_id, prescribed_by, product_id, drug_name, dosage, instructions, intake_times, start_date, end_date, atc_code, created_at) VALUES (2, (SELECT id FROM users WHERE username = 'ivanova.doc'), (SELECT id FROM products WHERE code = 'LIS-10'), 'Лизиноприл', '10 мг', 'Утром, контролировать давление', ARRAY['08:00']::time[], CURRENT_DATE - 400, NULL, 'C09AA03', (LOCALTIMESTAMP(0) - interval '86400 minutes'));
 INSERT INTO prescriptions(patient_id, prescribed_by, product_id, drug_name, dosage, instructions, intake_times, start_date, end_date, atc_code, created_at) VALUES (2, (SELECT id FROM users WHERE username = 'ivanova.doc'), (SELECT id FROM products WHERE code = 'BIS-5'), 'Бисопролол', '5 мг', 'Утром до еды; при пульсе ниже 55 – позвонить врачу', ARRAY['08:00']::time[], CURRENT_DATE - 400, NULL, 'C07AB07', (LOCALTIMESTAMP(0) - interval '86400 minutes'));
 INSERT INTO prescriptions(patient_id, prescribed_by, product_id, drug_name, dosage, instructions, intake_times, start_date, end_date, atc_code, created_at) VALUES (2, (SELECT id FROM users WHERE username = 'ivanova.doc'), (SELECT id FROM products WHERE code = 'ATO-20'), 'Аторвастатин', '20 мг', 'Вечером, после ужина', ARRAY['21:00']::time[], CURRENT_DATE - 300, NULL, 'C10AA05', (LOCALTIMESTAMP(0) - interval '86400 minutes'));
@@ -232,15 +256,15 @@ INSERT INTO medicine_stock(patient_id, product_id, quantity, min_days, updated_a
 (2, (SELECT id FROM products WHERE code = 'NTG-05'), 36, 5, (LOCALTIMESTAMP(0) - interval '382 minutes')),
 (3, (SELECT id FROM products WHERE code = 'MET-1000'), 52, 5, (LOCALTIMESTAMP(0) - interval '201 minutes')),
 (3, (SELECT id FROM products WHERE code = 'LEV-50'), 37, 5, (LOCALTIMESTAMP(0) - interval '151 minutes')),
-(3, (SELECT id FROM products WHERE code = 'TST-ACC50'), 31, 5, (LOCALTIMESTAMP(0) - interval '243 minutes')),
-(3, (SELECT id FROM products WHERE code = 'LNC-200'), 120, 5, (LOCALTIMESTAMP(0) - interval '98 minutes')),
+(3, (SELECT id FROM products WHERE code = 'OME-20'), 22, 5, (LOCALTIMESTAMP(0) - interval '243 minutes')),
+(3, (SELECT id FROM products WHERE code = 'MAG-B6'), 40, 5, (LOCALTIMESTAMP(0) - interval '98 minutes')),
 (4, (SELECT id FROM products WHERE code = 'API-5'), 9, 7, (LOCALTIMESTAMP(0) - interval '586 minutes')),
 (4, (SELECT id FROM products WHERE code = 'AML-5'), 26, 5, (LOCALTIMESTAMP(0) - interval '331 minutes')),
 (1, (SELECT id FROM products WHERE code = 'VTD-1000'), 38, 5, (LOCALTIMESTAMP(0) - interval '408 minutes')),
 (1, (SELECT id FROM products WHERE code = 'PAR-500'), 14, 5, (LOCALTIMESTAMP(0) - interval '592 minutes')),
 (1, (SELECT id FROM products WHERE code = 'IBU-200'), 9, 5, (LOCALTIMESTAMP(0) - interval '385 minutes'));
 INSERT INTO pharmacy_orders(created_by, status, pharmacy, created_at, placed_at, received_at) VALUES ((SELECT id FROM users WHERE username = 'alexey'), 'CART', 'Белфармация, аптека №12', (LOCALTIMESTAMP(0) - interval '38910 minutes'), NULL, NULL);
-INSERT INTO pharmacy_order_items(order_id, product_id, patient_id, quantity, unit_price) VALUES (1, (SELECT id FROM products WHERE code = 'MET-1000'), 3, 2, 9.15), (1, (SELECT id FROM products WHERE code = 'TST-ACC50'), 3, 1, 32.50), (1, (SELECT id FROM products WHERE code = 'LEV-50'), 3, 1, 5.60);
+INSERT INTO pharmacy_order_items(order_id, product_id, patient_id, quantity, unit_price) VALUES (1, (SELECT id FROM products WHERE code = 'MET-1000'), 3, 2, 9.15), (1, (SELECT id FROM products WHERE code = 'OME-20'), 3, 1, 5.30), (1, (SELECT id FROM products WHERE code = 'LEV-50'), 3, 1, 5.60);
 ALTER TABLE pharmacy_orders DISABLE TRIGGER pharmacy_orders_received;
 UPDATE pharmacy_orders SET status = 'RECEIVED', placed_at = (LOCALTIMESTAMP(0) - interval '38880 minutes'), received_at = (LOCALTIMESTAMP(0) - interval '38580 minutes') WHERE id = 1;
 ALTER TABLE pharmacy_orders ENABLE TRIGGER pharmacy_orders_received;
@@ -255,12 +279,12 @@ ALTER TABLE pharmacy_orders DISABLE TRIGGER pharmacy_orders_received;
 UPDATE pharmacy_orders SET status = 'RECEIVED', placed_at = (LOCALTIMESTAMP(0) - interval '12960 minutes'), received_at = (LOCALTIMESTAMP(0) - interval '12660 minutes') WHERE id = 3;
 ALTER TABLE pharmacy_orders ENABLE TRIGGER pharmacy_orders_received;
 INSERT INTO pharmacy_orders(created_by, status, pharmacy, created_at, placed_at, received_at) VALUES ((SELECT id FROM users WHERE username = 'alexey'), 'CART', 'Белфармация, аптека №12', (LOCALTIMESTAMP(0) - interval '1470 minutes'), NULL, NULL);
-INSERT INTO pharmacy_order_items(order_id, product_id, patient_id, quantity, unit_price) VALUES (4, (SELECT id FROM products WHERE code = 'LNC-200'), 3, 1, 21.90), (4, (SELECT id FROM products WHERE code = 'BAT-AA4'), 2, 1, 6.40);
+INSERT INTO pharmacy_order_items(order_id, product_id, patient_id, quantity, unit_price) VALUES (4, (SELECT id FROM products WHERE code = 'MAG-B6'), 3, 1, 18.70), (4, (SELECT id FROM products WHERE code = 'IND-15'), 2, 1, 6.25);
 ALTER TABLE pharmacy_orders DISABLE TRIGGER pharmacy_orders_received;
 UPDATE pharmacy_orders SET status = 'PLACED', placed_at = (LOCALTIMESTAMP(0) - interval '1440 minutes'), received_at = NULL WHERE id = 4;
 ALTER TABLE pharmacy_orders ENABLE TRIGGER pharmacy_orders_received;
 INSERT INTO pharmacy_orders(created_by, status, pharmacy) VALUES ((SELECT id FROM users WHERE username = 'alexey'), 'CART', '');
-INSERT INTO pharmacy_order_items(order_id, product_id, patient_id, quantity, unit_price) VALUES (5, (SELECT id FROM products WHERE code = 'TST-ACC50'), 3, 1, 32.50);
+INSERT INTO pharmacy_order_items(order_id, product_id, patient_id, quantity, unit_price) VALUES (5, (SELECT id FROM products WHERE code = 'CET-10'), 3, 1, 4.75);
 INSERT INTO wearable_devices(patient_id, device_uid, api_key_hash, model, registered_at, last_seen_at) VALUES
 (1, 'WEAR-7001', crypt('devkey000001', gen_salt('bf', 8)), 'Google Pixel Watch 2', (LOCALTIMESTAMP(0) - interval '100800 minutes'), (LOCALTIMESTAMP(0) - interval '2 minutes')),
 (2, 'WEAR-7002', crypt('devkey000002', gen_salt('bf', 8)), 'Samsung Galaxy Watch6', (LOCALTIMESTAMP(0) - interval '100800 minutes'), (LOCALTIMESTAMP(0) - interval '12 minutes')),
