@@ -27,6 +27,9 @@ node_modules/
 *.tar.gz
 *.rar
 
+# Unrelated nested test repo (was accidentally committed as a gitlink)
+HUYNYA/
+
 # OS
 Thumbs.db
 desktop.ini
