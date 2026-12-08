@@ -1,9 +1,14 @@
 // Сборка клиентского приложения: node build.mjs [--watch]
 import * as esbuild from "esbuild";
-import { cpSync, mkdirSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 mkdirSync("dist", { recursive: true });
 cpSync("public", "dist", { recursive: true });
+const stamp = Date.now();
+const html = readFileSync("dist/index.html", "utf8")
+  .replace('"/app.css"', `"/app.css?v=${stamp}"`)
+  .replace('"/app.js"', `"/app.js?v=${stamp}"`);
+writeFileSync("dist/index.html", html);
 const ctx = await esbuild.context({
   entryPoints: { app: "src/main.tsx" },
   bundle: true, minify: !process.argv.includes("--watch"), sourcemap: true,
