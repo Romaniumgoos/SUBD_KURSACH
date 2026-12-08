@@ -298,9 +298,41 @@ export function tServer(msg: string): string {
       .replace(" (часы)", " (watch)");
     return `${metric} ${val}${unit} outside norm [${bounds}]${tail}`;
   }
+  const mSpo2 = msg.match(/^SpO2\s+([0-9.,]+)%\s+ниже нормы\s*\(([^)]+)\)(.*)$/);
+  if (mSpo2) {
+    return `SpO2 ${mSpo2[1]}% below norm (${mSpo2[2]})${mSpo2[3]}`;
+  }
   const mMiss = msg.match(/^Пропущено приемов препарата «([^»]+)» за (\d+) суток:\s*(\d+)$/);
   if (mMiss) {
     return `Missed doses of "${tDrug(mMiss[1])}" in ${mMiss[2]} days: ${mMiss[3]}`;
+  }
+  const mCrit = msg.match(/^(\d+)\s+критическ\S*\s+оповещени\S*$/);
+  if (mCrit) {
+    return `${mCrit[1]} critical alert${mCrit[1] === "1" ? "" : "s"}`;
+  }
+  const mHigh = msg.match(/^(\d+)\s+оповещени\S*\s+высокого уровня$/);
+  if (mHigh) {
+    return `${mHigh[1]} high-level alert${mHigh[1] === "1" ? "" : "s"}`;
+  }
+  const mUnack = msg.match(/^(\d+)\s+непринят\S*\s+оповещени\S*$/);
+  if (mUnack) {
+    return `${mUnack[1]} unacknowledged alert${mUnack[1] === "1" ? "" : "s"}`;
+  }
+  const mMissedWeek = msg.match(/^пропущено доз за неделю:\s*(\d+)$/i);
+  if (mMissedWeek) {
+    return `doses missed this week: ${mMissedWeek[1]}`;
+  }
+  const mLowStock = msg.match(/^заканчиваются лекарства:\s*(\d+)$/i);
+  if (mLowStock) {
+    return `medicines running out: ${mLowStock[1]}`;
+  }
+  const mDoses = msg.match(/^(\d+)\s+из\s+(\d+)$/);
+  if (mDoses) {
+    return `${mDoses[1]} of ${mDoses[2]}`;
+  }
+  const mRem = msg.match(/^осталось\s+(.+)$/i);
+  if (mRem) {
+    return `remaining ${tDose(mRem[1])}`;
   }
   if (msg.includes("Нажата кнопка «Мне плохо»")) {
     return "Pressed «I feel unwell» button (SOS)";

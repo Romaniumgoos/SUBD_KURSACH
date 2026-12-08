@@ -40,7 +40,7 @@ export function SosButton({ onDone }: { onDone?: () => void }) {
     <button className="sos" onClick={() => setOpen(true)}><b>{t("Мне плохо")}</b><small>{t("сообщить родным и врачу")}</small></button>
     {open && <Modal title={t("Сообщить, что вам плохо")} onClose={() => setOpen(false)}>
       <p>{t("Сигнал сразу получат глава семьи и семейный врач (критический уровень, без ожидания). Если состояние угрожает жизни — звоните")} <b>103</b>.</p>
-      <div className="chips" style={{ marginBottom: 8 }}>{quick.map(q => <button key={q} className="btn small" onClick={() => setComment(q)}>{t(q)}</button>)}</div>
+      <div className="chips" style={{ marginBottom: 8 }}>{quick.map(q => <button key={q} className="btn small" onClick={() => setComment(t(q))}>{t(q)}</button>)}</div>
       <Field label={t("Что случилось (необязательно)")}><input value={comment} maxLength={200} onChange={e => setComment(e.target.value)} placeholder={t("Например, болит голова, давление 180")} /></Field>
       <div className="row end gap"><button className="btn" onClick={() => setOpen(false)}>{t("Отмена")}</button><button className="btn danger" onClick={send}>{t("Отправить сигнал")}</button></div>
     </Modal>}

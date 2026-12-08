@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { api, download, fmtDate, money, Role } from "../api";
 import { Badge, Card, DataTable, Field, Modal, ReportBar, Stat, useSort, useToast } from "../ui";
-import { getNav, lang, locale, setNav, t, tAddr, tDose, tDrug, tLabel, tName, translit } from "../i18n";
+import { getNav, lang, locale, setNav, t, tAddr, tDose, tDrug, tLabel, tName, translit, useLang } from "../i18n";
 import { DRUG_FORMS, DRUG_PACK_SIZES, DRUG_PRESETS, DRUG_STRENGTHS, DRUG_UNITS, MedicineAutocomplete, MedicineRef } from "../medicines";
 
 type Tab = "stock" | "catalog" | "cart" | "orders";
@@ -352,12 +352,23 @@ const METHODS: Record<string, string> = { CARD: "Банковская карта
 export const convert = (byn: number, c?: any) => c ? Math.round(byn * c.scale / c.rate * 100) / 100 : byn;
 export const fmtCur = (v: number, code: string) => `${v.toLocaleString(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${code}`;
 
+const DEFAULT_PHARMACY_RU = "Аптека «Белфармация» №12, ул. Притыцкого, 32";
+const DEFAULT_PHARMACY_EN = 'Pharmacy "Belpharmatsiya" #12, st. Pritytskogo, 32';
+
 function CartView({ role, onChange, goOrders, currencies, currency, setCurrency }: {
   role: Role; onChange: () => void; goOrders: () => void; currencies: any[]; currency: string; setCurrency: (c: string) => void;
 }) {
+  const curLang = useLang();
   const [cart, setCart] = useState<any>(null);
   const [method, setMethod] = useState("CARD");
-  const [pharmacy, setPharmacy] = useState("Аптека «Белфармация» №12, ул. Притыцкого, 32");
+  const [pharmacy, setPharmacy] = useState(() => curLang === "en" ? DEFAULT_PHARMACY_EN : DEFAULT_PHARMACY_RU);
+  useEffect(() => {
+    setPharmacy(prev => {
+      if (curLang === "en" && prev === DEFAULT_PHARMACY_RU) return DEFAULT_PHARMACY_EN;
+      if (curLang === "ru" && prev === DEFAULT_PHARMACY_EN) return DEFAULT_PHARMACY_RU;
+      return prev;
+    });
+  }, [curLang]);
   const toast = useToast();
   const load = () => api("/cart").then(setCart).catch(e => toast(e.message, true));
   useEffect(() => { load(); }, []);
