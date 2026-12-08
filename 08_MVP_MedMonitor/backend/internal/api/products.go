@@ -132,7 +132,7 @@ func (s *Server) DeleteProduct(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// ExportProducts — выгрузка справочника в JSON, XML или CSV.
+// ExportProducts — выгрузка справочника в JSON, XML или CSV на выбранном языке.
 func (s *Server) ExportProducts(w http.ResponseWriter, r *http.Request) {
 	rows, err := s.DB.QueryContext(r.Context(), `SELECT `+productCols+` FROM products ORDER BY code`)
 	if err != nil {
@@ -144,8 +144,21 @@ func (s *Server) ExportProducts(w http.ResponseWriter, r *http.Request) {
 		dbError(w, err)
 		return
 	}
+	lang := reportLang(r)
+	if lang == "en" {
+		for i := range list {
+			list[i].Name = trDrug(list[i].Name, "en")
+			list[i].Category = "Medicine"
+			list[i].Form = trFormText(list[i].Form, "en")
+			list[i].Strength = strings.TrimSpace(trUnitText(" "+list[i].Strength, "en"))
+			list[i].Unit = strings.TrimSpace(trUnitText(" "+list[i].Unit, "en"))
+		}
+	}
 	format := r.URL.Query().Get("format")
-	w.Header().Set("Content-Disposition", "attachment; filename=medicines."+format)
+	if format != "xml" && format != "csv" {
+		format = "json"
+	}
+	w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=medicines_%s.%s", lang, format))
 	switch format {
 	case "xml":
 		w.Header().Set("Content-Type", "application/xml; charset=utf-8")

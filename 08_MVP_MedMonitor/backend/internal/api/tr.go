@@ -138,16 +138,53 @@ func trDrug(s, lang string) string {
 	return out
 }
 
+var formEnMap = map[string]string{
+	"таблетки покрытые оболочкой":  "film-coated tablets",
+	"таблетки кишечнорастворимые":  "enteric-coated tablets",
+	"таблетки подъязычные":         "sublingual tablets",
+	"таблетки с модиф. высвоб.":    "modified-release tablets",
+	"таблетки шипучие":             "effervescent tablets",
+	"таблетки ретард":              "retard tablets",
+	"таблетки":                     "tablets",
+	"капсулы":                      "capsules",
+	"капли":                        "drops",
+	"спрей":                        "spray",
+	"гель":                         "gel",
+	"мазь":                         "ointment",
+	"порошок":                      "powder",
+	"раствор":                      "solution",
+	"сироп":                        "syrup",
+	"суппозитории":                 "suppositories",
+}
+
+func trFormText(s, lang string) string {
+	if lang != "en" || s == "" {
+		return s
+	}
+	if v, ok := formEnMap[strings.ToLower(strings.TrimSpace(s))]; ok {
+		return v
+	}
+	return translitRuToEn(s)
+}
+
+var reCommaNum = regexp.MustCompile(`(\d),(\d)`)
+
 func trUnitText(s, lang string) string {
 	if lang != "en" || s == "" {
 		return s
 	}
+	out := reCommaNum.ReplaceAllString(s, "$1.$2")
 	repl := strings.NewReplacer(
 		" мкг", " mcg",
 		" мг", " mg",
 		" МЕ", " IU",
+		" ЕД", " U",
 		" таб.", " tabs",
 		" капс.", " caps",
+		" амп.", " amps",
+		" фл.", " vials",
+		" пач.", " packs",
+		" саше", " sachets",
 		" шт.", " pcs",
 		" дн.", " d.",
 		" сут", " d",
@@ -166,7 +203,7 @@ func trUnitText(s, lang string) string {
 		" км", " km",
 		" этаж", " fl.",
 	)
-	return repl.Replace(s)
+	return repl.Replace(out)
 }
 
 var relationEnMap = map[string]string{
@@ -323,6 +360,7 @@ func trVital(s, lang string) string {
 
 var (
 	reOutNorm = regexp.MustCompile(`^(.+?)\s+([0-9.,]+)\s*(.*?)\s*вне нормы\s*\[([^\]]+)\](.*)$`)
+	reSpo2Low = regexp.MustCompile(`^SpO2\s+([0-9.,]+)%\s+ниже нормы\s*\(([^)]+)\)(.*)$`)
 	reMissed  = regexp.MustCompile(`^Пропущено приемов препарата «([^»]+)» за (\d+) суток:\s*(\d+)$`)
 )
 
@@ -345,11 +383,17 @@ func trAlertMsg(msg, lang string) string {
 		}
 		return fmt.Sprintf("%s %s outside norm [%s]%s", metric, val, bounds, tail)
 	}
+	if m := reSpo2Low.FindStringSubmatch(msg); m != nil {
+		return fmt.Sprintf("SpO2 %s%% below norm (%s)%s", m[1], m[2], m[3])
+	}
 	if m := reMissed.FindStringSubmatch(msg); m != nil {
 		drug := trDrug(m[1], "en")
 		return fmt.Sprintf("Missed doses of \"%s\" in %s days: %s", drug, m[2], m[3])
 	}
 	if strings.Contains(msg, "Нажата кнопка «Мне плохо»") {
+		if _, after, ok := strings.Cut(msg, ":"); ok && strings.TrimSpace(after) != "" {
+			return "Pressed «I feel unwell» button (SOS): " + trNote(strings.TrimSpace(after), "en")
+		}
 		return "Pressed «I feel unwell» button (SOS)"
 	}
 	if hasCyrillic(msg) {

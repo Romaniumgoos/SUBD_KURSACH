@@ -122,6 +122,7 @@ function StockModal({ item, onClose, onSaved }: { item: any; onClose: () => void
 
 // ---------------------------------------------------------------- справочник лекарств
 export function Products({ role, onCart, shop = false, cur }: { role: Role; onCart?: () => void; shop?: boolean; cur?: any }) {
+  const curLang = useLang();
   const [list, setList] = useState<any[]>([]);
   const [members, setMembers] = useState<any[]>([]);
   const [currencies, setCurrencies] = useState<any[]>([]);
@@ -158,9 +159,9 @@ export function Products({ role, onCart, shop = false, cur }: { role: Role; onCa
       <input className="search" placeholder={t("Название, код или АТХ")} value={q} onChange={e => setQ(e.target.value)} />
       {!cur && <CurrencyBar currencies={currencies} value={localCur} onChange={setLocalCur} />}
       {admin && <>
-        <button className="btn small" onClick={() => download("/products/export?format=json", "products.json")}>JSON</button>
-        <button className="btn small" onClick={() => download("/products/export?format=xml", "products.xml")}>XML</button>
-        <button className="btn small" onClick={() => download("/products/export?format=csv", "products.csv")}>CSV</button>
+        <button className="btn small" onClick={() => download(`/products/export?format=json&lang=${curLang}`, `products_${curLang}.json`)}>JSON</button>
+        <button className="btn small" onClick={() => download(`/products/export?format=xml&lang=${curLang}`, `products_${curLang}.xml`)}>XML</button>
+        <button className="btn small" onClick={() => download(`/products/export?format=csv&lang=${curLang}`, `products_${curLang}.csv`)}>CSV</button>
         <button className="btn small" onClick={() => file.current?.click()}>{t("Импорт…")}</button>
         <input ref={file} type="file" accept=".json,.xml,.csv" hidden onChange={imp} />
         <button className="btn small primary" onClick={() => setEdit({ category: "Лекарство", form: "таблетки", packSize: 30, unit: "таб.", price: 0 })}>{t("+ Добавить")}</button></>}</>}>

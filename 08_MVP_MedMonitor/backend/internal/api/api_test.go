@@ -684,6 +684,10 @@ func TestFamilyBoardImportExportAndReports(t *testing.T) {
 			t.Fatalf("импорт %s: код %d, записей %d", f, res.StatusCode, out.Imported)
 		}
 	}
+	enCSV := adm.expect(200, "GET", "/api/products/export?format=csv&lang=en", nil, nil)
+	if !strings.Contains(string(enCSV), "Bisoprolol") || !strings.Contains(string(enCSV), "Medicine") {
+		t.Fatalf("английский экспорт CSV не переведен: %s", string(enCSV[:min(200, len(enCSV))]))
+	}
 	magic := map[string]string{"pdf": "%PDF", "docx": "PK", "xlsx": "PK"}
 	for f, m := range magic {
 		for _, l := range []string{"ru", "en"} {
