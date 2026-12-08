@@ -165,6 +165,11 @@ const PHRASE_EN: Record<string, string> = {
   "Постоянная форма, антикоагулянт": "Permanent form, anticoagulant",
   "Врач общей практики": "General practitioner",
   "для всей семьи": "for whole family",
+  "Успешный вход": "Successful sign-in",
+  "Вход в систему": "Signed in",
+  "пароль изменен по ссылке из письма": "password changed via email link",
+  "создана семья и учетная запись главы семьи": "family and family head account created",
+  "повторное использование refresh-токена": "refresh token reuse detected",
 };
 
 const VITAL_EN: Record<string, string> = {

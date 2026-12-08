@@ -110,7 +110,7 @@ const ACTION_RU: Record<string, string> = {
   IMPORT: "Импорт", REPORT: "Отчет", ORDER_PLACED: "Заказ в аптеку", ORDER_RECEIVED: "Заказ получен", SET_STOCK: "Инвентаризация аптечки",
   ACK: "Меры по оповещению", SOS: "Кнопка «Мне плохо»", ADD_VITALS: "Запись в дневник", CREATE_PRESCRIPTION: "Назначение препарата",
   CANCEL_PRESCRIPTION: "Отмена назначения", INVITE: "Отправлено приглашение", SETUP: "Создание семьи", BLOCK: "Блокировка", UNBLOCK: "Разблокировка",
-  SET_THRESHOLD: "Изменение нормы", ADD_CONDITION: "Добавлено заболевание",
+  SET_THRESHOLD: "Изменение нормы", ADD_CONDITION: "Добавлено заболевание", SMTP_TEST: "Тест SMTP",
 };
 
 export function Audit() {

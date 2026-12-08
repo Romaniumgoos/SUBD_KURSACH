@@ -185,8 +185,9 @@ func writeProductsCSV(w io.Writer, list []Product) {
 	cw.Comma = ';'
 	cw.Write(productCSVHeader)
 	for _, p := range list {
+		priceStr := strings.ReplaceAll(strconv.FormatFloat(p.Price, 'f', 2, 64), ".", ",")
 		cw.Write([]string{p.Code, p.Name, p.Category, p.Form, p.Strength, strconv.Itoa(p.PackSize), p.Unit,
-			p.AtcCode, strconv.FormatFloat(p.Price, 'f', 2, 64)})
+			p.AtcCode, priceStr})
 	}
 	cw.Flush()
 }
