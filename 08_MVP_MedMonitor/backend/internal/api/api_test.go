@@ -914,6 +914,22 @@ func TestRolesRegistrationNormsAndCart(t *testing.T) {
 		"lastName": "Смирнова", "firstName": "Елена", "birthDate": "2002-04-12", "gender": "F",
 	}, nil)
 	anon.expect(403, "POST", "/api/auth/login", map[string]string{"username": "self.reg", "password": "SelfReg123"}, nil)
+	verifyOutboxCode := func(email string) {
+		var body string
+		testDB.QueryRow(`SELECT body FROM email_outbox WHERE to_address ILIKE $1 ORDER BY id DESC LIMIT 1`, email).Scan(&body)
+		m := regexp.MustCompile(`\b(\d{6})\b`).FindStringSubmatch(body)
+		if m == nil {
+			t.Fatalf("в письме для %s нет 6-значного кода: %q", email, body)
+		}
+		wrong := "000000"
+		if m[1] == wrong {
+			wrong = "000001"
+		}
+		anon.expect(400, "POST", "/api/auth/verify-email", map[string]string{"email": email, "code": wrong}, nil)
+		anon.expect(200, "POST", "/api/auth/verify-email", map[string]string{"email": email, "code": m[1]}, nil)
+	}
+	verifyOutboxCode("self.reg@test.by")
+	anon.expect(403, "POST", "/api/auth/login", map[string]string{"username": "self.reg", "password": "SelfReg123"}, nil)
 	var users []struct {
 		ID         int
 		Username   string
@@ -965,6 +981,8 @@ func TestRolesRegistrationNormsAndCart(t *testing.T) {
 	if famRes.FamilyCode == "" {
 		t.Fatal("не выдан код новой семьи")
 	}
+	anon.expect(403, "POST", "/api/auth/login", map[string]string{"username": "petrov.head", "password": "SelfReg123"}, nil)
+	verifyOutboxCode("petrov@test.by")
 	newAdm, _ := login(t, "petrov.head", "SelfReg123")
 	var famCards struct {
 		Cards []any `json:"cards"`
@@ -978,6 +996,7 @@ func TestRolesRegistrationNormsAndCart(t *testing.T) {
 		"username": "petrov.doc", "password": "SelfReg123", "email": "petrov.doc@test.by",
 		"lastName": "Соколова", "firstName": "Мария", "specialization": "Терапевт", "license": "BY-778899",
 	}, nil)
+	verifyOutboxCode("petrov.doc@test.by")
 	anon.expect(403, "POST", "/api/auth/login", map[string]string{"username": "petrov.doc", "password": "SelfReg123"}, nil)
 	// Старый глава семьи Рогаль НЕ видит заявку врача из семьи Петровых
 	adm.expect(200, "GET", "/api/users?status=pending", nil, &users)

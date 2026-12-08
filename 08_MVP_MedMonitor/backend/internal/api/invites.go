@@ -149,10 +149,36 @@ type registerRequest struct {
 	License        string `json:"license"`
 }
 
+const verifyCodeTTL = 15 * time.Minute
+
+func newVerifyCode() (plain, hash string) {
+	var b [4]byte
+	_, _ = rand.Read(b[:])
+	n := (uint32(b[0])<<24 | uint32(b[1])<<16 | uint32(b[2])<<8 | uint32(b[3])) % 1000000
+	plain = fmt.Sprintf("%06d", n)
+	return plain, hashToken(plain)
+}
+
+func (s *Server) sendVerifyCode(r *http.Request, userID int, email, username string) error {
+	plain, hash := newVerifyCode()
+	_, err := s.DB.ExecContext(r.Context(), `
+		WITH old AS (UPDATE email_verifications SET used_at = now() WHERE user_id = $1 AND used_at IS NULL)
+		INSERT INTO email_verifications(user_id, code_hash, expires_at)
+		VALUES ($1, $2, now() + make_interval(mins => $3))`, userID, hash, int(verifyCodeTTL.Minutes()))
+	if err != nil {
+		return err
+	}
+	s.enqueueMail(r, email, "MedMonitor: код подтверждения регистрации", fmt.Sprintf(
+		"Здравствуйте!\n\nВаш код подтверждения e-mail для регистрации в MedMonitor Home (логин: %s):\n\n%s\n\n"+
+			"Код действует 15 минут. Введите его на сайте в окне подтверждения.\n"+
+			"Если вы не регистрировались в системе, просто проигнорируйте это письмо.", username, plain))
+	return nil
+}
+
 // Register — самостоятельная регистрация с выбором роли:
-//   - ADMIN: создание новой семьи (выдается уникальный код семьи, вход открыт сразу);
-//   - PATIENT: заявка на присоединение к семье по коду семьи (ожидает одобрения главы семьи);
-//   - DOCTOR: заявка врача на подключение по коду семьи (ожидает одобрения главы семьи).
+//   - ADMIN: создание новой семьи (код семьи выдается после подтверждения e-mail);
+//   - PATIENT: заявка на присоединение к семье по коду семьи (после подтверждения e-mail и одобрения главы семьи);
+//   - DOCTOR: заявка врача на подключение по коду семьи (после подтверждения e-mail и одобрения главы семьи).
 func (s *Server) Register(w http.ResponseWriter, r *http.Request) {
 	var q registerRequest
 	if err := decode(r, &q); err != nil {
@@ -204,8 +230,8 @@ func (s *Server) Register(w http.ResponseWriter, r *http.Request) {
 		var famID, userID, pid int
 		err = tx.QueryRow(`INSERT INTO families(name, invite_code) VALUES ($1, $2) RETURNING id`, famName, famCode).Scan(&famID)
 		if err == nil {
-			err = tx.QueryRow(`INSERT INTO users(username, password_hash, email, phone, role, is_active, is_approved, family_id)
-				VALUES (btrim($1), crypt($2, gen_salt('bf', 10)), btrim($3), NULLIF(btrim($4), ''), 'ADMIN', TRUE, TRUE, $5) RETURNING id`,
+			err = tx.QueryRow(`INSERT INTO users(username, password_hash, email, phone, role, is_active, is_approved, email_verified, family_id)
+				VALUES (btrim($1), crypt($2, gen_salt('bf', 10)), btrim($3), NULLIF(btrim($4), ''), 'ADMIN', TRUE, TRUE, FALSE, $5) RETURNING id`,
 				q.Username, q.Password, q.Email, q.Phone, famID).Scan(&userID)
 		}
 		if err == nil {
@@ -220,13 +246,20 @@ func (s *Server) Register(w http.ResponseWriter, r *http.Request) {
 			dbError(w, err)
 			return
 		}
+		email := strings.TrimSpace(q.Email)
+		if err := s.sendVerifyCode(r, userID, email, strings.TrimSpace(q.Username)); err != nil {
+			dbError(w, err)
+			return
+		}
 		s.audit(r, &userID, "REGISTER_FAMILY", "families", famID, famName+" ("+famCode+")")
 		writeJSON(w, http.StatusCreated, map[string]any{
-			"ok":         true,
-			"pending":    false,
-			"familyCode": famCode,
-			"familyName": famName,
-			"message":    fmt.Sprintf("Семья «%s» создана! Код для приглашения родных и врача: %s. Теперь можно войти.", famName, famCode),
+			"ok":          true,
+			"needsVerify": true,
+			"email":       email,
+			"pending":     false,
+			"familyCode":  famCode,
+			"familyName":  famName,
+			"message":     fmt.Sprintf("Код подтверждения отправлен на %s. Введите его для завершения регистрации.", email),
 		})
 		return
 	}
@@ -244,8 +277,8 @@ func (s *Server) Register(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var userID, profileID int
-	err = tx.QueryRow(`INSERT INTO users(username, password_hash, email, phone, role, is_active, is_approved, family_id)
-		VALUES (btrim($1), crypt($2, gen_salt('bf', 10)), btrim($3), NULLIF(btrim($4), ''), $5::user_role, FALSE, FALSE, $6) RETURNING id`,
+	err = tx.QueryRow(`INSERT INTO users(username, password_hash, email, phone, role, is_active, is_approved, email_verified, family_id)
+		VALUES (btrim($1), crypt($2, gen_salt('bf', 10)), btrim($3), NULLIF(btrim($4), ''), $5::user_role, TRUE, FALSE, FALSE, $6) RETURNING id`,
 		q.Username, q.Password, q.Email, q.Phone, role, famID).Scan(&userID)
 	if err == nil {
 		if role == "DOCTOR" {
@@ -267,21 +300,149 @@ func (s *Server) Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var adminEmail string
-	s.DB.QueryRowContext(r.Context(), `SELECT email FROM users WHERE role = 'ADMIN' AND is_active AND family_id = $1 ORDER BY id LIMIT 1`, famID).Scan(&adminEmail)
-	roleLabel := "пациента"
-	if role == "DOCTOR" {
-		roleLabel = "врача"
+	email := strings.TrimSpace(q.Email)
+	if err := s.sendVerifyCode(r, userID, email, strings.TrimSpace(q.Username)); err != nil {
+		dbError(w, err)
+		return
 	}
-	if adminEmail != "" {
-		s.enqueueMail(r, adminEmail, "MedMonitor: новая заявка на регистрацию", fmt.Sprintf(
-			"Пользователь %s %s (%s, %s) подал заявку в семью «%s» в роли %s.\nПодтвердите или отклоните заявку в разделе «Пользователи».",
-			strings.TrimSpace(q.LastName), strings.TrimSpace(q.FirstName), strings.TrimSpace(q.Username), strings.TrimSpace(q.Email), famName, roleLabel))
-	}
-	s.audit(r, &userID, "REGISTER_REQUEST", "users", userID, fmt.Sprintf("%s (%s -> %s)", strings.TrimSpace(q.Email), role, famName))
+	s.audit(r, &userID, "REGISTER_REQUEST", "users", userID, fmt.Sprintf("%s (%s -> %s)", email, role, famName))
 	writeJSON(w, http.StatusCreated, map[string]any{
-		"ok":      true,
-		"pending": true,
-		"message": fmt.Sprintf("Заявка на присоединение к семье «%s» отправлена главе семьи. Вы сможете войти после подтверждения.", famName),
+		"ok":          true,
+		"needsVerify": true,
+		"email":       email,
+		"pending":     true,
+		"message":     fmt.Sprintf("Код подтверждения отправлен на %s. Введите его для подтверждения почты.", email),
 	})
+}
+
+// VerifyEmail — проверка 6-значного кода подтверждения, отправленного на e-mail при регистрации.
+func (s *Server) VerifyEmail(w http.ResponseWriter, r *http.Request) {
+	var q struct{ Email, Code string }
+	if err := decode(r, &q); err != nil || !strings.Contains(q.Email, "@") || strings.TrimSpace(q.Code) == "" {
+		writeError(w, http.StatusBadRequest, "укажите e-mail и 6-значный код подтверждения")
+		return
+	}
+	email := strings.TrimSpace(q.Email)
+	code := strings.TrimSpace(q.Code)
+
+	var userID int
+	var username, role string
+	var verified, approved bool
+	var famID *int
+	var famName, famCode string
+	err := s.DB.QueryRowContext(r.Context(), `
+		SELECT u.id, u.username, u.role::text, u.email_verified, u.is_approved, u.family_id,
+		       COALESCE(f.name, ''), COALESCE(f.invite_code, '')
+		  FROM users u LEFT JOIN families f ON f.id = u.family_id
+		 WHERE lower(u.email) = lower($1)`, email).
+		Scan(&userID, &username, &role, &verified, &approved, &famID, &famName, &famCode)
+	if err != nil {
+		writeError(w, http.StatusNotFound, "учетная запись с таким e-mail не найдена")
+		return
+	}
+	if verified {
+		writeJSON(w, http.StatusOK, map[string]any{
+			"ok":         true,
+			"pending":    !approved,
+			"familyCode": famCode,
+			"message":    "E-mail уже подтвержден, можете войти",
+		})
+		return
+	}
+
+	tx, err := s.DB.BeginTx(r.Context(), nil)
+	if err != nil {
+		dbError(w, err)
+		return
+	}
+	defer tx.Rollback()
+
+	var verID, attempts int
+	var codeHash string
+	var expired bool
+	err = tx.QueryRow(`
+		SELECT id, code_hash, attempts, expires_at <= now()
+		  FROM email_verifications
+		 WHERE user_id = $1 AND used_at IS NULL
+		 ORDER BY id DESC LIMIT 1 FOR UPDATE`, userID).Scan(&verID, &codeHash, &attempts, &expired)
+	if err != nil || expired {
+		writeError(w, http.StatusBadRequest, "код не найден или истек, запросите новый")
+		return
+	}
+	if attempts >= 5 {
+		writeError(w, http.StatusTooManyRequests, "слишком много неверных попыток, запросите новый код")
+		return
+	}
+	if hashToken(code) != codeHash {
+		_, _ = tx.Exec(`UPDATE email_verifications SET attempts = attempts + 1 WHERE id = $1`, verID)
+		_ = tx.Commit()
+		writeError(w, http.StatusBadRequest, "неверный код подтверждения")
+		return
+	}
+	if _, err := tx.Exec(`UPDATE email_verifications SET used_at = now() WHERE id = $1`, verID); err != nil {
+		dbError(w, err)
+		return
+	}
+	if _, err := tx.Exec(`UPDATE users SET email_verified = TRUE WHERE id = $1`, userID); err != nil {
+		dbError(w, err)
+		return
+	}
+	if err := tx.Commit(); err != nil {
+		dbError(w, err)
+		return
+	}
+
+	if !approved && famID != nil {
+		var adminEmail string
+		s.DB.QueryRowContext(r.Context(), `SELECT email FROM users WHERE role = 'ADMIN' AND is_active AND family_id = $1 ORDER BY id LIMIT 1`, *famID).Scan(&adminEmail)
+		roleLabel := "пациента"
+		if role == "DOCTOR" {
+			roleLabel = "врача"
+		}
+		if adminEmail != "" {
+			s.enqueueMail(r, adminEmail, "MedMonitor: новая заявка на регистрацию", fmt.Sprintf(
+				"Пользователь %s (%s) подтвердил e-mail и подал заявку в семью «%s» в роли %s.\nПодтвердите или отклоните заявку в разделе «Пользователи».",
+				username, email, famName, roleLabel))
+		}
+	}
+	s.audit(r, &userID, "EMAIL_VERIFIED", "users", userID, email)
+	msg := fmt.Sprintf("Почта подтверждена! Семья «%s» создана (код приглашения: %s). Теперь можно войти.", famName, famCode)
+	if !approved {
+		msg = fmt.Sprintf("Почта подтверждена! Заявка в семью «%s» передана главе семьи — вы сможете войти после одобрения.", famName)
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"ok":         true,
+		"pending":    !approved,
+		"familyCode": famCode,
+		"familyName": famName,
+		"message":    msg,
+	})
+}
+
+// ResendVerifyCode — повторная отправка 6-значного кода подтверждения на e-mail.
+func (s *Server) ResendVerifyCode(w http.ResponseWriter, r *http.Request) {
+	var q struct{ Email string }
+	if err := decode(r, &q); err != nil || !strings.Contains(q.Email, "@") {
+		writeError(w, http.StatusBadRequest, "укажите корректный адрес e-mail")
+		return
+	}
+	email := strings.TrimSpace(q.Email)
+	var userID int
+	var username string
+	var verified bool
+	err := s.DB.QueryRowContext(r.Context(), `SELECT id, username, email_verified FROM users WHERE lower(email) = lower($1)`, email).
+		Scan(&userID, &username, &verified)
+	if err != nil {
+		writeError(w, http.StatusNotFound, "учетная запись с таким e-mail не найдена")
+		return
+	}
+	if verified {
+		writeJSON(w, http.StatusOK, map[string]string{"message": "E-mail уже подтвержден, можете войти"})
+		return
+	}
+	if err := s.sendVerifyCode(r, userID, email, username); err != nil {
+		dbError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"message": "Новый код отправлен на " + email})
 }

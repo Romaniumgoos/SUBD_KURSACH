@@ -921,5 +921,18 @@
  "Отправка…": "Sending…",
  "Тест SMTP": "Test SMTP",
  "SMTP подключен: {0}:{1} ({2})": "SMTP connected: {0}:{1} ({2})",
- "Повторить": "Retry"
+ "Повторить": "Retry",
+ "Подтверждение e-mail": "Email confirmation",
+ "На почту {0} отправлен 6-значный код подтверждения. Введите его ниже:": "A 6-digit confirmation code has been sent to {0}. Enter it below:",
+ "Код подтверждения (6 цифр)": "Confirmation code (6 digits)",
+ "Подтвердить код": "Confirm code",
+ "Отправить код повторно": "Resend code",
+ "Ввести код подтверждения": "Enter confirmation code",
+ "Укажите адрес электронной почты": "Enter an email address",
+ "подтвердите e-mail: введите код из письма": "confirm your email: enter the code from the email",
+ "неверный код подтверждения": "invalid confirmation code",
+ "код не найден или истек, запросите новый": "code not found or expired, request a new one",
+ "слишком много неверных попыток, запросите новый код": "too many invalid attempts, request a new code",
+ "укажите e-mail и 6-значный код подтверждения": "enter email and 6-digit confirmation code",
+ "учетная запись с таким e-mail не найдена": "account with this email not found"
 }

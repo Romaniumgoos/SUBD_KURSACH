@@ -95,13 +95,17 @@ func (s *Server) Login(w http.ResponseWriter, r *http.Request) {
 	err := s.DB.QueryRowContext(r.Context(), `SELECT id FROM check_password($1, $2)`,
 		login, req.Password).Scan(&userID)
 	if err != nil {
-		var pendingApproval bool
-		s.DB.QueryRowContext(r.Context(), `SELECT EXISTS (
-			SELECT 1 FROM users WHERE (username = btrim($1) OR lower(email) = lower(btrim($1))) AND NOT is_approved)`,
-			login).Scan(&pendingApproval)
-		if pendingApproval {
-			writeError(w, http.StatusForbidden, "заявка на регистрацию ожидает подтверждения главы семьи")
-			return
+		var emailVerified, isApproved bool
+		if e2 := s.DB.QueryRowContext(r.Context(), `SELECT email_verified, is_approved FROM users
+			WHERE username = btrim($1) OR lower(email) = lower(btrim($1))`, login).Scan(&emailVerified, &isApproved); e2 == nil {
+			if !emailVerified {
+				writeError(w, http.StatusForbidden, "подтвердите e-mail: введите код из письма")
+				return
+			}
+			if !isApproved {
+				writeError(w, http.StatusForbidden, "заявка на регистрацию ожидает подтверждения главы семьи")
+				return
+			}
 		}
 		s.DB.ExecContext(r.Context(), `SELECT register_failed_login($1)`, login)
 		s.audit(r, nil, "LOGIN_FAILED", "users", 0, "login="+login)
@@ -114,6 +118,11 @@ func (s *Server) Login(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		writeError(w, http.StatusUnauthorized, "неверный логин или пароль")
+		return
+	}
+	var emailVerified bool
+	if s.DB.QueryRowContext(r.Context(), `SELECT email_verified FROM users WHERE id = $1`, userID).Scan(&emailVerified) == nil && !emailVerified {
+		writeError(w, http.StatusForbidden, "подтвердите e-mail: введите код из письма")
 		return
 	}
 	s.DB.ExecContext(r.Context(), `UPDATE users SET failed_logins = 0, locked_until = NULL WHERE id = $1`, userID)

@@ -66,6 +66,8 @@ func (s *Server) Routes(mux *http.ServeMux) {
 	public("POST /api/auth/forgot", s.ForgotPassword)
 	public("POST /api/auth/reset", s.ResetPassword)
 	public("POST /api/auth/register", s.Register)
+	public("POST /api/auth/verify-email", s.VerifyEmail)
+	public("POST /api/auth/resend-code", s.ResendVerifyCode)
 	public("GET /api/setup", s.SetupStatus)
 	public("POST /api/setup", s.Setup)
 	h("GET /api/auth/me", s.Me, any...)

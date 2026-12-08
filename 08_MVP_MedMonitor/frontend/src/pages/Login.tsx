@@ -4,11 +4,13 @@ import { Field, LangSwitch } from "../ui";
 import { getNav, setNav, t } from "../i18n";
 
 export default function Login({ onLogin }: { onLogin: (s: Session) => void }) {
-  const [mode, setModeState] = useState<"login" | "register" | "forgot" | "setup">(() => {
+  const [mode, setModeState] = useState<"login" | "register" | "verify" | "forgot" | "setup">(() => {
     const m = getNav("loginMode");
-    return m === "register" || m === "forgot" || m === "setup" ? m : "login";
+    return m === "register" || m === "verify" || m === "forgot" || m === "setup" ? m : "login";
   });
-  const setMode = (m: "login" | "register" | "forgot" | "setup") => { setModeState(m); setNav("loginMode", m); };
+  const setMode = (m: "login" | "register" | "verify" | "forgot" | "setup") => { setModeState(m); setNav("loginMode", m); };
+  const [verifyEmail, setVerifyEmailState] = useState<string>(() => getNav("verifyEmail"));
+  const setVerifyEmail = (e: string) => { setVerifyEmailState(e); setNav("verifyEmail", e); };
   useEffect(() => { api<{ needed: boolean }>("/setup").then(r => { if (r.needed) setMode("setup"); }).catch(() => {}); }, []);
   const [info, setInfo] = useState("");
   const [f, setF] = useState<Record<string, string>>({ role: "PATIENT" });
@@ -25,9 +27,25 @@ export default function Login({ onLogin }: { onLogin: (s: Session) => void }) {
         const r = await api("/auth/forgot", { body: { email: f.email } });
         setInfo(r.message); return;
       }
+      if (mode === "verify") {
+        const email = (verifyEmail || f.email || "").trim();
+        const r = await api("/auth/verify-email", { body: { email, code: (f.code || "").trim() } });
+        setInfo(r.message);
+        setVerifyEmail("");
+        setMode("login");
+        setF({ role: "PATIENT", username: f.username || "" });
+        return;
+      }
       if (mode === "register") {
         if (f.password !== f.password2) { setError(t("Пароли не совпадают")); return; }
         const r = await api("/auth/register", { body: { ...f, role: regRole } });
+        if (r.needsVerify) {
+          setVerifyEmail(r.email || f.email || "");
+          setInfo(r.message);
+          setF({ ...f, code: "" });
+          setMode("verify");
+          return;
+        }
         setInfo(r.message);
         setMode("login");
         setF({ role: "PATIENT", username: f.username });
@@ -39,6 +57,16 @@ export default function Login({ onLogin }: { onLogin: (s: Session) => void }) {
       }
       const s = await api<Session>("/auth/login", { body: { username: f.username, password: f.password } });
       saveSession(s); onLogin(s);
+    } catch (err: any) { setError(err.message); } finally { setBusy(false); }
+  }
+
+  async function resendCode() {
+    const email = (verifyEmail || f.email || "").trim();
+    if (!email) { setError(t("Укажите адрес электронной почты")); return; }
+    setError(""); setInfo(""); setBusy(true);
+    try {
+      const r = await api("/auth/resend-code", { body: { email } });
+      setInfo(r.message);
     } catch (err: any) { setError(err.message); } finally { setBusy(false); }
   }
 
@@ -57,14 +85,29 @@ export default function Login({ onLogin }: { onLogin: (s: Session) => void }) {
       </div>
       <form className="login-card" onSubmit={submit}>
         <div className="lang-corner"><LangSwitch /></div>
-        {mode !== "setup" && mode !== "forgot" && (
+        {mode !== "setup" && mode !== "forgot" && mode !== "verify" && (
           <div className="tabs" style={{ marginTop: 18 }}>
             <button type="button" className={mode === "login" ? "active" : ""} onClick={() => { setMode("login"); setError(""); }}>{t("Вход")}</button>
             <button type="button" className={mode === "register" ? "active" : ""} onClick={() => { setMode("register"); setError(""); setInfo(""); }}>{t("Регистрация")}</button>
           </div>
         )}
-        <h2>{mode === "forgot" ? t("Восстановление пароля") : mode === "setup" ? t("Создание семьи") : mode === "register" ? t("Регистрация") : t("Вход")}</h2>
-        {mode === "setup" ? <>
+        <h2>{mode === "forgot" ? t("Восстановление пароля") : mode === "verify" ? t("Подтверждение e-mail") : mode === "setup" ? t("Создание семьи") : mode === "register" ? t("Регистрация") : t("Вход")}</h2>
+        {mode === "verify" ? <>
+          <p className="muted">{t("На почту {0} отправлен 6-значный код подтверждения. Введите его ниже:", verifyEmail || f.email || "—")}</p>
+          {!verifyEmail && <Field label={t("Электронная почта")}><input type="email" value={f.email || ""} onChange={set("email")} required /></Field>}
+          <Field label={t("Код подтверждения (6 цифр)")}>
+            <input
+              inputMode="numeric"
+              maxLength={6}
+              value={f.code || ""}
+              onChange={e => setF({ ...f, code: e.target.value.replace(/\D/g, "").slice(0, 6) })}
+              placeholder="123456"
+              required
+              autoFocus
+              style={{ letterSpacing: "0.28em", fontFamily: "var(--font-mono)", fontSize: 18, textAlign: "center" }}
+            />
+          </Field>
+        </> : mode === "setup" ? <>
           <p className="muted">{t("Первый запуск: в системе еще нет главы семьи. Создайте свою учетную запись — затем добавите родных и пригласите семейного врача по e-mail.")}</p>
           <div className="grid2"><Field label={t("Фамилия")}><input value={f.lastName || ""} onChange={set("lastName")} required /></Field>
             <Field label={t("Имя")}><input value={f.firstName || ""} onChange={set("firstName")} required /></Field>
@@ -110,9 +153,13 @@ export default function Login({ onLogin }: { onLogin: (s: Session) => void }) {
         </>}
         {error && <div className="alert-box">{error}</div>}
         {info && <div className="ok-box">{info}</div>}
-        <button className="btn primary wide" disabled={busy}>{mode === "login" ? t("Войти") : mode === "setup" ? t("Создать семью и войти") : mode === "register" ? (regRole === "ADMIN" ? t("Создать семью") : t("Отправить заявку")) : t("Отправить ссылку")}</button>
-        {mode === "login" && <a className="small center block" onClick={() => { setMode("forgot"); setError(""); }}>{t("Забыли пароль?")}</a>}
-        {mode === "forgot" && <a className="small center block" onClick={() => { setMode("login"); setInfo(""); }}>{t("← Вернуться ко входу")}</a>}
+        <button className="btn primary wide" disabled={busy}>{mode === "login" ? t("Войти") : mode === "verify" ? t("Подтвердить код") : mode === "setup" ? t("Создать семью и войти") : mode === "register" ? (regRole === "ADMIN" ? t("Создать семью") : t("Отправить заявку")) : t("Отправить ссылку")}</button>
+        {mode === "verify" && <button type="button" className="btn wide" style={{ marginTop: 8 }} disabled={busy} onClick={resendCode}>{t("Отправить код повторно")}</button>}
+        {mode === "login" && <div className="row between" style={{ marginTop: 10 }}>
+          <a className="small" onClick={() => { setMode("forgot"); setError(""); }}>{t("Забыли пароль?")}</a>
+          <a className="small" onClick={() => { setVerifyEmail(""); setMode("verify"); setError(""); setInfo(""); }}>{t("Ввести код подтверждения")}</a>
+        </div>}
+        {(mode === "forgot" || mode === "verify") && <a className="small center block" onClick={() => { setMode("login"); setError(""); setInfo(""); }}>{t("← Вернуться ко входу")}</a>}
         <p className="muted small center">{t("Медицинские данные защищены в соответствии с Законом Республики Беларусь «О защите персональных данных»")}</p>
       </form>
     </div>
